@@ -142,10 +142,14 @@ seatsmith/
 └── .vercelignore         Files Vercel leaves out
 ```
 
+## Contact
+
+Questions, privacy requests or a security problem: email [tristan.oliveros.dev@gmail.com](mailto:tristan.oliveros.dev@gmail.com). For bugs and ideas, open a GitHub issue, but leave guest names and other personal details out of it.
+
 ## License
 
 Copyright © 2026 Tristan James Oliveros. All rights reserved.
 
-Seatsmith is free to use for planning your own events, on the website or on your own computer. Copying it, changing it, hosting it for others or using its code or design elsewhere needs written permission. See [LICENSE](LICENSE) for the full terms, and ask through [GitHub](https://github.com/tjoliveros25) if you'd like to use it another way.
+Seatsmith is free to use for planning your own events, on the website or on your own computer. Copying it, changing it, hosting it for others or using its code or design elsewhere needs written permission. See [LICENSE](LICENSE) for the full terms, and email [tristan.oliveros.dev@gmail.com](mailto:tristan.oliveros.dev@gmail.com) if you'd like to use it another way.
 
 Seatsmith is an independent project. It isn't made, approved or endorsed by the U.S. Air Force, AFROTC or the Department of Defense. The Dining Out example only shows how one kind of event can be set up.
