@@ -127,12 +127,13 @@ If someone is left over, the message tells you, and the guest list's **Need seat
 
 Choose **Organize → Event settings**.
 
-![Event settings: name, date, event type, seating style, PIN, colour theme, groups and meals](walkthrough/08-event-settings.jpg)
+![Event settings: name, date, event type, seating style, PIN, time format, colour theme, groups and meals](walkthrough/08-event-settings.jpg)
 
 Here you can:
 
 - change the event type and switch between assigned seats and open seating
 - pick the floor plan's colour theme
+- choose the **Time format**: 12-hour (6:30 PM), 24-hour (1830), or both (6:30 PM with 1830 underneath). It's used for the agenda, doors, check-in times and the guest Guide. A new Dining Out starts on both, so guests who don't read military time can follow along; other events start on 12-hour. The same choice is under **Edit guide** in the Guide tab.
 - add, rename, recolour or remove guest groups (AS 100 to AS 400, cadre, families, sponsors and so on)
 - edit the seat colour codes and the meal options
 - set a **Planner PIN** so door staff can't switch their device back to Planner
@@ -151,13 +152,19 @@ On each helper's device, they tap the role button in the top bar and pick their 
 
 ## 11. Move the plan to the door tablet
 
-The planner saves in the browser it's open in. To use the same plan on another device, choose **Organize → Share and export**.
+The planner saves in the browser it's open in, with no account needed. To keep a copy, or use the same plan on another device, save it to a file.
 
-![Share: copy the roster as CSV, copy the plan file, save roster.csv to the folder, or load a plan](walkthrough/15-share.jpg)
+![Organize menu: Save to a file and Open a saved file at the top](walkthrough/18-plan-file.jpg)
 
-1. On the planner's computer, choose **Copy plan file**, then send it to the tablet (for example by email or a shared note).
-2. On the tablet, open the planner, choose **Organize → Share and export**, paste it or choose the file, and choose **Load plan**.
+1. On the planner's computer, choose **Organize → Save to a file** (`Ctrl+S`). A `.seatsmith.json` file goes to your downloads. Send it to the tablet, for example by email or a shared drive.
+2. On the tablet, open the planner and choose **Organize → Open a saved file** (`Ctrl+O`), then pick the file. You can also drag it onto the planner window, or use **Open a saved plan** on the homepage. Seatsmith asks before it replaces the plan that's open.
 3. Tap the role button on the tablet and pick **Door staff**.
+
+Under the menu item, Seatsmith shows whether the plan has changed since your last file, so you know when to save again.
+
+**Organize → Share and export** has the same **Save to a file** button, plus **Copy roster** for Excel or Sheets and **Copy plan file**, which copies the plan as text you can paste on the other device.
+
+![Share: save to a file, copy the roster as CSV, copy the plan file, or load a plan](walkthrough/15-share.jpg)
 
 With the launcher running, **Save roster.csv to folder** writes `exports/roster.csv`.
 
@@ -179,11 +186,13 @@ It shows their details, table and seat, and a small map of the table. If they ha
 
 ## 13. The guest guide
 
-The **Guide** tab is what guests see on their phone when a device is set to Viewer.
+The **Guide** tab is what guests see on their phone. Give guests a **guest copy**: choose **Organize → Share and export → Save a guest copy** and share that file. It opens straight to the Guide in guest view.
 
 ![Guide: find your seat, doors open and close, the agenda, and locations and directions](walkthrough/12-guide.jpg)
 
 It has find-your-seat, doors open and close, the agenda, and directions to restrooms, coat check, exits and parking. Choose **Edit guide** to change any of it and to pick which parts viewers see. The guide panel on the floor plan shows the same information and marks what's happening now.
+
+For privacy, guests see everyone as first name and last initial, on the plan and in the Guide. To find their seat they type their first and last name; part of a name isn't enough. The guest copy doesn't contain full names, RSVPs, meals, notes or colour codes at all, so nothing private is in the file you share. Sections you hide from viewers are left out of it too.
 
 ## 14. Afterwards: roster and summary
 
@@ -203,7 +212,7 @@ The **Summary** tab gives the counts: invited, attending, pending, declined, sea
 
 ### Menus
 
-- **Organize:** new project, layouts, room size and name, event settings, import guests, share and export, and switching who is using this device.
+- **Organize:** save to a file, open a saved file, new project, layouts, room size and name, event settings, import guests, share and export, and switching who is using this device.
 - **Admin** (planners): auto-seat, clear all seats, people and permissions, and the activity log.
 - **Help:** getting started, keyboard shortcuts, questions and answers, how roles work.
 - **View** (right end of the room bar): show or hide the guide panel, the key and the tables bar.
@@ -212,7 +221,7 @@ The **Summary** tab gives the counts: invited, attending, pending, declined, sea
 
 - **Planner:** everything.
 - **Door staff:** Floor plan, Check-in, Guide and Roster. Check guests in, add walk-ins and seat them. Can't change the layout or see the Summary.
-- **Viewer:** Floor plan and Guide only. No guest list, roster or check-in, and seat pop-ups show just the name and seat.
+- **Viewer:** Floor plan and Guide only. No guest list, roster or check-in. Names show as first name and last initial, and seat pop-ups show just that and the seat.
 
 Switch roles with the role button in the top bar. Set a PIN under **Organize → Event settings**. Roles and PINs are convenience locks for one device, not security.
 
@@ -237,6 +246,8 @@ Press **?** in the planner for this list.
 | `Ctrl+D` | Duplicate |
 | `Ctrl+L` | Lock or unlock |
 | `Delete` | Delete the selected item |
+| `Ctrl+S` | Save the plan to a file |
+| `Ctrl+O` | Open a saved plan file |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
 | `Esc` | Clear selection and close menus |
 | `Ctrl` + scroll | Zoom |
@@ -254,7 +265,7 @@ Press **?** in the planner for this list.
 
 `index.html` is a copy of the Evening design. `home-linen.html` and `home-modern.html` are the other two, and `templates.html` shows all three side by side. Copy the one you want over `index.html` to switch.
 
-- **Evening:** navy, brass and ivory, with a light mode in linen and gold. It opens in whichever matches the visitor's device. The gold-line plan is a playable demo of a sample Dining Out, with the order of the evening, find a guest, and a phone showing the guest guide.
+- **Evening:** navy, brass and ivory, with a light mode in linen and gold. It opens in whichever matches the visitor's device. The gold-line plan is a demo of a sample Dining Out that you take by role: Planner (draw the room, add guests, seat everyone), Door staff (check guests in, watch the room fill) and Guests (find your seat, follow the evening), with a phone showing the guest guide.
 - **Linen:** the planner's linen and ink, a wall of escort cards guests can search, and the Dining Out plan with its traditions labelled.
 - **Modern:** a clean product page whose hero is a small working planner with an **Auto-seat** button.
 

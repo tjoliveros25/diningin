@@ -241,6 +241,9 @@
     if (again) push();
   }
 
+  // A plan opened from a file becomes a separate, local plan: stop saving it over the online one.
+  App.detach = () => { if (!link) return; link = null; write(null); clearTimeout(timer); setStatus(user ? 'local' : 'out') };
+
   App.onSave = () => {
     if (!link) return;
     link.dirty = true; write(link);

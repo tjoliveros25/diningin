@@ -38,6 +38,7 @@ input,select,textarea{border:1px solid var(--line);background:var(--paper);borde
 #top .sp{flex:1}
 #top .tb{font-size:13.5px;padding:5px 11px;min-height:32px}
 #top .tb:disabled{opacity:.4;cursor:default}
+.mil{display:block;font:400 11.5px/1.2 var(--sans);color:var(--mute);letter-spacing:0;margin-top:1px}
 #chip{font-size:13px;color:var(--mute);white-space:nowrap}#chip b{color:var(--ink);font-weight:600}
 #gbtn{display:none}
 .skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--ink);color:var(--paper);padding:8px 12px}.skip:focus{left:8px;top:8px}
@@ -71,6 +72,7 @@ table.pt{border-collapse:collapse;font-size:13px;width:100%}.pt th{font-weight:5
   <button class="tb dk-only ico" id="bU" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 18 18"><path d="M5 7h7a3.5 3.5 0 0 1 0 7H8M5 7l3-3M5 7l3 3"/></svg></button>
   <button class="tb hide-s dk-only ico" id="bR" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg class="i" viewBox="0 0 18 18"><path d="M13 7H6a3.5 3.5 0 0 0 0 7h4M13 7l-3-3M13 7l-3 3"/></svg></button>
   <div class="more"><button class="tb mbtn" data-m="org" aria-haspopup="true" aria-expanded="false">Organize</button><div class="menu" id="m-org" hidden>
+   <p class="mh">Plan file</p><button id="bSaveF" class="ro-only">Save to a file<small id="fsub">Download a copy to keep or move. Ctrl+S</small></button><button id="bOpenF" class="pl-only">Open a saved file<small>Load a plan you saved before. Ctrl+O</small></button>
    <p class="mh">Project</p><button id="bNew" class="pl-only">New project<small>Start over with an event type</small></button><button id="bLay" class="pl-only">Layouts<small>Tables sized to your headcount</small></button><button id="bRoom" class="pl-only">Room size and name</button><button id="bGrp" class="ad-only">Event settings<small>Name, date, seating, groups, meals, roles, colour codes</small></button>
    <p class="mh gs-only">Guests</p><button id="bImp2" class="gs-only">Import guest list</button><button id="bShare" class="ro-only">Share and export</button>
    <p class="mh">This device</p><button id="bRole2">Switch person or role<small>Signed in as <span id="whoami"></span></small></button>
@@ -205,7 +207,8 @@ body.sidec #side{display:none}body.sidec #app{grid-template-columns:minmax(0,1fr
 #gpanel{background:color-mix(in srgb,var(--paper) 72%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink);display:grid;align-content:start;gap:4px;opacity:.96;backdrop-filter:blur(2px);overflow:auto;min-height:0;flex:0 1 auto;pointer-events:auto;overscroll-behavior:contain}
 #gpanel .gt{font:500 16px/1.15 var(--serif)}
 #gpanel b{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-top:5px}
-#gpanel span{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;line-height:1.3}
+#gpanel span{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;line-height:1.3}
+#gpanel em,#gpanel .tv{white-space:nowrap}#gpanel .tv{font-style:normal}#gpanel .mil{font-size:10.5px}
 #gpanel span.lc{grid-template-columns:minmax(0,1fr)}
 #gpanel em{font-style:normal;color:var(--mute)}#gpanel span.lc em{color:var(--ink);font-weight:500}
 #gpanel span.nx{color:var(--acc);font-weight:500}#gpanel span.nx em{color:var(--acc)}
@@ -590,7 +593,11 @@ const byId=id=>ALL().find(i=>i.id===id);
 const grp=id=>S.groups.find(g=>g.id===id);
 const gcol=g=>(grp(g.group)||{}).color||'#9a8c7a';
 const gname=id=>(grp(id)||{}).name||'No group';
-const full=g=>`${g.first} ${g.last}`.trim();
+const fullName=g=>`${g.first||''} ${g.last||''}`.trim();
+const shortName=g=>{const l=String(g.last||'').trim();return`${g.first||''} ${l?(/^\p{L}\.$/u.test(l)?l:l[0].toUpperCase()+'.'):''}`.trim()};
+const GC=()=>!!(S&&S.guestCopy);
+const PRIV=()=>GC()||(!can('guests')&&!can('checkin'));
+const full=g=>PRIV()?shortName(g):fullName(g);
 const ini=g=>(((g.first||'')[0]||'')+((g.last||'')[0]||'')||'?').toUpperCase();
 const isT=it=>!!KINDS[it.kind].table;
 const seat=()=>({g:null,res:false,acc:false});
@@ -805,7 +812,7 @@ function newEvent(pre){
   if(e.target.id==='ngo'){
    const T=TYPES[ty],n=Math.max(1,+$('#ng').value||100),smp=$('#ns').checked;
    cp();const d=smp?sampleGeneric(ty,n):{groups:T.groups.map(([name],i)=>({id:uid(),name,color:GCOL[i%GCOL.length]})),guests:[]};
-   S={name:$('#nn').value.trim()||'Untitled project',type:ty,theme:th,date:$('#nd').value,expected:n,meals:[...T.meals],groups:d.groups,guests:d.guests,items:[],room:{w:80,l:64,x:0,y:0,show:true},blank:false,unit:S.unit||'ft',seating:'assigned',pin:'',marks:DEFMARKS.map(m=>({...m})),roles:[...(TYPES[ty].roles||DEFROLES)],guide:blankGuide(),perms:S.perms||defPerms(),team:S.team||[],log:[]};wire(S);S.floors[0].name='Main room';
+   S={name:$('#nn').value.trim()||'Untitled project',type:ty,theme:th,timefmt:ty==='dining-out'?'both':'12',date:$('#nd').value,expected:n,meals:[...T.meals],groups:d.groups,guests:d.guests,items:[],room:{w:80,l:64,x:0,y:0,show:true},blank:false,unit:S.unit||'ft',seating:'assigned',pin:'',marks:DEFMARKS.map(m=>({...m})),roles:[...(TYPES[ty].roles||DEFROLES)],guide:blankGuide(),perms:S.perms||defPerms(),team:S.team||[],log:[]};wire(S);S.floors[0].name='Main room';
    if(T.tpl){S.items=TPL[T.tpl].f(att());fitRoom(S.items);if(smp)autoSeat()}
    logAct(`Created project ${S.name}`);selId=null;inspOpen=false;closeM();commit();fit();toast(`${S.name} created${T.tpl?' with a '+TPL[T.tpl].t.toLowerCase()+' layout':''}`);
   }
@@ -819,12 +826,13 @@ function handleHash(){
  const h=location.hash.slice(1);if(!h)return;
  if(h==='afrotc'){if(saved&&S.name!=='AFROTC Dining Out 2027')exampleAsk()}
  else if(h==='new'||TYPES[h])newEvent(h);
+ else if(h==='open')openPrompt();
  else if(h==='checkin'||h==='guide'){view=h;syncTabs();renderAll()}
  location.hash='';
 }
 function fresh(){
  const {groups,guests}=sample();
- S={name:'AFROTC Dining Out 2027',type:'dining-out',theme:'service',date:'2027-03-06',expected:0,meals:['Beef','Chicken','Vegetarian','Fish'],groups,guests,items:[],room:{w:80,l:64,unit:'ft',x:0,y:0,show:true},blank:false,unit:'ft',seating:'assigned',pin:'',marks:DEFMARKS.map(m=>({...m})),roles:[...DEFROLES],guide:sampleGuide(),perms:defPerms(),team:[{id:uid(),name:'Event lead',role:'planner',pin:''},{id:uid(),name:'Front desk',role:'staff',pin:''}],log:[]};wire(S);S.floors[0].name='Ballroom';
+ S={name:'AFROTC Dining Out 2027',type:'dining-out',theme:'service',timefmt:'both',date:'2027-03-06',expected:0,meals:['Beef','Chicken','Vegetarian','Fish'],groups,guests,items:[],room:{w:80,l:64,unit:'ft',x:0,y:0,show:true},blank:false,unit:'ft',seating:'assigned',pin:'',marks:DEFMARKS.map(m=>({...m})),roles:[...DEFROLES],guide:sampleGuide(),perms:defPerms(),team:[{id:uid(),name:'Event lead',role:'planner',pin:''},{id:uid(),name:'Front desk',role:'staff',pin:''}],log:[]};wire(S);S.floors[0].name='Ballroom';
  S.items=TPL.dining.f(att());fitRoom(S.items);
  index();
  const vice=S.guests.find(g=>g.role==='Mr. Vice'),vt=S.items.find(i=>i.label==='Mr. Vice');if(vice&&vt)vt.seats[0].g=vice.id;
@@ -1341,6 +1349,7 @@ $('#bGrp').onclick=()=>{
  <div class="two"><label>Project name<input id="gev" value="${esc(S.name)}"></label><label>Date<input type="date" id="gdt" value="${esc(S.date||'')}"></label></div>
  <div class="two"><label>Event type<select id="gty">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}"${k===S.type?' selected':''}>${t.t}</option>`).join('')}</select></label><label>Expected guests<input type="number" id="gex" min="0" value="${S.expected||''}" placeholder="From your list"></label></div>
  <div class="two"><label>Seating<select id="gst"><option value="assigned">Assigned seats</option><option value="open"${S.seating==='open'?' selected':''}>Open seating, guests pick a table</option></select></label><label>Planner PIN (optional)<input id="gpin" inputmode="numeric" autocomplete="off" value="${esc(S.pin||'')}" placeholder="Locks Planner role"></label></div>
+ <div class="two"><label>Time format<select id="gtf">${Object.entries(TFMT).map(([k,l])=>`<option value="${k}"${k===tfmt()?' selected':''}>${l}</option>`).join('')}</select></label><p class="muted" style="align-self:end;margin:0 0 8px">Used for the agenda, doors, check-in times and the guest Guide. Both helps guests who don't read military time.</p></div>
  <div><p class="fh">Colour theme</p><div class="sw th">${Object.entries(THEMES).map(([k,t])=>`<button data-gth="${k}" class="${(S.theme||'linen')===k?'on':''}" title="${t.t}" aria-label="${t.t}" style="background:linear-gradient(135deg,${t.table} 50%,${t.acc} 50%)"></button>`).join('')}</div></div>
  <p class="muted">Groups colour each guest's seat. Use them for classes, flights, families or sides.</p>
  <div class="gl" id="gl">${S.groups.map(row).join('')}</div>
@@ -1358,7 +1367,7 @@ $('#bGrp').onclick=()=>{
   if(e.target.dataset.md)e.target.parentNode.remove();
   if(e.target.id==='gadd')$('#gl').insertAdjacentHTML('beforeend',row({id:'new-'+uid(),name:'New group',color:'#7f8f73'}));
   if(e.target.dataset.gd){const id=e.target.dataset.gd,n=S.guests.filter(x=>x.group===id).length;if(n){toast(`Move the ${n} guests out of this group first`);return}e.target.parentNode.remove()}
-  if(e.target.id==='gs'){cp();const keep=[];md.querySelectorAll('#gl>div').forEach(d=>{const[c,nm]=d.querySelectorAll('input');let id=d.dataset.gid;if(id.startsWith('new-'))id=uid();keep.push({id,name:nm.value.trim()||'Group',color:c.value})});S.groups=keep;S.meals=$('#gme').value.split(',').map(x=>x.trim()).filter(Boolean);S.roles=$('#gro').value.split(',').map(x=>x.trim()).filter(Boolean);const mk=[];md.querySelectorAll('#mkl>div').forEach(d=>{const[c,l]=d.querySelectorAll('input');let id=d.dataset.mid;if(id.startsWith('new-'))id=uid();mk.push({id,label:l.value.trim()||'Colour code',color:c.value})});S.marks=mk;const ids=new Set(mk.map(m=>m.id));ALL().forEach(t=>(t.seats||[]).forEach(x=>{if(x.mk&&!ids.has(x.mk))delete x.mk}));S.name=$('#gev').value.trim()||'Untitled project';logAct('Updated event settings');S.date=$('#gdt').value;S.type=$('#gty').value;S.expected=+$('#gex').value||0;S.seating=$('#gst').value;S.pin=$('#gpin').value.trim();const th=md.querySelector('[data-gth].on');if(th)S.theme=th.dataset.gth;closeM();commit()}
+  if(e.target.id==='gs'){cp();const keep=[];md.querySelectorAll('#gl>div').forEach(d=>{const[c,nm]=d.querySelectorAll('input');let id=d.dataset.gid;if(id.startsWith('new-'))id=uid();keep.push({id,name:nm.value.trim()||'Group',color:c.value})});S.groups=keep;S.meals=$('#gme').value.split(',').map(x=>x.trim()).filter(Boolean);S.roles=$('#gro').value.split(',').map(x=>x.trim()).filter(Boolean);const mk=[];md.querySelectorAll('#mkl>div').forEach(d=>{const[c,l]=d.querySelectorAll('input');let id=d.dataset.mid;if(id.startsWith('new-'))id=uid();mk.push({id,label:l.value.trim()||'Colour code',color:c.value})});S.marks=mk;const ids=new Set(mk.map(m=>m.id));ALL().forEach(t=>(t.seats||[]).forEach(x=>{if(x.mk&&!ids.has(x.mk))delete x.mk}));S.name=$('#gev').value.trim()||'Untitled project';logAct('Updated event settings');S.date=$('#gdt').value;S.type=$('#gty').value;S.expected=+$('#gex').value||0;S.seating=$('#gst').value;S.pin=$('#gpin').value.trim();S.timefmt=$('#gtf').value;const th=md.querySelector('[data-gth].on');if(th)S.theme=th.dataset.gth;closeM();commit()}
  };
 };
 function csv(){
@@ -1369,20 +1378,106 @@ function csv(){
 }
 $('#bShare').onclick=()=>{
  modal(`<h2>Share</h2>
- <p>Your plan saves automatically in this browser. To move it to another computer or hand it to another planner, copy the plan file and load it there.</p>
- <div class="ft" style="justify-content:flex-start"><button id="xcsv">Copy roster (CSV for Excel or Sheets)</button><button id="xjson">Copy plan file</button>${LOCAL?'<button id="xsave" class="pri">Save roster.csv to folder</button>':''}</div>${LOCAL?'<p class="muted">Running locally: every change is saved to plans/plan.json in your Seatsmith folder.</p>':''}
+ <p>Your plan saves automatically in this browser. To keep your own copy, or move it to another computer, save it to a file and open it there with Organize → Open a saved file.</p>
+ <p class="muted">For guests, save a guest copy instead. It has the floor plan and the guide, with first names and last initials only. Guests type their full name to find their seat. Full names, RSVPs, meals, notes and colour codes are left out.</p>
+ <div class="ft" style="justify-content:flex-start"><button id="xfile" class="pri">Save to a file</button><button id="xguest">Save a guest copy</button><button id="xcsv">Copy roster (CSV for Excel or Sheets)</button><button id="xjson">Copy plan file</button>${LOCAL?'<button id="xsave">Save roster.csv to folder</button>':''}</div>${LOCAL?'<p class="muted">Running locally: every change is saved to plans/plan.json in your Seatsmith folder.</p>':''}
  <label>Load a plan file (paste it, or choose a .json file)<textarea id="xin" placeholder="Paste a copied plan here"></textarea></label>
  <input type="file" id="xf" accept=".json,.txt" aria-label="Choose plan file">
  <div class="ft"><button id="xc">Close</button><button class="pri" id="xl">Load plan</button></div>`);
  $('#xf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#xin').value=t)};
  md.onclick=e=>{
   if(e.target.id==='xc')closeM();
+  if(e.target.id==='xfile')saveFile();
+  if(e.target.id==='xguest')saveGuestCopy();
   if(e.target.id==='xcsv')copy(csv(),'Roster copied. Paste it into Excel or Google Sheets.');
   if(e.target.id==='xsave')fetch('/api/roster',{method:'POST',headers:{'Content-Type':'text/csv'},body:csv()}).then(r=>r.json()).then(j=>toast('Roster saved to '+j.path)).catch(()=>toast('Could not save the roster file'));
   if(e.target.id==='xjson')copy(JSON.stringify(S),'Plan copied');
   if(e.target.id==='xl'){try{const d=JSON.parse($('#xin').value);if(!(d.items||d.floors)||!d.guests||!d.groups)throw 0;cp();S=prep(d);selId=null;closeM();commit();fit();toast('Plan loaded')}catch(err){toast('That does not look like a Seatsmith plan file')}}
  };
 };
+
+/* ---------- plan files: save to a file, open a saved file (no account needed) ---------- */
+const FKEY=KEY+'-file';
+const planHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+const fileInfo=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||'null')}catch(e){return null}};
+const markFile=name=>{try{localStorage.setItem(FKEY,JSON.stringify({at:Date.now(),h:planHash(JSON.stringify(S)),name}))}catch(e){}};
+const fileDirty=()=>{const f=fileInfo();return !f||f.h!==planHash(JSON.stringify(S))};
+const whenTxt=t=>{const d=new Date(t),now=new Date(),tm=fmtHM(d.getHours(),d.getMinutes());return d.toDateString()===now.toDateString()?tm:`${d.toLocaleDateString([],{month:'short',day:'numeric'})}, ${tm}`};
+function fileSub(){const el=$('#fsub');if(!el)return;const f=fileInfo();
+ el.textContent=!f?'Not saved to a file yet. Ctrl+S':fileDirty()?`Changed since your file from ${whenTxt(f.at)}. Ctrl+S`:`Up to date with your file from ${whenTxt(f.at)}`}
+function fileName(){const n=String(S.name||'').replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()||'Seatsmith plan';
+ const d=new Date(),p=x=>String(x).padStart(2,'0');return`${n} ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.seatsmith.json`}
+function saveFile(){
+ const name=fileName(),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=u;a.download=name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+ markFile(name);fileSub();toast(`Saved “${name}” to your downloads`);
+}
+const openInput=document.createElement('input');openInput.type='file';openInput.accept='.json,application/json';openInput.hidden=true;openInput.id='openF';openInput.setAttribute('aria-label','Choose a saved plan file');document.body.appendChild(openInput);
+function chooseFile(){if(!GC()&&document.body.classList.contains('no-layout')){toast('Your role can\u2019t open plan files. Ask a planner.');return}openInput.value='';openInput.click()}
+openInput.onchange=()=>{const f=openInput.files[0];if(f)readPlanFile(f)};
+function readPlanFile(f){
+ if(f.size>20*1024*1024){toast('That file is too large to be a Seatsmith plan');return}
+ f.text().then(t=>{let d=null;try{d=JSON.parse(t)}catch(e){}
+  if(!d||!(d.items||d.floors)||!Array.isArray(d.guests)||!Array.isArray(d.groups)){toast('That file isn\u2019t a Seatsmith plan. Choose a .json file you saved from Seatsmith.');return}
+  openAsk(d,f.name)}).catch(()=>toast('That file could not be read'));
+}
+function openAsk(d,name){
+ const dirty=fileDirty(),online=cloudLinked(),rooms=d.floors?d.floors.length:1;
+ modal(`<h2>Open “${esc(d.name||'Untitled project')}”?</h2>
+ <p>From <b>${esc(name)}</b>: ${d.guestCopy?'a guest copy with the floor plan and guide':`${d.guests.length} guest${d.guests.length===1?'':'s'}, ${rooms} room${rooms===1?'':'s'}`}.</p>
+ <p>This replaces the plan open in this browser, <b>${esc(S.name||'Untitled project')}</b> with ${S.guests.length} guest${S.guests.length===1?'':'s'}. Undo brings it back.</p>
+ ${dirty?'<p class="muted">The plan open now has changes that aren\u2019t in a saved file. Save it first if you want to keep a copy.</p>':''}
+ ${online?'<p class="muted">The plan open now is saved online. The file opens as a separate plan in this browser, and the online plan stays as it is.</p>':''}
+ <div class="ft">${dirty?'<button id="oSave">Save current plan first</button>':''}<button id="oc">Cancel</button><button class="pri" id="ogo">Open plan</button></div>`);
+ md.onclick=e=>{const id=e.target.id;
+  if(id==='oc')closeM();
+  if(id==='oSave'){saveFile();e.target.remove();md.querySelector('.muted')&&md.querySelector('.muted').remove()}
+  if(id==='ogo'){if(online&&window.SeatsmithApp&&SeatsmithApp.detach)SeatsmithApp.detach();cp();S=prep(JSON.parse(JSON.stringify(d)));selId=null;inspOpen=false;closeM();commit();fit();markFile(name);if(S.guestCopy){view='guide';gQ='';renderAll();toast(`Opened the guest copy of ${S.name||'the event'}. Type your full name in the Guide to find your seat.`)}else toast(`Opened ${S.name||'the plan'}. Changes save in this browser as you work.`)}
+ };
+}
+function openPrompt(){
+ modal(`<h2>Open a saved plan</h2><p>Choose a plan file you saved from Seatsmith. It usually ends in <b>.seatsmith.json</b> and is in your Downloads folder.</p><p class="muted">You can also drag the file onto the planner window.</p><div class="ft"><button id="oc">Cancel</button><button class="pri" id="opick">Choose a file</button></div>`);
+ md.onclick=e=>{if(e.target.id==='oc')closeM();if(e.target.id==='opick'){closeM();chooseFile()}};
+}
+$('#bSaveF').onclick=()=>saveFile();$('#bOpenF').onclick=()=>chooseFile();
+document.querySelector('[data-m=org]').addEventListener('click',fileSub);
+addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();
+ if(/\.(csv|tsv|txt)$/i.test(f.name)){toast('To add guests from a list, use Organize → Import guest list');return}
+ if(!GC()&&document.body.classList.contains('no-layout')){toast('Your role can\u2019t open plan files. Ask a planner.');return}
+ readPlanFile(f)});
+
+/* ---------- guest privacy: short names, full-name lookup, guest copy ---------- */
+function normName(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu,' ').replace(/['-]/g,'').replace(/\s+/g,' ').trim()}
+function sha256(str){const b=new TextEncoder().encode(str),K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+ let n=2;for(let c=0;c<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}if(p)K[c++]=(Math.pow(n,1/3)%1)*4294967296|0}
+ const l=b.length,w=Math.ceil((l+9)/64)*64,m=new Uint8Array(w);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(w-4,l*8);dv.setUint32(w-8,Math.floor(l/536870912));
+ const W=new Array(64),r=(x,k)=>x>>>k|x<<32-k;
+ for(let o=0;o<w;o+=64){for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const a=W[i-15],c=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^a>>>3)+W[i-7]+(r(c,17)^r(c,19)^c>>>10))|0}
+  let[a,bb,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=h+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+W[i]|0,t2=(r(a,2)^r(a,13)^r(a,22))+(a&bb^a&c^bb&c)|0;h=g;g=f;f=e;e=d+t1|0;d=c;c=bb;bb=a;a=t1+t2|0}
+  H[0]=H[0]+a|0;H[1]=H[1]+bb|0;H[2]=H[2]+c|0;H[3]=H[3]+d|0;H[4]=H[4]+e|0;H[5]=H[5]+f|0;H[6]=H[6]+g|0;H[7]=H[7]+h|0}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const nameKey=(salt,n)=>sha256(salt+'|'+n).slice(0,32);
+function exactHits(t){const n=normName(t),parts=n.split(' '),rev=parts.length>1?[...parts.slice(1),parts[0]].join(' '):n;
+ if(GC()){const salt=S.guestCopy.salt,k1=nameKey(salt,n),k2=nameKey(salt,rev);return S.guests.filter(g=>g.k&&(g.k===k1||g.k===k2)).slice(0,8)}
+ return S.guests.filter(g=>g.rsvp!=='no'&&(normName(fullName(g))===n||normName(fullName(g))===rev)).slice(0,8)}
+function guestCopyData(){
+ const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const src=JSON.parse(JSON.stringify(S)),ok=new Set(src.guests.filter(g=>g.rsvp!=='no').map(g=>g.id));
+ const guide=src.guide||blankGuide();if(!guide.show.agenda)guide.agenda=[];if(!guide.show.locs)guide.locs=[];if(!guide.show.doors){guide.open='';guide.close=''}
+ const floors=src.floors.map(f=>({id:f.id,name:f.name,room:f.room,blank:f.blank,items:f.items.map(it=>{if(it.seats)it.seats=it.seats.map(st=>({g:st.g&&ok.has(st.g)?st.g:null,res:!!st.res,acc:false,...(st.pos?{pos:st.pos}:{})}));return it})}));
+ return{name:src.name,date:src.date,type:src.type,theme:src.theme,timefmt:src.timefmt,unit:src.unit,seating:src.seating,cur:src.cur,floors,groups:src.groups.map(g=>({id:g.id,name:g.name,color:g.color})),guide,
+  guests:src.guests.filter(g=>ok.has(g.id)).map(g=>{const l=String(g.last||'').trim();return{id:g.id,first:String(g.first||'').trim(),last:l?l[0].toUpperCase()+'.':'',group:g.group,rsvp:'yes',meal:'',diet:'',notes:'',role:'',acc:false,in:null,k:nameKey(salt,normName(fullName(g)))}}),
+  meals:[],marks:[],roles:[],team:[],log:[],pin:'',expected:0,perms:defPerms(),guestCopy:{v:1,salt,made:Date.now()}}}
+function saveGuestCopy(){
+ const d=guestCopyData(),base=fileName().replace(/\.seatsmith\.json$/,''),name=base.replace(/ (\d{4}-\d\d-\d\d)$/,' guest copy $1')+'.seatsmith.json';
+ const u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+ toast(`Saved the guest copy “${name}” to your downloads`);
+}
+function guestCopyInfo(){
+ modal(`<h2>Guest view</h2><p>This is a guest copy of <b>${esc(S.name||'the event')}</b>. It has the floor plan and the guide. Guests show as first name and last initial, and you can find your seat by typing your full name in the Guide.</p><p class="muted">RSVPs, meals, notes and full names aren't in this copy. To plan your own event, start a new project or open one of your own files.</p><div class="ft"><button id="gco">Open a saved file</button><button id="gcn">Start a new project</button><button class="pri" id="gcc">Done</button></div>`);
+ md.onclick=e=>{const id=e.target.id;if(id==='gcc')closeM();if(id==='gco'){closeM();chooseFile()}if(id==='gcn'){closeM();newEvent()}};
+}
 
 /* ---------- rooms bar ---------- */
 function renderRooms(){
@@ -1411,10 +1506,10 @@ function defPerms(){return[{id:'planner',name:'Planner',fixed:1,p:{layout:1,gues
 let role='planner',who='';try{role=localStorage.getItem(KEY+'-role')||'planner';who=localStorage.getItem(KEY+'-who')||''}catch(e){}
 const VIEWER={id:'viewer',name:'Viewer',p:{}};
 function roleDef(id){const L=(S&&S.perms)||defPerms();return L.find(r=>r.id===id)||(id==='planner'?defPerms()[0]:VIEWER)}
-const can=p=>role==='planner'||!!(roleDef(role).p||{})[p];
+const can=p=>!(S&&S.guestCopy)&&(role==='planner'||!!(roleDef(role).p||{})[p]);
 const EDIT=()=>can('layout'),DESK=()=>can('checkin');
 const person=()=>((S&&S.team)||[]).find(x=>x.id===who);
-function actor(){const p=person();return p?p.name:roleDef(role).name}
+function actor(){if(S&&S.guestCopy)return'Guest view';const p=person();return p?p.name:roleDef(role).name}
 function logAct(a){try{S.log=S.log||[];S.log.push({t:Date.now(),who:actor(),role:roleDef(role).name,a});if(S.log.length>1500)S.log.splice(0,S.log.length-1500)}catch(e){}}
 function allowed(v){return v==='checkin'?can('checkin'):v==='roster'?can('roster'):v==='sum'?can('summary'):true}
 function TABS(){return['plan','checkin','guide','roster','sum'].filter(allowed)}
@@ -1439,7 +1534,7 @@ function roleModal(){
   if(e.target.id==='rc')closeM();
   if(e.target.id==='rok'){const n=needPin();if(n&&$('#pin').value!==n.v){toast('That PIN is not right');return}closeM();setRole(pick.r,pick.p);toast(`Signed in as ${actor()}`)}};
 }
-$('#bRole').onclick=roleModal;
+$('#bRole').onclick=()=>GC()?guestCopyInfo():roleModal();
 function teamModal(){
  const perms=JSON.parse(JSON.stringify(S.perms)),team=JSON.parse(JSON.stringify(S.team||[]));
  const draw=()=>{md.innerHTML=`<h2>People and permissions</h2><p class="muted">Add the people helping with this event and choose what each role can do. On their own device, each person taps the role button and picks their name. These locks stop mistakes; real accounts come with the online version.</p>
@@ -1465,7 +1560,7 @@ function logModal(){
  const draw=()=>{const all=S.log||[],L=all.slice().reverse().filter(x=>(!f||x.who===f)&&(!q||(x.a+' '+x.who).toLowerCase().includes(q))),ws=[...new Set(all.map(x=>x.who))];
   md.innerHTML=`<h2>Activity log</h2><p class="muted">Who did what and when, newest first. It's saved with the plan, so a copied plan file carries its history. ${all.length} entries.</p>
   <div class="vt"><input type="search" id="lq" placeholder="Search actions or names" value="${esc(q)}" aria-label="Search the log"><select id="lf" aria-label="Filter by person"><option value="">Everyone</option>${ws.map(w=>`<option${w===f?' selected':''}>${esc(w)}</option>`).join('')}</select></div>
-  <div class="logl">${L.slice(0,400).map(x=>`<div><time>${new Date(x.t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</time><b>${esc(x.who)}</b><span>${esc(x.a)}</span></div>`).join('')||'<p class="muted">Nothing logged yet.</p>'}</div>
+  <div class="logl">${L.slice(0,400).map(x=>`<div><time>${new Date(x.t).toLocaleDateString([],{month:'short',day:'numeric'})}, ${tStr(x.t)}</time><b>${esc(x.who)}</b><span>${esc(x.a)}</span></div>`).join('')||'<p class="muted">Nothing logged yet.</p>'}</div>
   <div class="ft"><button id="lclr" class="dan" style="margin-right:auto">Clear log</button><button id="lcsv">Copy as CSV</button><button class="pri" id="lx">Close</button></div>`};
  modal('',1);draw();
  md.oninput=e=>{if(e.target.id==='lq'){q=e.target.value.toLowerCase();draw();const i=$('#lq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}};
@@ -1477,8 +1572,8 @@ function logModal(){
 function helpModal(k){
  const H={
   start:['Getting started',`<ol class="hl2"><li><b>Set the room.</b> Organize → Room size and name, or drag the room's corners.</li><li><b>Start from a layout.</b> Organize → Layouts picks tables sized to your headcount.</li><li><b>Add guests.</b> Import a list from a spreadsheet or sign-up form, or add them one by one.</li><li><b>Seat people.</b> Drag names onto seats, or Admin → Auto-seat for a first pass.</li><li><b>Add helpers.</b> Admin → People and permissions, then each helper picks their name on their own device.</li><li><b>On the day.</b> Door staff use the Check-in tab. Guests use the Guide to find their seat.</li></ol>`],
-  faq:['Questions and answers',`<div class="qa"><b>Where is the guest list stored?</b><p>On this device, in this browser. With the local launcher it's also saved as a file in your Seatsmith folder.</p><b>How do I move a plan to another device?</b><p>Organize → Share and export → Copy plan file, then Load plan on the other device.</p><b>A guest arrived who isn't on the list.</b><p>Check-in tab → Add walk-in. Pick the next open seat or a table.</p><b>I hid the guest list.</b><p>Use the Guests › tab on the left edge.</p><b>The room went off screen.</b><p>Press F, or click Center or Back to the room.</p><b>Is this an official Air Force tool?</b><p>No. It's an independent planner; the Dining Out is only an example.</p></div>`],
-  roles:['How roles work',`<p class="muted">Each device signs in as a person or a role. Planners change what each role can do under Admin → People and permissions.</p><div class="qa">${S.perms.map(r=>`<b>${esc(r.name)}</b><p>${esc(permText(r))}.</p>`).join('')}</div><p class="muted">These are convenience locks for a shared event, not security. Anyone with the device can switch roles unless you set PINs.</p>`]};
+  faq:['Questions and answers',`<div class="qa"><b>Where is the guest list stored?</b><p>On this device, in this browser. With the local launcher it's also saved as a file in your Seatsmith folder. You don't need an account.</p><b>What can guests see?</b><p>The floor plan and the Guide, with everyone shown as first name and last initial. A guest types their full name to find their seat. Share a guest copy (Share and export → Save a guest copy): it has no full names, RSVPs, meals or notes.</p><b>How do I keep a copy of my plan?</b><p>Organize → Save to a file (Ctrl+S). It downloads a .seatsmith.json file you can keep, back up or email to another planner.</p><b>How do I move a plan to another device?</b><p>Save it to a file, then on the other device choose Organize → Open a saved file (Ctrl+O), or drag the file onto the planner.</p><b>A guest arrived who isn't on the list.</b><p>Check-in tab → Add walk-in. Pick the next open seat or a table.</p><b>I hid the guest list.</b><p>Use the Guests › tab on the left edge.</p><b>The room went off screen.</b><p>Press F, or click Center or Back to the room.</p><b>Is this an official Air Force tool?</b><p>No. It's an independent planner; the Dining Out is only an example.</p></div>`],
+  roles:['How roles work',`<p class="muted">Each device signs in as a person or a role. Planners change what each role can do under Admin → People and permissions.</p><div class="qa">${S.perms.map(r=>`<b>${esc(r.name)}</b><p>${esc(permText(r))}.</p>`).join('')}</div><p class="muted">Viewers see guests as first name and last initial, and find their own seat by typing their full name.</p><p class="muted">These are convenience locks for a shared event, not security. Anyone with the device can switch roles unless you set PINs. To share with guests, use Share and export → Save a guest copy, which leaves full names and private details out of the file.</p>`]};
  const [t,b]=H[k];modal(`<h2>${t}</h2>${b}<div class="ft"><button class="pri" id="hx">Close</button></div>`);md.onclick=e=>{if(e.target.id==='hx')closeM()};
 }
 
@@ -1487,7 +1582,10 @@ function helpModal(k){
 let ciQ='',ciF='all',ciT='',ciS='arr',ciG='';
 function allRoles(){return[...new Set([...(S.roles||[]),...S.guests.map(g=>g.role).filter(Boolean)])]}
 function pickSeat(gid){armed=gid;view='plan';syncTabs();selId=null;renderAll();toast(`Tap an open seat for ${full(G[gid])}. Esc to cancel.`)}
-const tStr=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const TFMT={'12':'12-hour (6:30 PM)','24':'24-hour (1830)','both':'Both (6:30 PM (1830))'};
+const tfmt=()=>(S&&TFMT[S.timefmt])?S.timefmt:'12';
+function fmtHM(h,m){const mil=String(h).padStart(2,'0')+String(m).padStart(2,'0'),civ=`${(h+11)%12+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`,f=tfmt();return f==='24'?mil:f==='both'?`${civ} (${mil})`:civ}
+const tStr=t=>{const d=new Date(t);return fmtHM(d.getHours(),d.getMinutes())};
 function openTables(){return ALL().filter(t=>isT(t)&&t.kind!=='pow').map(t=>({t,open:t.seats.filter(s=>!s.g&&!s.res).length})).filter(x=>x.open>0)}
 function nextOpen(g){
  const c=openTables().map(x=>x.t);if(!c.length)return null;
@@ -1569,9 +1667,9 @@ function localISO(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart
 function renderGPanel(){
  const el=$('#gpanel');if(view!=='plan'||!S.guide){el.hidden=true;el.innerHTML='';return}
  const Gd=S.guide,sh=Gd.show,pv=k=>sh[k]||EDIT();let h='';
- if(pv('doors')&&(Gd.open||Gd.close))h+=`<b>Doors</b><span><em>Open</em>${esc(fmtT(Gd.open)||'—')}</span><span><em>Close</em>${esc(fmtT(Gd.close)||'—')}</span>`;
+ if(pv('doors')&&(Gd.open||Gd.close))h+=`<b>Doors</b><span><em>Open</em><i class="tv">${fmtTH(Gd.open)||'—'}</i></span><span><em>Close</em><i class="tv">${fmtTH(Gd.close)||'—'}</i></span>`;
  const ag=pv('agenda')?Gd.agenda.filter(a=>a.title).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')):[];
- if(ag.length){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let nx=-1;if(S.date===localISO(now))nx=ag.findIndex(a=>{const[hh,mm]=(a.time||'0:0').split(':').map(Number);return hh*60+mm>=nm});h+='<b>Agenda</b>'+ag.map((a,k)=>`<span class="${k===nx?'nx':''}"><em>${esc(fmtT(a.time))}</em>${esc(a.title)}</span>`).join('')}
+ if(ag.length){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let nx=-1;if(S.date===localISO(now))nx=ag.findIndex(a=>{const[hh,mm]=(a.time||'0:0').split(':').map(Number);return hh*60+mm>=nm});h+='<b>Agenda</b>'+ag.map((a,k)=>`<span class="${k===nx?'nx':''}"><em>${fmtTH(a.time)}</em>${esc(a.title)}</span>`).join('')}
  const lc=pv('locs')?Gd.locs.filter(l=>l.name):[];
  if(lc.length)h+='<b>Where to find</b>'+lc.map(l=>`<span class="lc"><em>${esc(l.name)}</em>${esc(l.where)}</span>`).join('');
  el.hidden=!h;el.classList.toggle('fold',!!UI.gpf);el.innerHTML=h?`<button class="ph" data-fold="gpf" aria-expanded="${!UI.gpf}" title="${UI.gpf?'Show':'Fold'} the guide">Guide</button>`+h:'';
@@ -1627,7 +1725,7 @@ svg.addEventListener('contextmenu',e=>{
  openCtx(e,[{h:'Add here'},{t:'Round table',fn:add('round')},{t:'Banquet table',fn:add('rect')},{t:'Head table',fn:add('head')},{t:'Square table',fn:add('square')},'-',{t:'Restrooms',fn:add('restroom')},{t:'Exit',fn:add('exit')},{t:'Bar',fn:add('bar')},{t:'Dance floor',fn:add('dance')},{t:'Custom area',fn:add('zone')},{t:'Text label',fn:add('label')},'-',{t:'Paste here',kb:'Ctrl+V',dis:!clip,fn:()=>paste(w)},{t:'Center the room',kb:'F',fn:fit},{t:UI.leg?'Hide key':'Show key',kb:'L',fn:()=>{UI.leg=!UI.leg;applyUI();renderRooms()}},{t:'Keyboard shortcuts',kb:'?',fn:keysModal}]);
 });
 function keysModal(){
- const K=[['Right-click','Menu for a table, seat, wall or empty floor'],['Click a seat','Highlight it and open seat options'],['Drag a seat','Move it around its table, with whoever sits in it'],['Ctrl+drag a seat','Move just the guest\'s name to another seat (or tap Name in the room bar)'],['1–9 / 0','Give the highlighted seat a colour code / clear it'],['+ / −','Add or remove a seat on the selected table'],['R / Shift+R','Rotate 15° right / left'],['Arrow keys','Nudge 6 in (Shift: 5 ft)'],['Ctrl+C / Ctrl+V','Copy / paste a table'],['Ctrl+D','Duplicate'],['Ctrl+L','Lock or unlock'],['] / [','Bring to front / send to back'],['Delete','Delete the selected item'],['F','Center the room on screen'],['1–5','Switch tabs in the order shown (when no seat is highlighted)'],['/','Search guests'],['T','Light or dark mode'],['L','Show or hide the key'],['G','Show or hide the guide panel'],['Ctrl+Z / Ctrl+Shift+Z','Undo / redo'],['Ctrl+scroll','Zoom'],['Alt while dragging','Turn off snapping'],['Esc','Clear selection and close menus'],['?','This list. Organize, Admin and Help menus are in the top bar']];
+ const K=[['Right-click','Menu for a table, seat, wall or empty floor'],['Click a seat','Highlight it and open seat options'],['Drag a seat','Move it around its table, with whoever sits in it'],['Ctrl+drag a seat','Move just the guest\'s name to another seat (or tap Name in the room bar)'],['1–9 / 0','Give the highlighted seat a colour code / clear it'],['+ / −','Add or remove a seat on the selected table'],['R / Shift+R','Rotate 15° right / left'],['Arrow keys','Nudge 6 in (Shift: 5 ft)'],['Ctrl+C / Ctrl+V','Copy / paste a table'],['Ctrl+D','Duplicate'],['Ctrl+L','Lock or unlock'],['] / [','Bring to front / send to back'],['Delete','Delete the selected item'],['F','Center the room on screen'],['1–5','Switch tabs in the order shown (when no seat is highlighted)'],['/','Search guests'],['T','Light or dark mode'],['L','Show or hide the key'],['G','Show or hide the guide panel'],['Ctrl+S','Save the plan to a file'],['Ctrl+O','Open a saved plan file'],['Ctrl+Z / Ctrl+Shift+Z','Undo / redo'],['Ctrl+scroll','Zoom'],['Alt while dragging','Turn off snapping'],['Esc','Clear selection and close menus'],['?','This list. Organize, Admin and Help menus are in the top bar']];
  modal(`<h2>Keyboard shortcuts</h2><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px">${K.map(([k,d])=>`<b style="font-weight:500;white-space:nowrap">${k}</b><span class="muted" style="font-size:14px">${d}</span>`).join('')}</div><div class="ft"><button class="pri" id="kc">Close</button></div>`);
  md.onclick=e=>{if(e.target.id==='kc')closeM()};
 }
@@ -1639,20 +1737,21 @@ function sampleGuide(){return{show:{find:true,doors:true,agenda:true,locs:true},
  agenda:[['18:00','Doors open and social hour',''],['18:45','Call to dinner and posting of the colors','Please find your seat'],['19:00','Invocation and POW/MIA tribute',''],['19:15','Toasts','Led by Mr. Vice'],['19:30','Dinner served',''],['20:30','Guest speaker',''],['21:00','Grog bowl opens',''],['22:00','Retiring of the colors and closing','']].map(([time,title,sub])=>({time,title,sub})),
  locs:[['Restrooms','Main hallway, past the bar on the left'],['Coat check','Just inside the main entrance'],['Exits','Main entrance, and the two doors behind the head table'],['Parking','Lot B, free after 5 PM'],['Photo station','Beside the head table, after dinner']].map(([name,where])=>({name,where,item:''}))}}
 let gEdit=false,gQ='';
-function fmtT(t){if(!t)return'';const[h,m]=t.split(':').map(Number);if(S.guide.h24)return String(h).padStart(2,'0')+String(m).padStart(2,'0');const d=new Date(2000,0,1,h,m);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function fmtT(t){if(!t)return'';const[h,m]=t.split(':').map(Number);return fmtHM(h,m)}
+function fmtTH(t){if(!t)return'';const[h,m]=t.split(':').map(Number);if(tfmt()!=='both')return esc(fmtHM(h,m));return`${(h+11)%12+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}<small class="mil">${String(h).padStart(2,'0')}${String(m).padStart(2,'0')}</small>`}
 function renderGuide(){
  const el=$('#guide'),Gd=S.guide,sh=Gd.show,ed=EDIT()&&gEdit,hid=k=>EDIT()&&!sh[k]?'<span class="hid">Hidden from viewers</span>':'';
  const show=k=>sh[k]||EDIT();
  const venueItems=ALL().filter(i=>!isT(i)&&i.kind!=='label');
- const q=gQ.trim().toLowerCase(),hits=q.length>1?S.guests.filter(g=>g.rsvp!=='no'&&full(g).toLowerCase().includes(q)).slice(0,8):[];
+ const q=gQ.trim().toLowerCase(),priv=PRIV(),nq=normName(gQ),two=nq.split(' ').filter(Boolean).length>=2,hits=priv?(two?exactHits(gQ):[]):q.length>1?S.guests.filter(g=>g.rsvp!=='no'&&full(g).toLowerCase().includes(q)).slice(0,8):[];
  const focus=document.activeElement&&document.activeElement.id==='gq';
  el.innerHTML=`<div class="cih"><div><h1>${esc(S.name)}</h1><p class="sub">${S.date?new Date(S.date+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · ':''}Guide for guests and staff</p></div>${EDIT()?`<button class="${ed?'pri':''}" id="gedit">${ed?'Done editing':'Edit guide'}</button>`:''}</div>
- ${ed?`<div class="card" style="margin-bottom:14px"><p class="fh">Show to viewers</p><div class="vis">${[['find','Find your seat'],['doors','Doors open and close'],['agenda','Agenda'],['locs','Locations and directions']].map(([k,l])=>`<label><input type="checkbox" data-gs="${k}"${sh[k]?' checked':''}> ${l}</label>`).join('')}<label><input type="checkbox" data-g24${Gd.h24?' checked':''}> 24-hour times</label></div><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Note at the top<input data-gn value="${esc(Gd.note)}" placeholder="e.g. Dress code, Wi-Fi, who to ask for help"></label></div>`:Gd.note?`<p style="margin:-6px 0 16px">${esc(Gd.note)}</p>`:''}
+ ${ed?`<div class="card" style="margin-bottom:14px"><p class="fh">Show to viewers</p><div class="vis">${[['find','Find your seat'],['doors','Doors open and close'],['agenda','Agenda'],['locs','Locations and directions']].map(([k,l])=>`<label><input type="checkbox" data-gs="${k}"${sh[k]?' checked':''}> ${l}</label>`).join('')}<label>Times <select data-gtf>${Object.entries(TFMT).map(([k,l])=>`<option value="${k}"${k===tfmt()?' selected':''}>${l}</option>`).join('')}</select></label></div><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Note at the top<input data-gn value="${esc(Gd.note)}" placeholder="e.g. Dress code, Wi-Fi, who to ask for help"></label></div>`:Gd.note?`<p style="margin:-6px 0 16px">${esc(Gd.note)}</p>`:''}
  <div class="gd"><div style="display:grid;gap:16px">
-  ${show('find')?`<div class="card"><h3>Find your seat${hid('find')}</h3><input type="search" id="gq" class="ciq" placeholder="Type your name" value="${esc(gQ)}" aria-label="Find your seat"><div class="findres">${hits.map(g=>`<div><span class="dt" style="width:14px;height:14px;background:${esc(gcol(g))}"></span><b>${esc(full(g))}</b><span>${seatOf[g.id]?esc(where(g)):'No seat yet, please see the check-in desk'}</span>${seatOf[g.id]?`<button data-show="${g.id}">Show</button>`:''}</div>`).join('')}${q.length>1&&!hits.length?'<p class="muted">No one by that name. Please see the check-in desk.</p>':''}</div></div>`:''}
-  ${show('agenda')?`<div class="card"><h3>Agenda${hid('agenda')}</h3>${ed?`${Gd.agenda.map((a,k)=>`<div class="ed-row"><input type="time" data-ag="${k}" data-f2="time" value="${esc(a.time)}"><input data-ag="${k}" data-f2="title" value="${esc(a.title)}" placeholder="What happens"><input data-ag="${k}" data-f2="sub" value="${esc(a.sub)}" placeholder="Detail (optional)"><button data-agd="${k}" aria-label="Remove">✕</button></div>`).join('')}<button id="agadd">Add agenda item</button>`:Gd.agenda.length?`<ol class="ag">${Gd.agenda.slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(a=>`<li><b>${esc(fmtT(a.time))}</b><span>${esc(a.title)}${a.sub?`<small>${esc(a.sub)}</small>`:''}</span></li>`).join('')}</ol>`:'<p class="muted">No agenda yet.</p>'}</div>`:''}
+  ${show('find')?`<div class="card"><h3>Find your seat${hid('find')}</h3><input type="search" id="gq" class="ciq" placeholder="${priv?'Type your first and last name':'Type your name'}" value="${esc(gQ)}" aria-label="Find your seat">${priv?'<p class="muted" style="margin:6px 0 0;font-size:12.5px">For privacy, guests show as first name and last initial. Type your full name to find your seat.</p>':''}<div class="findres">${hits.map(g=>`<div><span class="dt" style="width:14px;height:14px;background:${esc(gcol(g))}"></span><b>${esc(full(g))}</b><span>${seatOf[g.id]?esc(where(g)):'No seat yet, please see the check-in desk'}</span>${seatOf[g.id]?`<button data-show="${g.id}">Show</button>`:''}</div>`).join('')}${priv?(q&&!two?'<p class="muted">Keep going: type your first and last name.</p>':two&&!hits.length?'<p class="muted">No seat found for that name. Check the spelling, or please see the check-in desk.</p>':''):q.length>1&&!hits.length?'<p class="muted">No one by that name. Please see the check-in desk.</p>':''}</div></div>`:''}
+  ${show('agenda')?`<div class="card"><h3>Agenda${hid('agenda')}</h3>${ed?`${Gd.agenda.map((a,k)=>`<div class="ed-row"><input type="time" data-ag="${k}" data-f2="time" value="${esc(a.time)}"><input data-ag="${k}" data-f2="title" value="${esc(a.title)}" placeholder="What happens"><input data-ag="${k}" data-f2="sub" value="${esc(a.sub)}" placeholder="Detail (optional)"><button data-agd="${k}" aria-label="Remove">✕</button></div>`).join('')}<button id="agadd">Add agenda item</button>`:Gd.agenda.length?`<ol class="ag">${Gd.agenda.slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(a=>`<li><b>${fmtTH(a.time)}</b><span>${esc(a.title)}${a.sub?`<small>${esc(a.sub)}</small>`:''}</span></li>`).join('')}</ol>`:'<p class="muted">No agenda yet.</p>'}</div>`:''}
  </div><div style="display:grid;gap:16px">
-  ${show('doors')?`<div class="card"><h3>Doors${hid('doors')}</h3>${ed?`<div class="two"><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Doors open<input type="time" data-gd="open" value="${esc(Gd.open)}"></label><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Doors close<input type="time" data-gd="close" value="${esc(Gd.close)}"></label></div>`:`<div class="doors"><div><b>${esc(fmtT(Gd.open)||'—')}</b><span>Doors open</span></div><div><b>${esc(fmtT(Gd.close)||'—')}</b><span>Doors close</span></div></div>`}</div>`:''}
+  ${show('doors')?`<div class="card"><h3>Doors${hid('doors')}</h3>${ed?`<div class="two"><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Doors open<input type="time" data-gd="open" value="${esc(Gd.open)}"></label><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Doors close<input type="time" data-gd="close" value="${esc(Gd.close)}"></label></div>`:`<div class="doors"><div><b>${fmtTH(Gd.open)||'—'}</b><span>Doors open</span></div><div><b>${fmtTH(Gd.close)||'—'}</b><span>Doors close</span></div></div>`}</div>`:''}
   ${show('locs')?`<div class="card"><h3>Locations and directions${hid('locs')}</h3>${ed?`${Gd.locs.map((l,k)=>`<div class="ed-row" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) auto"><input data-lc="${k}" data-f2="name" value="${esc(l.name)}" placeholder="Place"><input data-lc="${k}" data-f2="where" value="${esc(l.where)}" placeholder="How to get there"><select data-lc="${k}" data-f2="item"><option value="">Not on map</option>${venueItems.map(v=>`<option value="${v.id}"${l.item===v.id?' selected':''}>${esc(v.label)} · ${esc(floorOf(v.id).name)}</option>`).join('')}</select><button data-lcd="${k}" aria-label="Remove">✕</button></div>`).join('')}<button id="lcadd">Add location</button><p class="muted">Tip: add Restrooms or Exit pieces on the floor plan, then link them here so guests can tap Show.</p>`:Gd.locs.length?`<div class="loclist">${Gd.locs.map(l=>`<div><b>${esc(l.name)}</b>${l.item&&byId(l.item)?`<button data-showi="${l.item}">Show</button>`:'<span></span>'}<small>${esc(l.where)}</small></div>`).join('')}</div>`:'<p class="muted">No locations yet.</p>'}</div>`:''}
  </div></div>`;
  if(focus){const i=$('#gq');i.focus();i.setSelectionRange(gQ.length,gQ.length)}
@@ -1667,7 +1766,7 @@ gEl.addEventListener('input',e=>{const t=e.target;
 gEl.addEventListener('focusin',e=>{if(e.target.dataset.ag!=null||e.target.dataset.lc!=null||e.target.dataset.gn!=null||e.target.dataset.gd!=null)cp()});
 gEl.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.gs){cp();S.guide.show[t.dataset.gs]=t.checked;commit()}
- if(t.dataset.g24!=null){cp();S.guide.h24=t.checked;commit()}
+ if(t.dataset.gtf!=null){cp();S.timefmt=t.value;commit()}
  if(t.dataset.gd){S.guide[t.dataset.gd]=t.value;save()}
  if(t.dataset.lc!=null&&t.tagName==='SELECT'){cp();S.guide.locs[+t.dataset.lc].item=t.value;commit()}
 });
@@ -1730,6 +1829,7 @@ $('#bAuto').onclick=()=>{cp();const r=autoSeat();logAct(`Auto-seated ${r.placed}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!allowed(b.dataset.v))return;view=b.dataset.v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderAll()});
 document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!e.target.closest('#pop'))closePop()},true);
 document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&/^[so]$/i.test(e.key)){e.preventDefault();if(e.key.toLowerCase()==='s'){if(document.body.classList.contains('no-roster'))toast('Your role can’t save plan files');else saveFile()}else chooseFile();return}
  if(e.key==='Escape'&&!pop.hidden){closePop();return}
  if(e.target.closest('input,textarea,select'))return;
  if(!ov.hidden){if(e.key==='Escape')closeM();return}
@@ -1780,7 +1880,7 @@ function renderAll(){
  $('#ev').readOnly=!can('admin');
  btns();
 }
-function prep(d){d.perms=d.perms||defPerms();d.team=d.team||[];d.log=d.log||[];d.marks=d.marks||DEFMARKS.map(m=>({...m}));d.roles=d.roles||[...DEFROLES];d.guide=d.guide||blankGuide();d.unit=d.unit||(d.room&&d.room.unit)||'ft';d.seating=d.seating||'assigned';d.pin=d.pin||'';d.meals=d.meals||[];d.theme=d.theme||'linen';d.type=d.type||'custom';wire(d);d.floors.forEach(f=>{f.room=f.room||{w:80,l:64,x:0,y:0,show:true};f.items.forEach(norm)});return d}
+function prep(d){d.perms=d.perms||defPerms();d.team=d.team||[];d.log=d.log||[];d.marks=d.marks||DEFMARKS.map(m=>({...m}));d.roles=d.roles||[...DEFROLES];d.guide=d.guide||blankGuide();d.unit=d.unit||(d.room&&d.room.unit)||'ft';d.seating=d.seating||'assigned';d.pin=d.pin||'';d.meals=d.meals||[];d.theme=d.theme||'linen';d.timefmt=TFMT[d.timefmt]?d.timefmt:(d.guide&&d.guide.h24?'24':'12');d.type=d.type||'custom';wire(d);d.floors.forEach(f=>{f.room=f.room||{w:80,l:64,x:0,y:0,show:true};f.items.forEach(norm)});return d}
 
 /* ---------- boot ---------- */
 let saved=false;

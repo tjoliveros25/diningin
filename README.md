@@ -25,7 +25,7 @@ It's plain HTML and JavaScript. There's nothing to install or build, and guest l
 -->
 
 <p align="center">
-  <img src="docs/readme/demo.gif" alt="The homepage demo playing a sample Dining Out: seats fill as guests check in from 1800 to 2300" width="560">
+  <img src="docs/readme/demo.gif" alt="The homepage demo, role by role: a planner draws the room, imports 89 guests and auto-seats them by group; door staff check Riley Abbott in and play the evening; a guest finds Lila Abbott's seat and follows the order of the evening" width="720">
 </p>
 
 ## Quick start
@@ -63,7 +63,7 @@ Three roles decide what each device can do:
 
 - **Planner:** everything.
 - **Door staff:** Floor plan, Check-in, Guide and Roster. They can check guests in and seat walk-ins, but can't change the layout.
-- **Viewer:** the floor plan and the guest guide only. Guest details stay private.
+- **Viewer:** the floor plan and the guest guide only. Guests show as first name and last initial, like *Riley A.*, and a guest types their full name to find their seat.
 
 <p align="center">
   <img src="docs/readme/planner-light.jpg" alt="The planner in light mode: guest list, tables bar and a Dining Out floor plan" width="49%">
@@ -72,11 +72,11 @@ Three roles decide what each device can do:
 
 ### The homepage
 
-The homepage (`index.html`) plays a sample Dining Out. Press **Play the evening** to watch seats fill as guests check in, pick a moment in the order of the evening, or find a guest by name. A phone below it shows the guest guide following the same evening. It opens in linen and gold or in navy to match your device's light or dark setting. The **Light/Dark** button switches it, and the choice carries into the planner.
+The homepage (`index.html`) walks through a sample Dining Out, one role at a time. Pick **Planner** to draw the room, import the guest list and auto-seat everyone by group. Pick **Door staff** to check a guest in and play the evening as the room fills. Pick **Guests** to find a seat by name and follow the order of the evening. A phone below it shows the guest guide for the same evening. The page opens in linen and gold or in navy to match your device's light or dark setting. The **Light/Dark** button switches it, and the choice carries into the planner.
 
 <p align="center">
-  <img src="docs/readme/home-light.jpg" alt="Homepage demo in light mode, at 1832 with Riley Abbott found" width="49%">
-  <img src="docs/readme/home-dark.jpg" alt="Homepage demo in dark mode" width="49%">
+  <img src="docs/readme/home-light.jpg" alt="Homepage demo in light mode: door staff have just checked in Riley Abbott" width="49%">
+  <img src="docs/readme/home-dark.jpg" alt="Homepage demo in dark mode: the planner has auto-seated all 89 guests by group" width="49%">
 </p>
 
 Two other homepage designs are included, Linen and Modern. Open `templates.html` to compare all three. To use a different one, copy it over `index.html`:
@@ -88,6 +88,18 @@ Copy-Item home-linen.html index.html     # Windows PowerShell
 ```bash
 cp home-linen.html index.html            # macOS or Linux
 ```
+
+## Save without an account
+
+You don't need an account. The planner saves your plan in your browser as you work.
+
+- **Keep a copy:** choose **Organize → Save to a file** (`Ctrl+S`). It downloads a `.seatsmith.json` file you can back up, send to another planner or reuse next year.
+- **Open it again:** choose **Organize → Open a saved file** (`Ctrl+O`), drag the file onto the planner, or use **Open a saved plan** on the homepage. It works on any computer.
+- **Know when to save:** the menu shows whether the plan has changed since your last file. Before a file replaces the plan you have open, Seatsmith asks first and offers to save the current one. Undo brings it back.
+
+The file goes straight from your browser to your device and is never uploaded.
+
+**For guests, share a guest copy.** **Organize → Share and export → Save a guest copy** makes a file with just the floor plan and the guide. Names are cut to first name and last initial, and each full name is kept only as a one-way code, so a guest who types their full name finds their seat but nobody can browse the list. RSVPs, meals, notes, colour codes, helpers and the activity log are left out. A device that opens a guest copy stays in guest view.
 
 ## Work together online (optional)
 

@@ -73,6 +73,7 @@ h2{font-size:clamp(34px,4.6vw,54px)}
 .hero h1{font-size:clamp(44px,7vw,92px);max-width:16ch;margin:22px auto 0;letter-spacing:-.01em}
 .hero p.lead{max-width:58ch;margin:22px auto 0;color:var(--soft-ink);font-size:18px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
+.noacct{margin:18px auto 0;max-width:76ch;text-align:center;color:var(--mute);font-size:15px}.noacct a{color:var(--gold)}
 
 /* the evening demo */
 .demo{padding-top:clamp(24px,3vw,40px)}
@@ -103,7 +104,19 @@ h2{font-size:clamp(34px,4.6vw,54px)}
 .play{min-width:184px}
 .play svg{width:14px;height:14px;fill:currentColor}
 input[type=range]{width:100%;accent-color:var(--gold);height:28px;cursor:pointer}
-.clock{font:400 30px/1 var(--disp);color:var(--gold);font-variant-numeric:lining-nums tabular-nums;min-width:3.2ch;text-align:right}
+.clockw{display:flex;align-items:center;gap:10px}
+.dial{width:44px;height:44px;flex:none}
+.dial .face{fill:var(--plate);stroke:var(--line);stroke-width:1.4}
+.dial .tk line{stroke:var(--line);stroke-width:1.1;stroke-linecap:round}
+.dial .hh,.dial .mh{stroke:var(--gold);stroke-linecap:round}
+.dial .hh{stroke-width:2.6}.dial .mh{stroke-width:1.6}
+.dial .pin{fill:var(--gold)}
+.clockt{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.clock{font:400 28px/1 var(--disp);color:var(--gold);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;min-width:5.2ch;text-align:right}
+.clockt small{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.mil{color:var(--mute);font-size:.88em}
+.play{white-space:nowrap}
+@media(max-width:560px){.dial{width:36px;height:36px}.clock{font-size:23px}.clockw{gap:8px}}
 .now{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
 .now b{font:400 21px/1.25 var(--disp)}
 .now span{color:var(--mute);font-size:14.5px}
@@ -131,15 +144,81 @@ input[type=range]{width:100%;accent-color:var(--gold);height:28px;cursor:pointer
 .program ol{list-style:none;margin:0;padding:0;position:relative}
 .program li{border-bottom:1px dotted var(--dot)}
 .program li:last-child{border-bottom:0}
-.program button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:58px 1fr;gap:12px;width:100%;padding:8px 6px;cursor:pointer;font-size:15px;line-height:1.35;position:relative;z-index:1}
+.program button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:72px 1fr;gap:12px;width:100%;padding:8px 6px;cursor:pointer;font-size:15px;line-height:1.35;position:relative;z-index:1}
 .program button:hover{color:var(--gold)}
 .program button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.program time{font:500 16px var(--disp);color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.program time{font:500 16px/1.2 var(--disp);color:var(--gold);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.program time .mil{display:block;font:12px var(--body);margin-top:2px}
 .program button[aria-current=true]{background:color-mix(in srgb,var(--line) 16%,transparent);font-weight:500}
 .program small{display:block;text-align:center;color:var(--mute);margin-top:12px;font-size:13px}
 @media(max-width:900px){.demo .grid{grid-template-columns:1fr}.stage{position:static}}
 @media(max-width:560px){.ctl{grid-template-columns:1fr auto}.ctl input{grid-column:1/-1;grid-row:2}.play{min-width:0}}
 
+.dhead{max-width:760px;margin-bottom:22px}.dhead p{margin-top:12px}
+.whois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.whois button{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;border:1px solid var(--rule);background:var(--bg);display:flex;flex-direction:column;gap:3px}
+.whois b{font:400 23px/1.1 var(--disp);color:var(--ink)}
+.whois span{color:var(--mute);font-size:14.5px;line-height:1.3}
+.whois button:hover{border-color:var(--line)}
+.whois button:focus-visible,.substeps button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.whois button[aria-selected=true]{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold);background:color-mix(in srgb,var(--line) 14%,var(--bg))}
+.whois button[aria-selected=true] b{color:var(--gold)}
+.substeps{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.substeps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0;color:var(--mute);font-size:15px}
+.substeps button:hover{color:var(--ink)}
+.substeps .n{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:500 13.5px var(--disp);color:var(--gold)}
+.substeps button[aria-current=step]{color:var(--ink)}
+.substeps button[aria-current=step] .n{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
+.substeps button.done .n{background:color-mix(in srgb,var(--line) 22%,transparent)}
+.acts.doorbox{display:grid;grid-template-columns:auto 1fr;align-items:center}.acts.doorbox[hidden]{display:none}
+.doorbox label,.fl{font-size:15px;color:var(--soft-ink)}
+.doorbox input,[data-a=find] input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:15px var(--body)}
+.doorbox input:focus-visible,[data-a=find] input:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:1px}
+.whois{scroll-margin-top:96px}
+.dr{grid-column:1/-1;font-size:15px;color:var(--soft-ink);min-height:1.4em}
+.dr .card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--rule);background:var(--bg)}
+.dr .card b{color:var(--ink)}.dr .ok{color:var(--gold)}
+[data-a=find]{display:flex}[data-a=find] output{flex-basis:100%;font-size:15px;color:var(--soft-ink)}
+.sh{font:500 14.5px var(--body);color:var(--mute);margin:16px 0 0}
+#arrivals:empty::after{content:"Nobody yet.";color:var(--mute);font-size:15px}
+.now.nocount #count{display:none}
+.stepbox{margin-top:16px}
+.stepno{font-size:13.5px;color:var(--gold);margin:0}
+.stepbox h3{font:400 28px/1.15 var(--disp);margin:2px 0 6px}
+.stepbox p#stText{color:var(--soft-ink);max-width:62ch}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.acts[hidden],.now[hidden],.pane[hidden]{display:none}
+.acts.ctl{display:grid}
+.acts.ctl[hidden]{display:none}
+.hint{color:var(--mute);font-size:14.5px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.ph{font:400 26px/1.15 var(--disp);margin:0 0 8px}
+.pane .mute{margin-bottom:10px}
+.glist{list-style:none;margin:10px 0 0;padding:0}
+.glist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--rule);font-size:15px}
+.glist li:first-child{border-top:0}
+.glist i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--gc)}
+.glist span{flex:1}.glist small{color:var(--mute);font-size:13.5px;white-space:nowrap}
+.grows{list-style:none;margin:14px 0 0;padding:0;border:1px solid var(--rule);background:var(--bg)}
+.grows li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--rule);font-size:14.5px;opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.grows li:first-child{border-top:0}.grows li.in{opacity:1;transform:none}
+.grows i{width:10px;height:10px;border-radius:50%;background:var(--gc)}
+.grows small{color:var(--mute);font-size:13px}
+.grows:empty{display:none}
+.st{--gc:var(--line2)}
+#plan.s1 .st,#plan.s2 .st{stroke:var(--line2);fill:transparent}
+#plan.s3 .st{fill:transparent;stroke:var(--line2)}
+#plan.s3 .st.seated{fill:var(--gc);stroke:var(--gc)}
+#plan:not(.s1) .kmark{display:none}
+#plan.s4 .st.seated{fill:transparent;stroke:var(--gc);stroke-width:1.6}
+#plan.s4 .st.seated.on,#plan.s5 .st.seated{fill:var(--gc);stroke:var(--gc)}
+#plan .tb{transition:opacity .45s,transform .45s;transform-box:fill-box;transform-origin:center}
+#plan.drawing .tb{opacity:0;transform:scale(.85)}
+:root,[data-theme=dark]{--g0:#c9a55c;--g1:#8fb0d8;--g2:#d98f6f;--g3:#79b99a;--g4:#a99ae0;--g5:#e3a9bd;--g6:#c8ccd4}
+[data-theme=light]{--g0:#a17d3f;--g1:#4f73a6;--g2:#b8613f;--g3:#3f8a68;--g4:#6f5fb8;--g5:#b85f7f;--g6:#7d8494}
+@media(max-width:760px){.whois{gap:6px}.whois button{padding:12px 10px;align-items:center;text-align:center}.whois span{display:none}.whois b{font-size:20px}}
+@media(max-width:560px){.acts.doorbox{grid-template-columns:1fr}}
+@media(max-width:560px){.stepbox h3{font-size:24px}.stepnav .btn{padding:10px 14px}}
 /* guide on a phone */
 .guide{background:var(--bg2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .guide .grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,5vw,72px);align-items:center}
@@ -242,7 +321,7 @@ footer a{color:inherit}
   <div class="w">
     <a class="logo" href="#top" aria-label="Seatsmith home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" style="fill:none" stroke-width="1.4"/><g stroke-width="0"><circle cx="12" cy="2.6" r="1.9"/><circle cx="12" cy="21.4" r="1.9"/><circle cx="2.6" cy="12" r="1.9"/><circle cx="21.4" cy="12" r="1.9"/><circle cx="5.4" cy="5.4" r="1.9"/><circle cx="18.6" cy="18.6" r="1.9"/><circle cx="18.6" cy="5.4" r="1.9"/><circle cx="5.4" cy="18.6" r="1.9"/></g></svg>Seatsmith</a>
     <button class="navbtn" id="navbtn" type="button" aria-expanded="false" aria-controls="secnav">Sections</button>
-    <nav aria-label="Sections" id="secnav"><a href="#dining-out">The evening</a><a href="#guide">Guest guide</a><a href="#events">Other events</a><a href="#day-of">At the door</a><a href="#faq">Questions</a></nav>
+    <nav aria-label="Sections" id="secnav"><a href="#dining-out">How it works</a><a href="#guide">Guest guide</a><a href="#events">Other events</a><a href="#day-of">At the door</a><a href="#faq">Questions</a></nav>
     <button class="mode" id="mode" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" id="modeIco"></svg><span id="modeTxt">Light</span></button>
     <a class="btn gold" href="app/index.html">Open the planner</a>
   </div>
@@ -254,46 +333,98 @@ footer a{color:inherit}
     <p class="rule" aria-hidden="true">&#10022;</p>
     <h1>Seating for the formal evening, drawn to scale</h1>
     <p class="lead">Plan the head table, the POW/MIA table and every round in between. Seatsmith keeps the headcount, meals and roster in step, then runs the door when the colors are posted.</p>
-    <div class="cta"><a class="btn gold" href="#dining-out">Play a sample evening</a><a class="btn" href="app/index.html#afrotc">Open the Dining Out example</a></div>
+    <div class="cta"><a class="btn gold" href="#dining-out">See how it works</a><a class="btn" href="app/index.html#afrotc">Open the Dining Out example</a></div>
+    <p class="noacct">No account needed. Your plan saves in your browser, and you can save it to a file any time. <a href="app/index.html#open">Open a saved plan</a></p>
   </div>
 </section>
 
 <section class="demo" id="dining-out" aria-labelledby="demo-h">
   <div class="w">
+    <div class="dhead">
+      <h2 id="demo-h">See how Seatsmith works</h2>
+      <p class="mute">A sample Dining Out with 89 made-up guests. Pick who you are to see your part of the evening.</p>
+    </div>
+    <div class="whois" role="tablist" aria-label="Who are you?">
+      <button type="button" role="tab" id="r-plan" data-r="plan" aria-controls="stage"><b>Planner</b><span>Lay out the room and seat everyone</span></button>
+      <button type="button" role="tab" id="r-door" data-r="door" aria-controls="stage"><b>Door staff</b><span>Check people in on the night</span></button>
+      <button type="button" role="tab" id="r-guest" data-r="guest" aria-controls="stage"><b>Guests</b><span>Find your seat and follow the evening</span></button>
+    </div>
+    <ol class="substeps" id="steps" aria-label="Steps"></ol>
     <div class="grid">
-      <div class="stage" id="stage">
+      <div class="stage" id="stage" role="tabpanel" aria-labelledby="r-plan">
         <figure class="plate" style="margin:0">
-          <svg id="plan" viewBox="0 0 760 520" role="img" aria-labelledby="plan-t"><title id="plan-t">Floor plan of a sample Dining Out in an 84 by 74 ft ballroom: head table at the front, POW/MIA table to one side, the grog bowl in the centre, ten round tables and Mr. Vice's table at the back. Filled seats are guests who have checked in.</title></svg>
+          <svg id="plan" viewBox="0 0 760 520" role="img" aria-labelledby="plan-t"><title id="plan-t">Floor plan of a sample Dining Out in an 84 by 74 ft ballroom: head table at the front, POW/MIA table to one side, the grog bowl in the centre, ten round tables and Mr. Vice's table at the back.</title></svg>
           <div class="tip" id="tip" role="presentation"></div>
         </figure>
-        <div class="ctl">
+        <div class="stepbox" aria-live="polite">
+          <p class="stepno" id="stNo">Planner, step 1 of 3</p>
+          <h3 id="stTitle">Draw the room</h3>
+          <p id="stText"></p>
+        </div>
+        <div class="acts" data-a="draw"><button class="btn" type="button" id="redraw">Draw it again</button><span class="hint">84 by 74 ft ballroom, Dining Out layout</span></div>
+        <div class="acts" data-a="import" hidden><button class="btn gold" type="button" id="import">Import the guest list</button><span class="hint" id="impHint">From a spreadsheet or sign-up form</span></div>
+        <div class="acts" data-a="seat" hidden><button class="btn gold" type="button" id="auto">Auto-seat everyone</button><button class="btn" type="button" id="clear" hidden>Clear seats</button><span class="hint" id="seatHint">0 of 89 seated</span></div>
+        <div class="acts doorbox" data-a="door" hidden>
+          <label for="dq">Guest at the door</label>
+          <input id="dq" type="search" placeholder="Try Riley Abbott" autocomplete="off">
+          <div id="dr" class="dr" aria-live="polite"></div>
+        </div>
+        <div class="acts ctl" data-a="time" hidden>
           <button class="btn gold play" id="play" type="button"><svg viewBox="0 0 14 14" aria-hidden="true" id="playIco"><path d="M3 1.5v11l9-5.5z"/></svg><span id="playTxt">Play the evening</span></button>
           <input type="range" id="scrub" min="0" max="300" step="1" value="0" aria-label="Time of the evening">
-          <time class="clock" id="clock">1800</time>
+          <div class="clockw"><svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="face" cx="20" cy="20" r="18"/><g class="tk"><line x1="20" y1="4.2" x2="20" y2="7" transform="rotate(0 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(30 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(60 20 20)"/><line x1="20" y1="4.2" x2="20" y2="7" transform="rotate(90 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(120 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(150 20 20)"/><line x1="20" y1="4.2" x2="20" y2="7" transform="rotate(180 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(210 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(240 20 20)"/><line x1="20" y1="4.2" x2="20" y2="7" transform="rotate(270 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(300 20 20)"/><line x1="20" y1="4.2" x2="20" y2="5.8" transform="rotate(330 20 20)"/></g><line class="hh" id="hh" x1="20" y1="20" x2="20" y2="11.5"/><line class="mh" id="mh" x1="20" y1="20" x2="20" y2="7.5"/><circle class="pin" cx="20" cy="20" r="1.6"/></svg><div class="clockt"><time class="clock" id="clock">6:00 PM</time><small id="clock24">1800 hrs</small></div></div>
         </div>
-        <div class="now" aria-live="polite"><b id="phase">Doors open and social hour</b><span id="count">0 of 89 checked in</span><p id="note">Door staff check guests in. Seats fill as people arrive.</p></div>
-        <div class="find">
-          <label for="q">Find a guest</label>
-          <input id="q" type="search" placeholder="Try Riley or Lila" autocomplete="off">
+        <div class="now" id="now4" hidden aria-live="polite"><b id="phase">Doors open and social hour</b><span id="count">0 of 89 checked in</span><p id="note">Door staff check guests in. Seats fill as people arrive.</p></div>
+        <div class="acts" data-a="find" hidden>
+          <label for="q" class="fl">Your full name</label>
+          <input id="q" type="search" placeholder="Try Riley Abbott" autocomplete="off">
           <output id="qr" for="q"></output>
         </div>
-        <p class="mute" style="margin-top:6px;font-size:14.5px">Same room, real tools: <a href="app/index.html#afrotc" style="color:var(--gold)">open the Dining Out example in the planner</a>.</p>
+        <div class="stepnav"><button class="btn" type="button" id="back">Back</button><button class="btn gold" type="button" id="next">Next: Add your guests</button></div>
       </div>
       <div class="side">
-        <h2 id="demo-h">Run the evening before it happens</h2>
-        <p class="mute" style="margin-top:12px">This is the Dining Out example with 89 made-up guests. Press play to watch the room fill, or pick a moment in the program. Hover a seat to see who sits there.</p>
-        <ol class="legend" aria-label="Traditions on the plan">
-          <li><button type="button" data-k="head"><span class="k">1</span><span><span class="lh">Head table</span><span class="ld">The President of the Mess, the guest speaker and distinguished guests. Auto-seat puts the head table party where it belongs.</span></span></button></li>
-          <li><button type="button" data-k="pow"><span class="k">2</span><span><span class="lh">POW/MIA table</span><span class="ld">Set apart, with a reserved seat that nobody can be seated in by accident.</span></span></button></li>
-          <li><button type="button" data-k="grog"><span class="k">3</span><span><span class="lh">Grog bowl</span><span class="ld">In the open floor in front of the head table, where the whole room can see it.</span></span></button></li>
-          <li><button type="button" data-k="vice"><span class="k">4</span><span><span class="lh">Mr. Vice</span><span class="ld">His table at the back of the room, opposite the head table.</span></span></button></li>
-        </ol>
-        <div class="program">
-          <h3>Order of the evening</h3>
-          <p class="rule" aria-hidden="true">&#10022;</p>
-          <ol id="prog"></ol>
-          <small>Sample agenda. Pick a line to jump the plan to that moment.</small>
+        <div class="pane" data-pane="draw">
+          <h3 class="ph">Built for a Dining Out</h3>
+          <p class="mute">Set the room in feet or meters. A table that doesn't fit is flagged in red before the night, not on it.</p>
+          <ol class="legend" aria-label="Traditions on the plan">
+            <li><button type="button" data-k="head"><span class="k">1</span><span><span class="lh">Head table</span><span class="ld">The President of the Mess, the guest speaker and distinguished guests.</span></span></button></li>
+            <li><button type="button" data-k="pow"><span class="k">2</span><span><span class="lh">POW/MIA table</span><span class="ld">Set apart, with a reserved seat that nobody can be seated in by accident.</span></span></button></li>
+            <li><button type="button" data-k="grog"><span class="k">3</span><span><span class="lh">Grog bowl</span><span class="ld">In the open floor in front of the head table, where the whole room can see it.</span></span></button></li>
+            <li><button type="button" data-k="vice"><span class="k">4</span><span><span class="lh">Mr. Vice</span><span class="ld">His table at the back of the room, opposite the head table.</span></span></button></li>
+          </ol>
         </div>
+        <div class="pane" data-pane="import" hidden>
+          <h3 class="ph">Your guest list</h3>
+          <p class="mute">Paste rows from Excel or Google Sheets, or choose a sign-up form export. Names, groups, RSVPs, meals and dietary notes come along.</p>
+          <ul class="glist" id="glist"></ul>
+          <ul class="grows" id="grows" aria-label="Sample guests"></ul>
+        </div>
+        <div class="pane" data-pane="seat" hidden>
+          <h3 class="ph">Seated by group</h3>
+          <p class="mute">Auto-seat fills the head table first, keeps each class together and never uses the POW/MIA seat. Afterwards, drag any seat to fine-tune.</p>
+          <ul class="glist" id="gseat"></ul>
+        </div>
+        <div class="pane" data-pane="door" hidden>
+          <h3 class="ph">At the door</h3>
+          <p class="mute">Door staff open the Check-in view on a phone or laptop. Search a name, tap check in, and the guest is told their table. Walk-ins can be added and seated on the spot.</p>
+          <h4 class="sh">Just arrived</h4>
+          <ul class="glist" id="arrivals"></ul>
+        </div>
+        <div class="pane" data-pane="prog" hidden>
+          <div class="program">
+            <h3>Order of the evening</h3>
+            <p class="rule" aria-hidden="true">&#10022;</p>
+            <ol id="prog"></ol>
+            <small id="progNote">Sample agenda. Pick a line to jump to that moment.</small>
+          </div>
+        </div>
+        <div class="pane" data-pane="find" hidden>
+          <h3 class="ph">No app, no account</h3>
+          <p class="mute">Guests open the Guide from the guest copy you share. It shows their seat, the doors, the agenda and where to find things.</p>
+          <p class="mute">For privacy, everyone shows as first name and last initial, like Riley A., and a guest needs a full name to find a seat. Full names, RSVPs, meals and notes aren't in the guest copy at all.</p>
+          <p class="mute" style="font-size:15px"><a href="#guide" style="color:var(--gold)">See the Guide on a phone</a>.</p>
+        </div>
+        <p class="mute" style="margin-top:22px;font-size:14.5px">Same room, real tools: <a href="app/index.html#afrotc" style="color:var(--gold)">open the Dining Out example in the planner</a>.</p>
       </div>
     </div>
   </div>
@@ -304,23 +435,23 @@ footer a{color:inherit}
     <div class="grid">
       <div>
         <h2 id="guide-h">The evening, on every guest's phone</h2>
-        <p class="intro">Share the planner set to Viewer and guests get the Guide: where they sit, when the doors open and close, what's happening now and where to find things. Planners choose which parts viewers see, and guest details stay private.</p>
+        <p class="intro">Save a guest copy, share it, and guests get the Guide: where they sit, when the doors open and close, what's happening now and where to find things. Planners choose which parts guests see. The guest copy leaves out full names, RSVPs, meals and notes.</p>
         <ul>
-          <li>Find your seat by name, with the table and seat number</li>
+          <li>Find your seat by typing your full name. Other guests show as first name and last initial</li>
           <li>Doors, the agenda and what's on now</li>
           <li>Restrooms, coat check, exits and parking</li>
         </ul>
-        <p class="mute" style="margin-top:18px;font-size:15px">The phone follows the sample evening above. Try typing a name into it.</p>
+        <p class="mute" style="margin-top:18px;font-size:15px">The phone follows the sample evening above. Try typing a full name into it, like Lila Abbott.</p>
       </div>
       <div class="phone" aria-label="Sample guest guide on a phone">
         <div class="screen">
           <div class="ev">AFROTC Dining Out 2027</div>
           <div class="gtab">Guide</div>
-          <div class="nowc"><small>Happening now</small><b><time id="phT">1800</time><span id="phN">Doors open and social hour</span></b></div>
+          <div class="nowc"><small>Happening now</small><b><time id="phT">6:00 PM</time><span id="phN">Doors open and social hour</span></b></div>
           <label for="pq">Find your seat</label>
-          <input id="pq" type="search" placeholder="Your name" autocomplete="off">
+          <input id="pq" type="search" placeholder="Your full name" autocomplete="off">
           <div class="res" id="pr" aria-live="polite"></div>
-          <dl class="dl"><dt>Doors open</dt><dd>1800</dd><dt>Doors close</dt><dd>2300</dd></dl>
+          <dl class="dl"><dt>Doors open</dt><dd>6:00 PM <span class="mil">(1800)</span></dd><dt>Doors close</dt><dd>11:00 PM <span class="mil">(2300)</span></dd></dl>
           <h4>Where to find</h4>
           <dl class="dl" style="margin-top:4px"><dt>Restrooms</dt><dd>Main hallway, past the bar</dd><dt>Coat check</dt><dd>Inside the main entrance</dd><dt>Exits</dt><dd>Main entrance, and two doors behind the head table</dd><dt>Parking</dt><dd>Lot B, free after 5 PM</dd></dl>
         </div>
@@ -368,7 +499,7 @@ footer a{color:inherit}
       <dl class="roles">
         <div><dt>Planner</dt><dd>Builds the rooms and tables, manages the guest list and settings.</dd></div>
         <div><dt>Door staff</dt><dd>Checks guests in, adds walk-ins and seats them in open seats, and can see the full roster. The layout stays locked.</dd></div>
-        <div><dt>Viewer</dt><dd>Sees only the floor plan and the guide: find your seat, doors open and close, the agenda and where to find restrooms, exits and parking. Guest details stay private.</dd></div>
+        <div><dt>Viewer</dt><dd>Sees only the floor plan and the guide: find your seat, doors open and close, the agenda and where to find restrooms, exits and parking. Names show as first name and last initial, and a full name finds a seat.</dd></div>
       </dl>
     </div>
   </div>
@@ -389,11 +520,12 @@ footer a{color:inherit}
   <div class="w">
     <h2 style="text-align:center">Questions</h2>
     <div class="faq">
+      <details><summary>Do I need an account?</summary><p>No. Your plan saves in your browser as you work. To keep your own copy, choose Organize → Save to a file in the planner. Later, or on another computer, choose Open a saved file, or <a href="app/index.html#open">open a saved plan</a> from here. Signing in is only for keeping a plan online.</p></details>
       <details><summary>Where is my guest list stored?</summary><p>On your own device, in your browser, unless you choose to sign in and save a plan online. Online plans are stored in Seatsmith's database, and only the people on a plan can open it. You can delete them, or your whole account, at any time. The <a href="privacy.html">Privacy Policy</a> explains it in plain words.</p></details>
       <details><summary>Is this an official Air Force tool?</summary><p>No. Seatsmith is an independent planner. It isn't made, approved or endorsed by the U.S. Air Force, AFROTC or the Department of Defense. The Dining Out example only shows how one kind of event can be set up.</p></details>
       <details><summary>Can I use it for other events?</summary><p>Yes. Choose wedding, gala, conference, school formal or something else when you start a project. Groups, meals, layouts and roles all change to fit.</p></details>
       <details><summary>Can door staff use it on a tablet?</summary><p>Yes. Set the device to Door staff and open the Check-in tab. Staff can check guests in, add walk-ins and give them open seats without changing the layout.</p></details>
-      <details><summary>Can several planners work on one plan at once?</summary><p>Sign in with your email to keep a plan online and open it on any computer or tablet. Every change saves automatically, and if someone else saved a newer version, Seatsmith asks which one to keep. Inviting co-planners and door staff is coming next. Without signing in, copy the plan file from Share and load it on the other device.</p></details>
+      <details><summary>Can several planners work on one plan at once?</summary><p>Sign in with your email to keep a plan online and open it on any computer or tablet. Every change saves automatically, and if someone else saved a newer version, Seatsmith asks which one to keep. Inviting co-planners and door staff is coming next. Without signing in, save the plan to a file and open it on the other device.</p></details>
       <details><summary>Does it work without internet?</summary><p>Once the page has loaded, yes. Everything runs in the browser, so a weak signal in the ballroom won't stop check-in.</p></details>
     </div>
   </div>
@@ -403,8 +535,8 @@ footer a{color:inherit}
   <div class="w">
     <p class="rule" aria-hidden="true">&#10022;</p>
     <h2 style="margin-top:16px">Plan your next event</h2>
-    <p>Free to try in your browser. Your plan saves on your device as you work.</p>
-    <div class="cta"><a class="btn gold" href="app/index.html#new">Start a new project</a><a class="btn" href="app/index.html#afrotc">Open the Dining Out example</a></div>
+    <p>Free to use, no account needed. Your plan saves on your device as you work, and you can save it to a file to keep or share.</p>
+    <div class="cta"><a class="btn gold" href="app/index.html#new">Start a new project</a><a class="btn" href="app/index.html#open">Open a saved plan</a><a class="btn" href="app/index.html#afrotc">Open the Dining Out example</a></div>
   </div>
 </section>
 </main>
@@ -443,16 +575,18 @@ const vice={f:'Jordan',l:'Pierce',grp:'Mr. Vice',arr:30};
 /* ---------- draw the plan ---------- */
 const plan=$('#plan');
 let s='';const seats=[];
-const seat=(x,y,g,t,i,r=7,res)=>{const k=seats.length;seats.push({x,y,g,t,i});return`<circle class="st${res?' res':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"${g?` data-i="${k}"`:''}/>`};
+const GROUPS=[['Head table and Mr. Vice',['Head table','President of the Mess','Mr. Vice']],['Cadre',['Cadre']],['AS 400',['AS 400']],['AS 300',['AS 300']],['AS 200',['AS 200']],['AS 100',['AS 100']],['Guests',['Guests','Walk-in']]];
+const gidx=grp=>Math.max(0,GROUPS.findIndex(x=>x[1].includes(grp)));
+const seat=(x,y,g,t,i,r=7,res)=>{const k=seats.length;seats.push({x,y,g,t,i,gi:g?gidx(g.grp):-1});return`<circle class="st${res?' res':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"${g?` data-i="${k}" style="--gc:var(--g${gidx(g.grp)})"`:''}/>`};
 s+=`<rect class="ln" x="40" y="36" width="680" height="450" stroke-width="1.6"/><rect class="ln2" x="46" y="42" width="668" height="438" stroke-width=".6"/>`;
 s+=`<text class="lbl" x="380" y="24" text-anchor="middle">84 ft</text><text class="lbl" transform="translate(24 261) rotate(-90)" text-anchor="middle">74 ft</text>`;
 s+=`<rect class="halo" data-h="head" x="218" y="54" width="324" height="64" rx="8"/><rect class="halo" data-h="tables" x="90" y="222" width="580" height="214" rx="12"/><circle class="halo" data-h="pow" cx="112" cy="95" r="36"/><circle class="halo" data-h="grog" cx="380" cy="176" r="33"/><rect class="halo" data-h="vice" x="338" y="434" width="84" height="46" rx="8"/><rect class="halo" data-h="entr" x="68" y="478" width="100" height="32" rx="6"/>`;
-s+=`<rect class="ln" x="230" y="84" width="300" height="22"/>`;head.forEach((g,i)=>s+=seat(245+i*30,70,g,'Head table',i,7.5));
-s+=`<circle class="ln" cx="112" cy="104" r="16"/>`+seat(112,78,null,'POW/MIA table',0,7.5,true);
-s+=`<circle class="ln wine" cx="380" cy="176" r="18"/>`;
+s+=`<g class="tb" style="transition-delay:0s"><rect class="ln" x="230" y="84" width="300" height="22"/>`;head.forEach((g,i)=>s+=seat(245+i*30,70,g,'Head table',i,7.5));s+='</g>';
+s+=`<g class="tb" style="transition-delay:.08s"><circle class="ln" cx="112" cy="104" r="16"/>`+seat(112,78,null,'POW/MIA table',0,7.5,true)+'</g>';
+s+=`<g class="tb" style="transition-delay:.14s"><circle class="ln wine" cx="380" cy="176" r="18"/></g>`;
 const C=[[140,272],[260,272],[380,272],[500,272],[620,272],[140,384],[260,384],[380,384],[500,384],[620,384]];
-C.forEach(([x,y],t)=>{s+=`<circle class="ln" cx="${x}" cy="${y}" r="23"/><text class="tno" x="${x}" y="${y+4}">${t+1}</text>`;for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4;s+=seat(x+Math.cos(a)*37,y+Math.sin(a)*37,tables[t][i],'Table '+(t+1),i)}});
-s+=`<rect class="ln" x="354" y="459" width="52" height="15"/>`+seat(380,447,vice,"Mr. Vice's table",0,6.5);
+C.forEach(([x,y],t)=>{s+=`<g class="tb" style="transition-delay:${(.2+t*.06).toFixed(2)}s"><circle class="ln" cx="${x}" cy="${y}" r="23"/><text class="tno" x="${x}" y="${y+4}">${t+1}</text>`;for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4;s+=seat(x+Math.cos(a)*37,y+Math.sin(a)*37,tables[t][i],'Table '+(t+1),i)}s+='</g>'});
+s+=`<g class="tb" style="transition-delay:.85s"><rect class="ln" x="354" y="459" width="52" height="15"/>`+seat(380,447,vice,"Mr. Vice's table",0,6.5)+'</g>';
 s+=`<path d="M78 486h80" style="stroke:var(--line)" stroke-width="3"/><text class="lbl" x="118" y="503" text-anchor="middle">Entrance</text>`;
 const km=(x,y,n)=>`<g class="kmark" aria-hidden="true"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y+5}">${n}</text></g>`;
 s+=km(552,95,1)+km(146,92,2)+km(412,168,3)+km(424,466,4);
@@ -460,7 +594,9 @@ s+=`<circle class="ring" id="ring" r="12" cx="0" cy="0"/>`;
 plan.insertAdjacentHTML('beforeend',s);
 const seatEls=[...plan.querySelectorAll('.st')];
 const guests=seats.filter(x=>x.g).length;
-const full=g=>g.f+' '+g.l, hhmm=m=>String(1800+Math.floor(m/60)*100+m%60);
+const full=g=>g.f+' '+g.l, short=g=>g.f+' '+g.l[0]+'.', hhmm=m=>String(1800+Math.floor(m/60)*100+m%60),
+ civ=m=>{const h=18+Math.floor(m/60),mm=m%60,h12=((h+11)%12)+1;return`${h12}:${String(mm).padStart(2,'0')} ${h>=12&&h<24?'PM':'AM'}`},
+ both=m=>`${civ(m)} (${hhmm(m)})`;
 const where=x=>x.t==='Head table'?`Head table, seat ${x.i+1}`:x.t==="Mr. Vice's table"?"Mr. Vice's table":`${x.t}, seat ${x.i+1}`;
 
 /* ---------- the program ---------- */
@@ -473,56 +609,155 @@ const P=[[0,'Doors open and social hour','Door staff check guests in. Seats fill
  [180,'Grog bowl opens','Rule breakers make the walk to the grog bowl.',['grog']],
  [240,'Retiring of the colors and closing','The colors are retired and the mess is closed.',['head']],
  [300,'Doors close','The roster and check-in times stay with the plan.',['entr']]];
-$('#prog').innerHTML=P.map(([m,t],k)=>`<li><button type="button" data-p="${k}"><time>${hhmm(m)}</time><span>${t}</span></button></li>`).join('');
+$('#prog').innerHTML=P.map(([m,t],k)=>`<li><button type="button" data-p="${k}"><time datetime="${hhmm(m).replace(/(..)(..)/,'$1:$2')}">${civ(m)}<span class="mil">${hhmm(m)}</span></time><span>${t}</span></button></li>`).join('');
 const progBtns=[...document.querySelectorAll('#prog button')];
 const halos=[...plan.querySelectorAll('.halo')];
+
+/* ---------- roles and steps ---------- */
+const ROLES={plan:'Planner',door:'Door staff',guest:'Guests'};
+const STEPS=[
+ {r:'plan',m:'draw',t:'Draw the room',x:'Set the room size and place your tables. Everything is drawn to scale, so you can check walkways and sight lines, and the Dining Out traditions are already in place.'},
+ {r:'plan',m:'import',t:'Add your guests',x:'Bring in the list you already have. Each guest gets a group, such as the head table, cadre or a class year, along with their meal and RSVP.'},
+ {r:'plan',m:'seat',t:'Seat everyone',x:'One click fills the room by group. The head table is seated first, each class sits together and the POW/MIA seat stays empty. Drag anyone to change their seat.'},
+ {r:'door',m:'door',t:'Check guests in',x:'It is 6:30 PM (1830) and people are arriving. Search for a guest, check them in, and their seat lights up on the plan.'},
+ {r:'door',m:'time',t:'Watch the room fill',x:'Play the evening to see arrivals come in. The headcount is always up to date, so you know who is still missing when the colors are posted.'},
+ {r:'guest',m:'find',t:'Find your seat',x:'Type your full name to see your table and seat, highlighted on the plan. Everyone else shows as first name and last initial, so the guest list can\u2019t be browsed.'},
+ {r:'guest',m:'agenda',t:'Follow the evening',x:'The Guide shows what is happening now and what comes next, from the posting of the colors to the grog bowl. Move through the evening to see it change.'}];
+const VIEW={draw:1,import:2,seat:3,door:4,time:4,find:5,agenda:5};
+const PANE={draw:'draw',import:'import',seat:'seat',door:'door',time:'prog',find:'find',agenda:'prog'};
+const ACTS={draw:['draw'],import:['import'],seat:['seat'],door:['door'],time:['time'],find:['find'],agenda:['time']};
+const roleBtns=[...document.querySelectorAll('.whois [data-r]')];
+const panes=[...document.querySelectorAll('.pane')],acts=[...document.querySelectorAll('.acts[data-a]')];
+let step=0,imported=false,seated=new Set(),seatTimer=null,impTimer=null,manual=new Set();
+const order=seats.map((x,k)=>[x,k]).filter(([x])=>x.g).sort((a,b)=>a[0].gi-b[0].gi||a[1]-b[1]).map(([,k])=>k);
+const counts=GROUPS.map((_,i)=>seats.filter(x=>x.g&&x.gi===i).length);
+const glistHTML=(withSeat)=>GROUPS.map(([n],i)=>`<li style="--gc:var(--g${i})"><i></i><span>${n}</span><small>${counts[i]} ${withSeat?'seated':'guests'}</small></li>`).join('');
+$('#gseat').innerHTML=glistHTML(true);
+const isIn=k=>manual.has(k)||seats[k].g.arr<=T;
+
+function setStep(k,focus){
+ const S=STEPS[k],prev=STEPS[step];step=k;if(timer)stop();clearInterval(seatTimer);seatTimer=null;
+ const mine=STEPS.map((x,i)=>[x,i]).filter(([x])=>x.r===S.r),pos=mine.findIndex(([,i])=>i===k);
+ roleBtns.forEach(b=>{const on=b.dataset.r===S.r;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on)$('#stage').setAttribute('aria-labelledby',b.id)});
+ $('#steps').innerHTML=mine.map(([x,i],j)=>`<li><button type="button" data-s="${i}"${i===k?' aria-current="step"':''} class="${j<pos?'done':''}"><span class="n">${j+1}</span><span>${x.t}</span></button></li>`).join('');
+ plan.classList.remove('s1','s2','s3','s4','s5');plan.classList.add('s'+VIEW[S.m]);
+ panes.forEach(p=>p.hidden=p.dataset.pane!==PANE[S.m]);
+ acts.forEach(a=>a.hidden=!ACTS[S.m].includes(a.dataset.a));
+ $('#now4').hidden=!(S.m==='time'||S.m==='agenda');$('#now4').classList.toggle('nocount',S.m==='agenda');
+ $('#progNote').textContent=S.m==='agenda'?'Guests see this in the Guide. Pick a line to jump to that moment.':'Sample agenda. Pick a line to jump to that moment.';
+ $('#stNo').textContent=`${ROLES[S.r]}, step ${pos+1} of ${mine.length}`;$('#stTitle').textContent=S.t;$('#stText').textContent=S.x;
+ $('#back').style.visibility=k===0?'hidden':'';
+ const nx=STEPS[k+1];$('#next').textContent=!nx?'Start again':nx.r!==S.r?`Next: ${ROLES[nx.r]}`:`Next: ${nx.t}`;
+ if(S.r!=='plan'){if(!imported)doImport(true);if(seated.size<order.length)seatAll(true)}
+ if(S.m==='door'&&(prev.m!=='time'||T===0)){T=30;manual.clear();$('#dq').value='';$('#dr').innerHTML=''}
+ if(S.m==='find'||S.m==='agenda'){if(prev.r!=='guest')T=150}
+ if(S.m!=='find'){mark(-1);$('#q').value='';$('#qr').textContent=''}
+ if(S.m==='draw')drawIn();
+ render();
+ if(focus){const r=$('#stage').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)document.querySelector('.whois').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+}
+roleBtns.forEach((b,n)=>{b.addEventListener('click',()=>setStep(STEPS.findIndex(x=>x.r===b.dataset.r),false));
+ b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const t=roleBtns[(n+d+3)%3];t.click();t.focus()})});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setStep(+b.dataset.s,false)});
+$('#next').addEventListener('click',()=>{if(step<STEPS.length-1)setStep(step+1,true);else{imported=false;seated.clear();manual.clear();T=0;resetImport();setStep(0,true)}});
+$('#back').addEventListener('click',()=>{if(step>0)setStep(step-1,true)});
+
+/* planner: draw */
+function drawIn(){if(RM)return;plan.classList.add('drawing');requestAnimationFrame(()=>requestAnimationFrame(()=>plan.classList.remove('drawing')))}
+$('#redraw').addEventListener('click',drawIn);
+
+/* planner: import */
+const sample=[];[0,1,2,3,4,5,6].forEach(i=>{const k=order.find(k=>seats[k].gi===i);if(k!=null)sample.push(k)});
+const MEALS=['Beef','Chicken','Vegetarian','Chicken','Beef','Fish','Vegetarian'];
+function resetImport(){clearInterval(impTimer);$('#grows').innerHTML='';$('#glist').innerHTML='';$('#import').disabled=false;$('#import').textContent='Import the guest list';$('#impHint').textContent='From a spreadsheet or sign-up form'}
+function doImport(instant){
+ if(imported&&!instant)return;imported=true;
+ $('#grows').innerHTML=sample.map((k,j)=>{const g=seats[k].g;return`<li style="--gc:var(--g${seats[k].gi})"><i></i><span>${full(g)}, ${g.grp}</span><small>${MEALS[j]}</small></li>`}).join('');
+ const rows=[...$('#grows').children];
+ const done=()=>{$('#glist').innerHTML=glistHTML(false);$('#import').disabled=true;$('#import').textContent='Guest list imported';$('#impHint').textContent=`${guests} guests in ${GROUPS.length} groups`};
+ if(instant||RM){rows.forEach(r=>r.classList.add('in'));done();return}
+ let j=0;clearInterval(impTimer);impTimer=setInterval(()=>{if(j<rows.length){rows[j++].classList.add('in')}else{clearInterval(impTimer);done()}},140);
+}
+$('#import').addEventListener('click',()=>doImport(false));
+
+/* planner: auto-seat */
+function seatAll(instant){
+ if(!imported)doImport(true);
+ if(instant||RM){order.forEach(k=>seated.add(k));render();return}
+ let j=seated.size;clearInterval(seatTimer);
+ seatTimer=setInterval(()=>{for(let n=0;n<3&&j<order.length;n++)seated.add(order[j++]);render();if(j>=order.length){clearInterval(seatTimer);seatTimer=null;render()}},40);
+}
+$('#auto').addEventListener('click',()=>seatAll(false));
+$('#clear').addEventListener('click',()=>{clearInterval(seatTimer);seatTimer=null;seated.clear();render()});
+
+/* door: check in */
+function doorShow(){const v=$('#dq').value,m=match(v),out=$('#dr');
+ if(!v.trim()){out.innerHTML='';mark(-1);return}
+ if(!m.length){out.textContent='No guest by that name. Check the spelling, or add them as a walk-in in the planner.';mark(-1);return}
+ const k=m[0],x=seats[k];mark(k);
+ out.innerHTML=isIn(k)?`<div class="card"><span><b>${full(x.g)}</b> is checked in. ${where(x)}.</span><span class="ok">Here since ${civ(manual.has(k)?arrivedAt[k]:x.g.arr)}</span></div>`
+  :`<div class="card"><span><b>${full(x.g)}</b>, ${x.g.grp}. ${where(x)}.</span><button class="btn gold" type="button" id="dcheck">Check in</button></div>`;
+ const c=$('#dcheck');if(c)c.onclick=()=>{manual.add(k);arrivedAt[k]=T;render();doorShow();$('#dq').focus()}}
+const arrivedAt={};
+$('#dq').addEventListener('input',doorShow);
 
 /* ---------- state ---------- */
 let T=0,timer=null,hover=null,found=-1;
 function render(){
- let n=0;seats.forEach((x,k)=>{if(!x.g)return;const on=x.g.arr<=T;if(on)n++;seatEls[k].classList.toggle('on',on)});
+ let n=0;seats.forEach((x,k)=>{if(!x.g)return;const on=isIn(k);if(on)n++;seatEls[k].classList.toggle('on',on);seatEls[k].classList.toggle('seated',seated.has(k))});
  let p=0;P.forEach((x,k)=>{if(x[0]<=T)p=k});const ph=P[p];
- $('#clock').textContent=hhmm(T);$('#phase').textContent=ph[1];$('#note').textContent=ph[2];
+ $('#clock').textContent=civ(T);$('#clock24').textContent=hhmm(T)+' hrs';{const h=18+Math.floor(T/60),mm=T%60;$('#hh').setAttribute('transform',`rotate(${((h%12)+mm/60)*30} 20 20)`);$('#mh').setAttribute('transform',`rotate(${mm*6} 20 20)`)}$('#phase').textContent=ph[1];$('#note').textContent=STEPS[step].m==='agenda'?(P[p+1]?`Next at ${both(P[p+1][0])}: ${P[p+1][1]}.`:'That is the end of the evening.'):ph[2];
  $('#count').textContent=`${n} of ${guests} checked in`;
- $('#scrub').value=T;$('#scrub').setAttribute('aria-valuetext',`${hhmm(T)}, ${ph[1]}, ${n} of ${guests} checked in`);
+ $('#scrub').value=T;$('#scrub').setAttribute('aria-valuetext',`${civ(T)}, ${ph[1]}`+(STEPS[step].m==='agenda'?'':`, ${n} of ${guests} checked in`));
  progBtns.forEach((b,k)=>b.setAttribute('aria-current',String(k===p)));
- const keys=hover?[hover]:ph[3];halos.forEach(h=>h.classList.toggle('on',keys.includes(h.dataset.h)));
- $('#phT').textContent=hhmm(ph[0]);$('#phN').textContent=ph[1];
- if(found>=0)$('#qr').textContent=describe(found);
+ const m=STEPS[step].m,keys=hover?[hover]:(m==='time'||m==='agenda')?ph[3]:[];halos.forEach(h=>h.classList.toggle('on',keys.includes(h.dataset.h)));
+ const busy=!!seatTimer;$('#auto').disabled=busy||seated.size>=order.length;$('#auto').textContent=seated.size>=order.length?'Everyone is seated':'Auto-seat everyone';
+ $('#clear').hidden=busy||seated.size===0;
+ $('#seatHint').textContent=`${seated.size} of ${guests} seated`+(seated.size>=order.length?', POW/MIA seat left empty':'');
+ if(m==='door'){const last=seats.map((x,k)=>[x,k]).filter(([x,k])=>x.g&&isIn(k)).map(([x,k])=>[k,manual.has(k)?arrivedAt[k]+.5:x.g.arr]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('#arrivals').innerHTML=last.map(([k,t])=>`<li style="--gc:var(--g${seats[k].gi})"><i></i><span>${full(seats[k].g)}</span><small>${civ(Math.floor(t))}</small></li>`).join('');
+  $('#stText').textContent=`It is ${both(T)} and ${n} of ${guests} guests are here. Search for a guest, check them in, and their seat lights up on the plan.`}
+ $('#phT').textContent=civ(ph[0]);$('#phN').textContent=ph[1];
+ if(found>=0&&m==='find')$('#qr').textContent=describe(found);
 }
 function stop(){clearInterval(timer);timer=null;$('#playTxt').textContent=T>=300?'Play again':'Play the evening';$('#playIco').innerHTML='<path d="M3 1.5v11l9-5.5z"/>'}
 function play(){if(timer)return stop();if(T>=300)T=0;$('#playTxt').textContent='Pause';$('#playIco').innerHTML='<path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/>';
  timer=setInterval(()=>{T=Math.min(300,T+(RM?15:2));render();if(T>=300)stop()},RM?700:80)}
 $('#play').addEventListener('click',play);
 $('#scrub').addEventListener('input',e=>{if(timer)stop();T=+e.target.value;render()});
-$('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;if(timer)stop();T=P[+b.dataset.p][0];render();
- const r=$('#stage').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('#stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;if(timer)stop();T=P[+b.dataset.p][0];render()});
 document.querySelectorAll('.legend [data-k]').forEach(b=>{const on=()=>{hover=b.dataset.k;render()},off=()=>{hover=null;render()};
  b.addEventListener('mouseenter',on);b.addEventListener('mouseleave',off);b.addEventListener('focus',on);b.addEventListener('blur',off);b.addEventListener('click',on)});
 
 /* ---------- find a guest ---------- */
-function describe(k){const x=seats[k],g=x.g;return`${full(g)}, ${g.grp}. ${where(x)}. `+(g.arr<=T?`Checked in at ${hhmm(g.arr)}.`:`Not here yet at ${hhmm(T)}.`)}
+function describe(k){const x=seats[k],g=x.g;return`${short(g)}, ${g.grp}. ${where(x)}.`}
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();
+function exact(q){const n=norm(q),p=n.split(' '),rev=p.length>1?[...p.slice(1),p[0]].join(' '):n;return seats.map((x,k)=>[x,k]).filter(([x])=>x.g&&(norm(full(x.g))===n||norm(full(x.g))===rev)).map(([,k])=>k)}
+const twoWords=q=>norm(q).split(' ').filter(Boolean).length>=2;
 function match(q){q=q.trim().toLowerCase();if(!q)return[];return seats.map((x,k)=>[x,k]).filter(([x])=>x.g&&(full(x.g).toLowerCase().includes(q)||x.g.l.toLowerCase().startsWith(q))).map(([,k])=>k)}
 function mark(k){const r=$('#ring');found=k;if(k<0){r.classList.remove('on');return}const x=seats[k];r.setAttribute('cx',x.x.toFixed(1));r.setAttribute('cy',x.y.toFixed(1));r.classList.add('on')}
-$('#q').addEventListener('input',e=>{const m=match(e.target.value);if(!e.target.value.trim()){mark(-1);$('#qr').textContent='';return}
- if(!m.length){mark(-1);$('#qr').textContent='No guest by that name in the sample list.';return}
- mark(m[0]);$('#qr').textContent=(m.length>1?`${m.length} guests match. Showing the first. `:'')+describe(m[0])});
+$('#q').addEventListener('input',e=>{const v=e.target.value;if(!v.trim()){mark(-1);$('#qr').textContent='';return}
+ if(!twoWords(v)){mark(-1);$('#qr').textContent='Keep going: type your first and last name.';return}
+ const m=exact(v);if(!m.length){mark(-1);$('#qr').textContent='No seat found for that name. Check the spelling, or ask at the door.';return}
+ mark(m[0]);$('#qr').textContent=describe(m[0])});
 
 /* ---------- seat tooltip ---------- */
 const tip=$('#tip'),fig=plan.parentElement;
-plan.addEventListener('pointerover',e=>{const c=e.target.closest('[data-i]');if(!c)return;const x=seats[+c.dataset.i],g=x.g;
- tip.innerHTML=`<b>${full(g)}</b>, ${g.grp}<br>${where(x)}, ${g.arr<=T?'here since '+hhmm(g.arr):'not here yet'}`;
+plan.addEventListener('pointerover',e=>{const c=e.target.closest('[data-i]');if(!c)return;const k=+c.dataset.i,x=seats[k],g=x.g,m=STEPS[step].m;
+ if(!seated.has(k)){tip.innerHTML=`<b>${where(x)}</b><br>Empty seat`}else
+ tip.innerHTML=`<b>${STEPS[step].r==='guest'?short(g):full(g)}</b>, ${g.grp}<br>${where(x)}`+((m==='door'||m==='time')?`, ${isIn(k)?'checked in':'not here yet'}`:'');
  const a=c.getBoundingClientRect(),f=fig.getBoundingClientRect();tip.style.left=(a.left+a.width/2-f.left)+'px';tip.style.top=(a.top-f.top)+'px';tip.classList.add('on')});
 plan.addEventListener('pointerout',e=>{if(e.target.closest('[data-i]'))tip.classList.remove('on')});
 
 /* ---------- guest guide on the phone ---------- */
-$('#pq').addEventListener('input',e=>{const v=e.target.value,m=match(v),out=$('#pr');
+$('#pq').addEventListener('input',e=>{const v=e.target.value,out=$('#pr');
  if(!v.trim()){out.innerHTML='';return}
- if(!m.length){out.innerHTML='<p>No guest by that name. Check the spelling, or ask at the door.</p>';return}
- const x=seats[m[0]];out.innerHTML=`<div class="card"><div><b>${full(x.g)}</b><span>${where(x)}</span></div><button type="button" id="pshow">Show on the plan</button></div>`;
- $('#pshow').onclick=()=>{$('#q').value=full(x.g);$('#q').dispatchEvent(new Event('input'));$('#stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}});
+ if(!twoWords(v)){out.innerHTML='<p>Keep going: type your first and last name.</p>';return}
+ const m=exact(v);if(!m.length){out.innerHTML='<p>No seat found for that name. Check the spelling, or ask at the door.</p>';return}
+ const x=seats[m[0]];out.innerHTML=`<div class="card"><div><b>${short(x.g)}</b><span>${where(x)}</span></div><button type="button" id="pshow">Show on the plan</button></div>`;
+ $('#pshow').onclick=()=>{setStep(STEPS.findIndex(s=>s.m==='find'),false);$('#q').value=full(x.g);$('#q').dispatchEvent(new Event('input'));document.querySelector('.whois').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}});
 
-render();
+setStep(0,false);
 
 /* ---------- section menu and where-am-I ---------- */
 const nb=$('#navbtn'),sn=$('#secnav');
