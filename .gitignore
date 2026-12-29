@@ -1,0 +1,18 @@
+# Your real event data. The local launcher saves plans, backups and exports here.
+# Keep them on your computer: they hold guest names, meals and check-in times.
+plans/
+exports/
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Vercel CLI settings for your own account
+.vercel/

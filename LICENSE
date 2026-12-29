@@ -1,0 +1,36 @@
+Copyright (c) 2026 Tristan James Oliveros. All rights reserved.
+
+Seatsmith, including its code, design, text, images and video, is the work of
+Tristan James Oliveros and is protected by copyright.
+
+You may, free of charge:
+
+  - use the Seatsmith website to plan your own events, and
+  - download this repository and run it on your own computer to plan your own
+    events.
+
+You may not, without written permission from the copyright holder:
+
+  - copy, modify, merge, publish, distribute, sublicense or sell Seatsmith or
+    any part of it;
+  - host Seatsmith, or a changed version of it, for other people to use; or
+  - use its code, design, text, images or video in another product, website or
+    service.
+
+Files in app/vendor/ and assets/fonts/ are third-party software and fonts,
+included under their own licenses (see the license files beside them, and
+assets/fonts/licenses/). This notice does not apply to them.
+
+This repository is public. GitHub's Terms of Service let other GitHub users
+view it and fork it on GitHub. That does not give anyone any of the rights
+listed above.
+
+To ask for permission, contact the copyright holder through GitHub:
+https://github.com/tjoliveros25
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

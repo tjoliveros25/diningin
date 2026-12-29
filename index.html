@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<!-- Seatsmith. Copyright (c) 2026 Tristan James Oliveros. All rights reserved. See LICENSE. -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seatsmith seating planner</title>
+<meta name="description" content="Seatsmith draws your room and tables to scale, seats every guest, and runs the door on the night. Built for military dining outs, weddings, galas and conferences.">
+<meta name="theme-color" content="#101c33">
+<script>(function(){var m;try{m=localStorage.getItem('seatsmith-home-theme')||localStorage.getItem('seatsmith-v2-theme')}catch(e){}document.documentElement.dataset.theme=(m==='light'||m==='dark')?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
+<link href="assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root,[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#101c33; --bg2:#0b1426; --bg3:#172a4a; --hdr:rgba(16,28,51,.94); --glow:#1f3560;
+  --ink:#f1e9d6; --soft-ink:#d3d9e4; --mute:#a9b4c6; --rule:#2c3f63; --dot:#34486e;
+  --gold:#c9a55c; --line:#c9a55c; --line2:rgba(201,165,92,.5); --svgmute:#7d8aa3; --seat-on:#c9a55c;
+  --plate:#172a4a; --plate2:#132341; --wine:rgba(138,52,67,.4); --hi:#f1e9d6;
+  --btn-bg:#c9a55c; --btn-fg:#0b1426; --btn-hover:#e3c98f;
+  --here-fg:#a9d4b5; --here-bd:#3d6a52; --tip-bg:#f1e9d6; --tip-fg:#101c33;
+}
+[data-theme=light]{
+  color-scheme:light;
+  --bg:#f3eee4; --bg2:#ebe3d4; --bg3:#faf7f0; --hdr:rgba(243,238,228,.94); --glow:#fffdf6;
+  --ink:#1b2438; --soft-ink:#3a4153; --mute:#5b5850; --rule:#d5cab7; --dot:#cdbfa6;
+  --gold:#7a5c26; --line:#a17d3f; --line2:rgba(161,125,63,.5); --svgmute:#8a8478; --seat-on:#c9a55c;
+  --plate:#fbf8f1; --plate2:#f6f1e6; --wine:rgba(138,52,67,.2); --hi:#172a4a;
+  --btn-bg:#172a4a; --btn-fg:#f1e9d6; --btn-hover:#22396a;
+  --here-fg:#2f6a44; --here-bd:#9cc3a8; --tip-bg:#172a4a; --tip-fg:#f1e9d6;
+}
+:root{--disp:'Bodoni Moda','Didot','Bodoni 72',Georgia,serif; --body:'Libre Franklin',system-ui,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.65 var(--body);overflow-x:clip;transition:background-color .25s,color .25s}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.08}
+p{margin:0}a{color:inherit}
+.w{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--btn-bg);color:var(--btn-fg);padding:8px 14px;z-index:50}.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 24px;border:1px solid var(--line);color:var(--ink);background:transparent;text-decoration:none;font:500 15px/1.2 var(--body);letter-spacing:.02em;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--line) 14%,transparent)}
+.btn.gold{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}.btn.gold:hover{background:var(--btn-hover);border-color:var(--btn-hover)}
+section{padding:clamp(64px,9vw,112px) 0}
+h2{font-size:clamp(34px,4.6vw,54px)}
+.mute{color:var(--mute)}
+.rule{display:flex;align-items:center;gap:14px;color:var(--gold);justify-content:center}
+.rule::before,.rule::after{content:"";height:1px;width:72px;background:linear-gradient(90deg,transparent,var(--line))}
+.rule::after{transform:scaleX(-1)}
+
+/* nav */
+.top{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .w{display:flex;align-items:center;gap:22px;min-height:66px}
+.logo{font:500 22px/1 var(--disp);text-decoration:none;letter-spacing:.04em;white-space:nowrap}
+.logo svg{vertical-align:-5px;margin-right:9px}
+.logo svg *{fill:var(--gold);stroke:var(--gold)}
+.top nav{display:flex;gap:22px;margin-left:auto}
+.top nav a{font-size:14.5px;color:var(--mute);text-decoration:none}.top nav a:hover{color:var(--ink)}
+.top .btn{min-height:40px;padding:6px 16px;font-size:14px}
+.mode{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;border:1px solid var(--rule);background:none;color:var(--ink);font:500 13.5px var(--body);cursor:pointer}
+.mode:hover{border-color:var(--line)}
+.mode svg{width:16px;height:16px;fill:none;stroke:var(--gold);stroke-width:1.6}
+.navbtn{display:none;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--rule);background:none;color:var(--ink);font:500 13.5px var(--body);cursor:pointer;margin-left:auto}
+.navbtn::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.navbtn[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
+.top nav a[aria-current=true]{color:var(--ink);box-shadow:0 1px 0 var(--gold)}
+@media(max-width:980px){.navbtn{display:inline-flex}.top nav{display:none}.top nav.open{display:grid;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px clamp(18px,4vw,40px) 14px;gap:0;margin:0}.top nav.open a{padding:12px 0;border-top:1px solid var(--rule);font-size:16px;color:var(--ink)}.top nav.open a:first-child{border-top:0}.top .w{position:relative}}
+.top .btn{white-space:nowrap}
+@media(max-width:520px){.navbtn{font-size:0;gap:0;padding:6px 14px}.navbtn::after{width:8px;height:8px}}
+@media(max-width:420px){.mode span{display:none}.top .w{gap:8px}.logo{font-size:19px}.logo svg{margin-right:6px}.top .btn{padding:6px 12px;font-size:13.5px}}
+
+/* hero */
+.hero{text-align:center;padding:clamp(56px,8vw,104px) 0 clamp(36px,5vw,56px);background:radial-gradient(ellipse at 50% 0%,var(--glow) 0%,var(--bg) 62%)}
+.hero h1{font-size:clamp(44px,7vw,92px);max-width:16ch;margin:22px auto 0;letter-spacing:-.01em}
+.hero p.lead{max-width:58ch;margin:22px auto 0;color:var(--soft-ink);font-size:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
+
+/* the evening demo */
+.demo{padding-top:clamp(24px,3vw,40px)}
+.demo .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(28px,4vw,56px);align-items:start}
+.stage{position:sticky;top:82px}
+.plate{position:relative;border:1px solid var(--rule);padding:clamp(10px,1.6vw,18px);background:linear-gradient(180deg,var(--plate),var(--plate2))}
+.plate svg{display:block;width:100%;height:auto}
+.ln{fill:none;stroke:var(--line);stroke-width:1.3}
+.ln2{fill:none;stroke:var(--line2);stroke-width:1}
+.lbl{font:11px var(--body);fill:var(--svgmute)}
+.tno{font:500 11px var(--body);fill:var(--svgmute);text-anchor:middle}
+.wine{fill:var(--wine)}
+.st{fill:transparent;stroke:var(--line2);stroke-width:1.1;transition:fill .35s,stroke .35s}
+.st.on{fill:var(--seat-on);stroke:var(--seat-on)}
+.st.res{stroke-dasharray:2 2}
+.st[data-i]{cursor:pointer}
+.halo{fill:none;stroke:var(--hi);stroke-width:1.6;stroke-dasharray:5 4;opacity:0;transition:opacity .3s}
+.halo.on{opacity:.95;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.ring{fill:none;stroke:var(--hi);stroke-width:2.6;opacity:0}
+.ring.on{opacity:1}
+.kmark circle{fill:var(--plate);stroke:var(--line);stroke-width:1.3}
+.kmark text{font:500 15px var(--disp);fill:var(--gold);text-anchor:middle}
+.tip{position:absolute;pointer-events:none;background:var(--tip-bg);color:var(--tip-fg);font:13px/1.4 var(--body);padding:7px 11px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .15s;z-index:2}
+.tip.on{opacity:1}.tip b{font-weight:600}
+
+.ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;margin-top:14px}
+.play{min-width:184px}
+.play svg{width:14px;height:14px;fill:currentColor}
+input[type=range]{width:100%;accent-color:var(--gold);height:28px;cursor:pointer}
+.clock{font:400 30px/1 var(--disp);color:var(--gold);font-variant-numeric:lining-nums tabular-nums;min-width:3.2ch;text-align:right}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.now b{font:400 21px/1.25 var(--disp)}
+.now span{color:var(--mute);font-size:14.5px}
+.now p{flex-basis:100%;color:var(--mute);font-size:15px}
+.find{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.find label{font-size:14.5px;color:var(--mute)}
+.find input{flex:1;min-width:180px;min-height:42px;padding:8px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:15px var(--body)}
+.find input:focus{border-color:var(--line);outline:none}
+.find output{flex-basis:100%;font-size:14.5px;color:var(--soft-ink);min-height:1.4em}
+
+.side h2{font-size:clamp(32px,3.6vw,44px)}
+.legend{list-style:none;margin:22px 0 0;padding:0}
+.legend li{border-top:1px solid var(--rule)}
+.legend li:first-child{border-top:0}
+.legend button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:36px 1fr;gap:14px;padding:14px 4px;width:100%;cursor:pointer}
+.legend button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.legend button:hover .lh{color:var(--gold)}
+.legend .k{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--gold);font:500 15px var(--disp)}
+.legend .lh{display:block;font:400 22px/1.15 var(--disp);transition:color .2s}
+.legend .ld{display:block;color:var(--mute);font-size:15px;margin-top:3px}
+.program{margin-top:38px;border:1px solid var(--line);padding:clamp(18px,2.4vw,28px);background:var(--bg);position:relative}
+.program::before{content:"";position:absolute;inset:5px;border:1px solid var(--line2);pointer-events:none}
+.program h3{text-align:center;font-size:25px;font-style:italic}
+.program .rule{margin:8px 0 12px}
+.program ol{list-style:none;margin:0;padding:0;position:relative}
+.program li{border-bottom:1px dotted var(--dot)}
+.program li:last-child{border-bottom:0}
+.program button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:58px 1fr;gap:12px;width:100%;padding:8px 6px;cursor:pointer;font-size:15px;line-height:1.35;position:relative;z-index:1}
+.program button:hover{color:var(--gold)}
+.program button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.program time{font:500 16px var(--disp);color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.program button[aria-current=true]{background:color-mix(in srgb,var(--line) 16%,transparent);font-weight:500}
+.program small{display:block;text-align:center;color:var(--mute);margin-top:12px;font-size:13px}
+@media(max-width:900px){.demo .grid{grid-template-columns:1fr}.stage{position:static}}
+@media(max-width:560px){.ctl{grid-template-columns:1fr auto}.ctl input{grid-column:1/-1;grid-row:2}.play{min-width:0}}
+
+/* guide on a phone */
+.guide{background:var(--bg2);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.guide .grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,5vw,72px);align-items:center}
+.guide .intro{color:var(--mute);margin-top:16px;max-width:48ch}
+.guide ul{margin:22px 0 0;padding-left:20px;color:var(--soft-ink);max-width:48ch}
+.guide li{margin:6px 0}
+.phone{justify-self:center;width:min(340px,100%);border:1px solid var(--line);border-radius:34px;padding:14px;background:var(--bg)}
+.screen{border:1px solid var(--rule);border-radius:24px;background:var(--bg3);padding:18px 16px 20px;min-height:520px}
+.screen .ev{font:400 20px/1.2 var(--disp);text-align:center}
+.screen .gtab{text-align:center;color:var(--mute);font-size:13px;margin-top:2px}
+.nowc{margin-top:16px;border:1px solid var(--line);padding:10px 12px}
+.nowc small{display:block;color:var(--mute);font-size:12.5px}
+.nowc b{font:400 18px/1.3 var(--disp)}
+.nowc time{color:var(--gold);font:500 15px var(--disp);margin-right:8px}
+.screen label{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
+.screen input{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:15px var(--body)}
+.res{margin-top:10px;font-size:14px;min-height:62px}
+.res .card{border:1px solid var(--rule);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.res .card b{display:block;font-weight:500}.res .card span{color:var(--mute);font-size:13px}
+.res button{border:1px solid var(--line);background:none;color:var(--ink);font:500 12.5px var(--body);padding:7px 10px;cursor:pointer;white-space:nowrap}
+.res p{color:var(--mute)}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:16px 0 0;font-size:14px}
+.dl dt{color:var(--mute)}.dl dd{margin:0}
+.screen h4{font:500 13px var(--body);color:var(--mute);margin:16px 0 4px}
+@media(max-width:900px){.guide .grid{grid-template-columns:1fr}}
+
+/* other evenings */
+.events .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:40px}
+.events .head p{color:var(--mute);max-width:52ch}
+.evg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.evg a{background:var(--bg);padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:8px}
+.evg a:hover{background:var(--bg3)}
+.evg svg{width:100%;height:auto;max-height:150px;margin-bottom:8px}
+.evg h3{font-size:24px}
+.evg p{color:var(--mute);font-size:15px}
+.evg .go{margin-top:auto;padding-top:8px;color:var(--gold);font-size:14px;font-weight:500}
+@media(max-width:900px){.evg{grid-template-columns:1fr 1fr}}@media(max-width:560px){.evg{grid-template-columns:1fr}}
+
+/* video */
+.film .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,4vw,56px);align-items:center}
+.film p{color:var(--mute);margin-top:14px}
+.film video{width:100%;height:auto;display:block;border:1px solid var(--line);background:var(--bg3)}
+@media(max-width:900px){.film .grid{grid-template-columns:1fr}}
+
+/* customize */
+.czs{background:var(--bg2);border-top:1px solid var(--rule)}
+.cz{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:40px}
+.cz div{padding:18px 0;border-top:1px solid var(--rule)}
+.cz h3{font-size:21px}
+.cz p{color:var(--mute);font-size:15px;margin-top:4px}
+@media(max-width:900px){.cz{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cz{grid-template-columns:1fr}}
+
+/* at the door */
+.day{background:var(--bg3)}
+.day .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:36px;align-items:start}
+.door{border:1px solid var(--rule);background:var(--bg);padding:16px}
+.door .q{border:1px solid var(--rule);padding:11px 14px;color:var(--mute)}
+.gr{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--rule)}
+.gr:last-of-type{border-bottom:0}
+.gr i{width:28px;height:28px;border-radius:50%;flex:none}
+.gr div{flex:1}.gr b{display:block;font-weight:500}.gr small{color:var(--mute);font-size:13.5px}
+.gr span{font-size:13px;border:1px solid var(--rule);padding:4px 10px;white-space:nowrap}
+.gr .here{color:var(--here-fg);border-color:var(--here-bd)}
+.gr .go{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
+.roles{margin:0}
+.roles div{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--rule)}
+.roles dt{font:400 23px var(--disp)}
+.roles dd{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:900px){.day .grid{grid-template-columns:1fr}}
+
+/* steps */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;counter-reset:s}
+.steps li{counter-increment:s;text-align:center}
+.steps li::before{content:counter(s,upper-roman);display:block;font:400 34px/1 var(--disp);color:var(--gold);margin-bottom:12px}
+.steps h3{font-size:25px}.steps p{color:var(--mute);margin-top:8px;font-size:15.5px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+
+/* faq */
+.faq{max-width:820px;margin:32px auto 0}
+details{border-top:1px solid var(--rule)}details:last-child{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:18px 0;font:400 21px/1.3 var(--disp)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--gold);font:300 26px/1 var(--body);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);padding-bottom:18px;max-width:62ch}
+
+.close{text-align:center;background:radial-gradient(ellipse at 50% 100%,var(--glow) 0%,var(--bg) 65%)}
+.close h2{font-size:clamp(40px,6vw,72px)}
+.close p{color:var(--mute);margin:14px auto 0;max-width:46ch}
+footer{padding:28px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--mute)}
+footer .w{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline}
+footer b{font:500 18px var(--disp);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="w">
+    <a class="logo" href="#top" aria-label="Seatsmith home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" style="fill:none" stroke-width="1.4"/><g stroke-width="0"><circle cx="12" cy="2.6" r="1.9"/><circle cx="12" cy="21.4" r="1.9"/><circle cx="2.6" cy="12" r="1.9"/><circle cx="21.4" cy="12" r="1.9"/><circle cx="5.4" cy="5.4" r="1.9"/><circle cx="18.6" cy="18.6" r="1.9"/><circle cx="18.6" cy="5.4" r="1.9"/><circle cx="5.4" cy="18.6" r="1.9"/></g></svg>Seatsmith</a>
+    <button class="navbtn" id="navbtn" type="button" aria-expanded="false" aria-controls="secnav">Sections</button>
+    <nav aria-label="Sections" id="secnav"><a href="#dining-out">The evening</a><a href="#guide">Guest guide</a><a href="#events">Other events</a><a href="#day-of">At the door</a><a href="#faq">Questions</a></nav>
+    <button class="mode" id="mode" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" id="modeIco"></svg><span id="modeTxt">Light</span></button>
+    <a class="btn gold" href="app/index.html">Open the planner</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="w">
+    <p class="rule" aria-hidden="true">&#10022;</p>
+    <h1>Seating for the formal evening, drawn to scale</h1>
+    <p class="lead">Plan the head table, the POW/MIA table and every round in between. Seatsmith keeps the headcount, meals and roster in step, then runs the door when the colors are posted.</p>
+    <div class="cta"><a class="btn gold" href="#dining-out">Play a sample evening</a><a class="btn" href="app/index.html#afrotc">Open the Dining Out example</a></div>
+  </div>
+</section>
+
+<section class="demo" id="dining-out" aria-labelledby="demo-h">
+  <div class="w">
+    <div class="grid">
+      <div class="stage" id="stage">
+        <figure class="plate" style="margin:0">
+          <svg id="plan" viewBox="0 0 760 520" role="img" aria-labelledby="plan-t"><title id="plan-t">Floor plan of a sample Dining Out in an 84 by 74 ft ballroom: head table at the front, POW/MIA table to one side, the grog bowl in the centre, ten round tables and Mr. Vice's table at the back. Filled seats are guests who have checked in.</title></svg>
+          <div class="tip" id="tip" role="presentation"></div>
+        </figure>
+        <div class="ctl">
+          <button class="btn gold play" id="play" type="button"><svg viewBox="0 0 14 14" aria-hidden="true" id="playIco"><path d="M3 1.5v11l9-5.5z"/></svg><span id="playTxt">Play the evening</span></button>
+          <input type="range" id="scrub" min="0" max="300" step="1" value="0" aria-label="Time of the evening">
+          <time class="clock" id="clock">1800</time>
+        </div>
+        <div class="now" aria-live="polite"><b id="phase">Doors open and social hour</b><span id="count">0 of 89 checked in</span><p id="note">Door staff check guests in. Seats fill as people arrive.</p></div>
+        <div class="find">
+          <label for="q">Find a guest</label>
+          <input id="q" type="search" placeholder="Try Riley or Lila" autocomplete="off">
+          <output id="qr" for="q"></output>
+        </div>
+        <p class="mute" style="margin-top:6px;font-size:14.5px">Same room, real tools: <a href="app/index.html#afrotc" style="color:var(--gold)">open the Dining Out example in the planner</a>.</p>
+      </div>
+      <div class="side">
+        <h2 id="demo-h">Run the evening before it happens</h2>
+        <p class="mute" style="margin-top:12px">This is the Dining Out example with 89 made-up guests. Press play to watch the room fill, or pick a moment in the program. Hover a seat to see who sits there.</p>
+        <ol class="legend" aria-label="Traditions on the plan">
+          <li><button type="button" data-k="head"><span class="k">1</span><span><span class="lh">Head table</span><span class="ld">The President of the Mess, the guest speaker and distinguished guests. Auto-seat puts the head table party where it belongs.</span></span></button></li>
+          <li><button type="button" data-k="pow"><span class="k">2</span><span><span class="lh">POW/MIA table</span><span class="ld">Set apart, with a reserved seat that nobody can be seated in by accident.</span></span></button></li>
+          <li><button type="button" data-k="grog"><span class="k">3</span><span><span class="lh">Grog bowl</span><span class="ld">In the open floor in front of the head table, where the whole room can see it.</span></span></button></li>
+          <li><button type="button" data-k="vice"><span class="k">4</span><span><span class="lh">Mr. Vice</span><span class="ld">His table at the back of the room, opposite the head table.</span></span></button></li>
+        </ol>
+        <div class="program">
+          <h3>Order of the evening</h3>
+          <p class="rule" aria-hidden="true">&#10022;</p>
+          <ol id="prog"></ol>
+          <small>Sample agenda. Pick a line to jump the plan to that moment.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="guide" id="guide" aria-labelledby="guide-h">
+  <div class="w">
+    <div class="grid">
+      <div>
+        <h2 id="guide-h">The evening, on every guest's phone</h2>
+        <p class="intro">Share the planner set to Viewer and guests get the Guide: where they sit, when the doors open and close, what's happening now and where to find things. Planners choose which parts viewers see, and guest details stay private.</p>
+        <ul>
+          <li>Find your seat by name, with the table and seat number</li>
+          <li>Doors, the agenda and what's on now</li>
+          <li>Restrooms, coat check, exits and parking</li>
+        </ul>
+        <p class="mute" style="margin-top:18px;font-size:15px">The phone follows the sample evening above. Try typing a name into it.</p>
+      </div>
+      <div class="phone" aria-label="Sample guest guide on a phone">
+        <div class="screen">
+          <div class="ev">AFROTC Dining Out 2027</div>
+          <div class="gtab">Guide</div>
+          <div class="nowc"><small>Happening now</small><b><time id="phT">1800</time><span id="phN">Doors open and social hour</span></b></div>
+          <label for="pq">Find your seat</label>
+          <input id="pq" type="search" placeholder="Your name" autocomplete="off">
+          <div class="res" id="pr" aria-live="polite"></div>
+          <dl class="dl"><dt>Doors open</dt><dd>1800</dd><dt>Doors close</dt><dd>2300</dd></dl>
+          <h4>Where to find</h4>
+          <dl class="dl" style="margin-top:4px"><dt>Restrooms</dt><dd>Main hallway, past the bar</dd><dt>Coat check</dt><dd>Inside the main entrance</dd><dt>Exits</dt><dd>Main entrance, and two doors behind the head table</dd><dt>Parking</dt><dd>Lot B, free after 5 PM</dd></dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="events" id="events">
+  <div class="w">
+    <div class="head"><h2>Every formal occasion</h2><p>Pick the kind of event and Seatsmith sets up guest groups, meal choices and a starting layout sized to your headcount. Every piece can be changed.</p></div>
+    <div class="evg" id="evg"></div>
+  </div>
+</section>
+
+<section class="film" aria-labelledby="film-h" style="padding-top:0">
+  <div class="w">
+    <div class="grid">
+      <div><h2 id="film-h">Watch a seat move</h2><p>Fifty seconds in the real planner. Drag a seat and the guest moves with it; round tables take a seat anywhere around the edge. Hold Ctrl to move only the name.</p></div>
+      <video controls muted playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="Screen recording: moving seats in the Seatsmith planner"><source src="demos/seat-moving-demo.mp4" type="video/mp4"></video>
+    </div>
+  </div>
+</section>
+
+<section id="customize" class="czs">
+  <div class="w">
+    <h2>Make it yours</h2>
+    <p class="mute" style="margin-top:12px;max-width:56ch">Every plan starts from sensible defaults. Change as much or as little as you like.</p>
+    <div class="cz" id="cz"></div>
+  </div>
+</section>
+
+<section class="day" id="day-of">
+  <div class="w">
+    <h2>At the door</h2>
+    <p class="mute" style="margin-top:12px;max-width:58ch">Open the Check-in tab at the door. Find a guest in a few keystrokes, see where they sit, and seat walk-ins in the seats still open. Each table's count updates as people sit down.</p>
+    <div class="grid">
+      <div class="door" aria-label="Sample check-in list">
+        <div class="q">Type a name to find a guest</div>
+        <div class="gr"><i style="background:#6f8796"></i><div><b>Lila Abbott</b><small>Cadre, table 1, seat 3</small></div><span class="here">Here 6:42 PM</span></div>
+        <div class="gr"><i style="background:#c49a5a"></i><div><b>Riley Abbott</b><small>AS 100, table 8, seat 5</small></div><span class="go">Check in</span></div>
+        <div class="gr"><i style="background:#7f8f73"></i><div><b>Sam Rivera</b><small>Walk-in, table 10, seat 4</small></div><span class="here">Here 6:51 PM</span></div>
+        <p style="font-size:13px;color:var(--mute);margin-top:10px">Sample names</p>
+      </div>
+      <dl class="roles">
+        <div><dt>Planner</dt><dd>Builds the rooms and tables, manages the guest list and settings.</dd></div>
+        <div><dt>Door staff</dt><dd>Checks guests in, adds walk-ins and seats them in open seats, and can see the full roster. The layout stays locked.</dd></div>
+        <div><dt>Viewer</dt><dd>Sees only the floor plan and the guide: find your seat, doors open and close, the agenda and where to find restrooms, exits and parking. Guest details stay private.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="how-h">
+  <div class="w">
+    <h2 id="how-h" style="text-align:center">How it works</h2>
+    <ol class="steps">
+      <li><h3>Set the room</h3><p>Choose your event type, enter the room's width and length, and start from a layout sized to your expected guests.</p></li>
+      <li><h3>Add your guests</h3><p>Paste or import your attendance list from a spreadsheet or sign-up form. Groups, RSVPs, meals and dietary needs come along.</p></li>
+      <li><h3>Seat and share</h3><p>Drag guests to seats or let Auto-seat do a first pass. Then copy the roster for the caterer and the setup crew.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="w">
+    <h2 style="text-align:center">Questions</h2>
+    <div class="faq">
+      <details><summary>Where is my guest list stored?</summary><p>On your own device, in your browser, unless you choose to sign in and save a plan online. Online plans are stored in Seatsmith's database, and only the people on a plan can open it. You can delete them, or your whole account, at any time. The <a href="privacy.html">Privacy Policy</a> explains it in plain words.</p></details>
+      <details><summary>Is this an official Air Force tool?</summary><p>No. Seatsmith is an independent planner. It isn't made, approved or endorsed by the U.S. Air Force, AFROTC or the Department of Defense. The Dining Out example only shows how one kind of event can be set up.</p></details>
+      <details><summary>Can I use it for other events?</summary><p>Yes. Choose wedding, gala, conference, school formal or something else when you start a project. Groups, meals, layouts and roles all change to fit.</p></details>
+      <details><summary>Can door staff use it on a tablet?</summary><p>Yes. Set the device to Door staff and open the Check-in tab. Staff can check guests in, add walk-ins and give them open seats without changing the layout.</p></details>
+      <details><summary>Can several planners work on one plan at once?</summary><p>Sign in with your email to keep a plan online and open it on any computer or tablet. Every change saves automatically, and if someone else saved a newer version, Seatsmith asks which one to keep. Inviting co-planners and door staff is coming next. Without signing in, copy the plan file from Share and load it on the other device.</p></details>
+      <details><summary>Does it work without internet?</summary><p>Once the page has loaded, yes. Everything runs in the browser, so a weak signal in the ballroom won't stop check-in.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close">
+  <div class="w">
+    <p class="rule" aria-hidden="true">&#10022;</p>
+    <h2 style="margin-top:16px">Plan your next event</h2>
+    <p>Free to try in your browser. Your plan saves on your device as you work.</p>
+    <div class="cta"><a class="btn gold" href="app/index.html#new">Start a new project</a><a class="btn" href="app/index.html#afrotc">Open the Dining Out example</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="w"><b>Seatsmith</b><span>Preview build. Sample guests are made up.</span><span>Independent tool, not affiliated with or endorsed by the U.S. Air Force, AFROTC or the Department of Defense.</span><span>© 2026 Tristan James Oliveros. All rights reserved.</span><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), R=document.documentElement;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- light and dark ---------- */
+const SUN='<circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/>';
+const MOON='<path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5 5.8 5.8 0 1 0 13.5 9.6z"/>';
+function setMode(m,save){R.dataset.theme=m;const light=m==='light';
+ $('#modeTxt').textContent=light?'Dark':'Light';$('#modeIco').innerHTML=light?MOON:SUN;
+ $('#mode').setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');$('#mode').setAttribute('aria-pressed',String(light));
+ document.querySelector('meta[name=theme-color]').content=light?'#f3eee4':'#101c33';
+ if(save)try{localStorage.setItem('seatsmith-home-theme',m);localStorage.setItem('seatsmith-v2-theme',m)}catch(e){}}
+setMode(R.dataset.theme==='light'?'light':'dark',false);
+$('#mode').addEventListener('click',()=>setMode(R.dataset.theme==='light'?'dark':'light',true));
+const chosen=()=>{try{return localStorage.getItem('seatsmith-home-theme')||localStorage.getItem('seatsmith-v2-theme')}catch(e){return null}};
+const sys=matchMedia('(prefers-color-scheme: light)');sys.addEventListener&&sys.addEventListener('change',e=>{if(!chosen())setMode(e.matches?'light':'dark',false)});
+
+/* ---------- sample evening (made-up guests) ---------- */
+let seed=20271;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const FN=['Avery','Jordan','Taylor','Morgan','Casey','Quinn','Devon','Reese','Parker','Rowan','Emerson','Hayden','Logan','Skyler','Cameron','Drew','Elliot','Harper','Jamie','Kendall','Marlowe','Noel','Peyton','Sasha','Tatum','Blake','Corey','Dana','Ellis','Finley','Gray','Jesse','Kai','Lane','Micah','Nico','Oakley','Remy','Shea','Wren'];
+const LN=['Brooks','Chen','Diaz','Ellison','Foster','Garcia','Hale','Ibarra','Jensen','Kaur','Lopez','Mercer','Nguyen','Ortiz','Patel','Quill','Reyes','Sato','Turner','Underwood','Vance','Walsh','Young','Zamora','Bishop','Carter','Dalton','Everett','Fischer','Grant','Holt','Irwin','Keller','Lam','Monroe','Nash','Owens','Price','Ramos','Stone'];
+const TBL=['Cadre','AS 400','AS 400','AS 300','AS 300','AS 200','AS 200','AS 100','AS 100','Guests'];
+const FIX={'0-2':['Lila','Abbott',12],'7-4':['Riley','Abbott',38],'9-3':['Sam','Rivera',51,'Walk-in']};
+let ni=0;const nm=()=>{const f=FN[ni%FN.length],l=LN[(ni*7+3)%LN.length];ni++;return[f,l]};
+const head=[];for(let i=0;i<10;i++){const[f,l]=i===4?['Gabriel','Bennett']:nm();head.push({f,l,grp:i===4?'President of the Mess':'Head table',arr:38+Math.round(rnd()*5)})}
+const tables=[];for(let t=0;t<10;t++){const row=[];const n=t===9?6:8;for(let s=0;s<8;s++){const k=t+'-'+s;if(s>=n&&!FIX[k]){row.push(null);continue}
+ if(FIX[k]){const[f,l,a,g]=FIX[k];row.push({f,l,grp:g||TBL[t],arr:a})}else{const[f,l]=nm();let a=Math.round(Math.pow(rnd(),.8)*44);if(rnd()<.04)a=46+Math.round(rnd()*12);row.push({f,l,grp:TBL[t],arr:a})}}tables.push(row)}
+const vice={f:'Jordan',l:'Pierce',grp:'Mr. Vice',arr:30};
+
+/* ---------- draw the plan ---------- */
+const plan=$('#plan');
+let s='';const seats=[];
+const seat=(x,y,g,t,i,r=7,res)=>{const k=seats.length;seats.push({x,y,g,t,i});return`<circle class="st${res?' res':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"${g?` data-i="${k}"`:''}/>`};
+s+=`<rect class="ln" x="40" y="36" width="680" height="450" stroke-width="1.6"/><rect class="ln2" x="46" y="42" width="668" height="438" stroke-width=".6"/>`;
+s+=`<text class="lbl" x="380" y="24" text-anchor="middle">84 ft</text><text class="lbl" transform="translate(24 261) rotate(-90)" text-anchor="middle">74 ft</text>`;
+s+=`<rect class="halo" data-h="head" x="218" y="54" width="324" height="64" rx="8"/><rect class="halo" data-h="tables" x="90" y="222" width="580" height="214" rx="12"/><circle class="halo" data-h="pow" cx="112" cy="95" r="36"/><circle class="halo" data-h="grog" cx="380" cy="176" r="33"/><rect class="halo" data-h="vice" x="338" y="434" width="84" height="46" rx="8"/><rect class="halo" data-h="entr" x="68" y="478" width="100" height="32" rx="6"/>`;
+s+=`<rect class="ln" x="230" y="84" width="300" height="22"/>`;head.forEach((g,i)=>s+=seat(245+i*30,70,g,'Head table',i,7.5));
+s+=`<circle class="ln" cx="112" cy="104" r="16"/>`+seat(112,78,null,'POW/MIA table',0,7.5,true);
+s+=`<circle class="ln wine" cx="380" cy="176" r="18"/>`;
+const C=[[140,272],[260,272],[380,272],[500,272],[620,272],[140,384],[260,384],[380,384],[500,384],[620,384]];
+C.forEach(([x,y],t)=>{s+=`<circle class="ln" cx="${x}" cy="${y}" r="23"/><text class="tno" x="${x}" y="${y+4}">${t+1}</text>`;for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4;s+=seat(x+Math.cos(a)*37,y+Math.sin(a)*37,tables[t][i],'Table '+(t+1),i)}});
+s+=`<rect class="ln" x="354" y="459" width="52" height="15"/>`+seat(380,447,vice,"Mr. Vice's table",0,6.5);
+s+=`<path d="M78 486h80" style="stroke:var(--line)" stroke-width="3"/><text class="lbl" x="118" y="503" text-anchor="middle">Entrance</text>`;
+const km=(x,y,n)=>`<g class="kmark" aria-hidden="true"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y+5}">${n}</text></g>`;
+s+=km(552,95,1)+km(146,92,2)+km(412,168,3)+km(424,466,4);
+s+=`<circle class="ring" id="ring" r="12" cx="0" cy="0"/>`;
+plan.insertAdjacentHTML('beforeend',s);
+const seatEls=[...plan.querySelectorAll('.st')];
+const guests=seats.filter(x=>x.g).length;
+const full=g=>g.f+' '+g.l, hhmm=m=>String(1800+Math.floor(m/60)*100+m%60);
+const where=x=>x.t==='Head table'?`Head table, seat ${x.i+1}`:x.t==="Mr. Vice's table"?"Mr. Vice's table":`${x.t}, seat ${x.i+1}`;
+
+/* ---------- the program ---------- */
+const P=[[0,'Doors open and social hour','Door staff check guests in. Seats fill as people arrive.',['entr']],
+ [45,'Call to dinner and posting of the colors','The head table party takes its seats.',['head']],
+ [60,'Invocation and POW/MIA tribute','The POW/MIA table stays set, with its seat reserved.',['pow']],
+ [75,'Toasts','Mr. Vice answers from his table at the back.',['head','vice']],
+ [90,'Dinner served','The caterer works from the meal count for each table.',['tables']],
+ [150,'Guest speaker','The guest speaker sits beside the President of the Mess.',['head']],
+ [180,'Grog bowl opens','Rule breakers make the walk to the grog bowl.',['grog']],
+ [240,'Retiring of the colors and closing','The colors are retired and the mess is closed.',['head']],
+ [300,'Doors close','The roster and check-in times stay with the plan.',['entr']]];
+$('#prog').innerHTML=P.map(([m,t],k)=>`<li><button type="button" data-p="${k}"><time>${hhmm(m)}</time><span>${t}</span></button></li>`).join('');
+const progBtns=[...document.querySelectorAll('#prog button')];
+const halos=[...plan.querySelectorAll('.halo')];
+
+/* ---------- state ---------- */
+let T=0,timer=null,hover=null,found=-1;
+function render(){
+ let n=0;seats.forEach((x,k)=>{if(!x.g)return;const on=x.g.arr<=T;if(on)n++;seatEls[k].classList.toggle('on',on)});
+ let p=0;P.forEach((x,k)=>{if(x[0]<=T)p=k});const ph=P[p];
+ $('#clock').textContent=hhmm(T);$('#phase').textContent=ph[1];$('#note').textContent=ph[2];
+ $('#count').textContent=`${n} of ${guests} checked in`;
+ $('#scrub').value=T;$('#scrub').setAttribute('aria-valuetext',`${hhmm(T)}, ${ph[1]}, ${n} of ${guests} checked in`);
+ progBtns.forEach((b,k)=>b.setAttribute('aria-current',String(k===p)));
+ const keys=hover?[hover]:ph[3];halos.forEach(h=>h.classList.toggle('on',keys.includes(h.dataset.h)));
+ $('#phT').textContent=hhmm(ph[0]);$('#phN').textContent=ph[1];
+ if(found>=0)$('#qr').textContent=describe(found);
+}
+function stop(){clearInterval(timer);timer=null;$('#playTxt').textContent=T>=300?'Play again':'Play the evening';$('#playIco').innerHTML='<path d="M3 1.5v11l9-5.5z"/>'}
+function play(){if(timer)return stop();if(T>=300)T=0;$('#playTxt').textContent='Pause';$('#playIco').innerHTML='<path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/>';
+ timer=setInterval(()=>{T=Math.min(300,T+(RM?15:2));render();if(T>=300)stop()},RM?700:80)}
+$('#play').addEventListener('click',play);
+$('#scrub').addEventListener('input',e=>{if(timer)stop();T=+e.target.value;render()});
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;if(timer)stop();T=P[+b.dataset.p][0];render();
+ const r=$('#stage').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('#stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+document.querySelectorAll('.legend [data-k]').forEach(b=>{const on=()=>{hover=b.dataset.k;render()},off=()=>{hover=null;render()};
+ b.addEventListener('mouseenter',on);b.addEventListener('mouseleave',off);b.addEventListener('focus',on);b.addEventListener('blur',off);b.addEventListener('click',on)});
+
+/* ---------- find a guest ---------- */
+function describe(k){const x=seats[k],g=x.g;return`${full(g)}, ${g.grp}. ${where(x)}. `+(g.arr<=T?`Checked in at ${hhmm(g.arr)}.`:`Not here yet at ${hhmm(T)}.`)}
+function match(q){q=q.trim().toLowerCase();if(!q)return[];return seats.map((x,k)=>[x,k]).filter(([x])=>x.g&&(full(x.g).toLowerCase().includes(q)||x.g.l.toLowerCase().startsWith(q))).map(([,k])=>k)}
+function mark(k){const r=$('#ring');found=k;if(k<0){r.classList.remove('on');return}const x=seats[k];r.setAttribute('cx',x.x.toFixed(1));r.setAttribute('cy',x.y.toFixed(1));r.classList.add('on')}
+$('#q').addEventListener('input',e=>{const m=match(e.target.value);if(!e.target.value.trim()){mark(-1);$('#qr').textContent='';return}
+ if(!m.length){mark(-1);$('#qr').textContent='No guest by that name in the sample list.';return}
+ mark(m[0]);$('#qr').textContent=(m.length>1?`${m.length} guests match. Showing the first. `:'')+describe(m[0])});
+
+/* ---------- seat tooltip ---------- */
+const tip=$('#tip'),fig=plan.parentElement;
+plan.addEventListener('pointerover',e=>{const c=e.target.closest('[data-i]');if(!c)return;const x=seats[+c.dataset.i],g=x.g;
+ tip.innerHTML=`<b>${full(g)}</b>, ${g.grp}<br>${where(x)}, ${g.arr<=T?'here since '+hhmm(g.arr):'not here yet'}`;
+ const a=c.getBoundingClientRect(),f=fig.getBoundingClientRect();tip.style.left=(a.left+a.width/2-f.left)+'px';tip.style.top=(a.top-f.top)+'px';tip.classList.add('on')});
+plan.addEventListener('pointerout',e=>{if(e.target.closest('[data-i]'))tip.classList.remove('on')});
+
+/* ---------- guest guide on the phone ---------- */
+$('#pq').addEventListener('input',e=>{const v=e.target.value,m=match(v),out=$('#pr');
+ if(!v.trim()){out.innerHTML='';return}
+ if(!m.length){out.innerHTML='<p>No guest by that name. Check the spelling, or ask at the door.</p>';return}
+ const x=seats[m[0]];out.innerHTML=`<div class="card"><div><b>${full(x.g)}</b><span>${where(x)}</span></div><button type="button" id="pshow">Show on the plan</button></div>`;
+ $('#pshow').onclick=()=>{$('#q').value=full(x.g);$('#q').dispatchEvent(new Event('input'));$('#stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}});
+
+render();
+
+/* ---------- section menu and where-am-I ---------- */
+const nb=$('#navbtn'),sn=$('#secnav');
+nb.addEventListener('click',()=>{const o=!sn.classList.contains('open');sn.classList.toggle('open',o);nb.setAttribute('aria-expanded',String(o));if(o)sn.querySelector('a').focus()});
+sn.addEventListener('click',e=>{if(e.target.closest('a')){sn.classList.remove('open');nb.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sn.classList.contains('open')){sn.classList.remove('open');nb.setAttribute('aria-expanded','false');nb.focus()}});
+const links=[...sn.querySelectorAll('a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.setAttribute('aria-current',String(a.getAttribute('href')==='#'+en.target.id)))}})},{rootMargin:'-45% 0px -50% 0px'});secs.forEach(x=>x&&io.observe(x))}
+
+/* ---------- other events and customize lists ---------- */
+const rnd2=(x,y,n,r)=>{let o=`<circle class="ln" cx="${x}" cy="${y}" r="${r}"/>`;for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;o+=`<circle class="ln2" cx="${(x+Math.cos(a)*(r+9)).toFixed(1)}" cy="${(y+Math.sin(a)*(r+9)).toFixed(1)}" r="4.5"/>`}return o};
+const rc=(x,y,w,h)=>`<rect class="ln" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}"/>`;
+function mini(k){let o='';
+ if(k==='dining'){o+=rc(160,40,170,12);[[70,140],[130,140],[190,140],[250,140],[100,195],[160,195],[220,195]].forEach(([x,y])=>o+=rnd2(x,y,8,14));o+=`<circle class="ln wine" cx="160" cy="88" r="10"/>`}
+ if(k==='floor'){o+=rc(160,115,90,64)+rc(160,40,40,12);[[60,75],[60,145],[260,75],[260,145],[110,200],[160,200],[210,200]].forEach(([x,y])=>o+=rnd2(x,y,8,14))}
+ if(k==='stage'){o+=rc(160,30,180,28);[[70,105],[130,105],[190,105],[250,105],[100,170],[160,170],[220,170]].forEach(([x,y])=>o+=rnd2(x,y,10,15))}
+ if(k==='rows'){o+=rc(160,30,160,22);for(let r=0;r<4;r++)[75,160,245].forEach(x=>{o+=rc(x,80+r*40,64,9);for(let i=0;i<4;i++)o+=`<circle class="ln2" cx="${x-32+(i+.5)*16}" cy="${80+r*40+12}" r="4"/>`})}
+ if(k==='blank'){o+=`<rect class="ln2" x="44" y="30" width="232" height="170" stroke-dasharray="7 6" stroke-width="1.4"/><path class="ln" d="M160 100v30M145 115h30" stroke-width="1.5"/>`}
+ return`<svg viewBox="0 0 320 230" aria-hidden="true">${o}</svg>`}
+const TYPES=[['dining-out','Military Dining Out','Head table, POW/MIA table, grog bowl and Mr. Vice, with classes and cadre as groups.','dining'],['wedding','Wedding','A sweetheart table and dance floor, with family and friends grouped around it.','floor'],['gala','Gala or awards dinner','A stage and podium up front, sponsor and honoree tables in rows.','stage'],['conference','Conference or briefing','Tables in rows facing the front, with a speaker table and podium.','rows'],['formal','School formal or banquet','Round tables around the dance floor, grouped by class and faculty.','floor'],['custom','Something else','Start with an empty room and build any layout you need.','blank']];
+$('#evg').innerHTML=TYPES.map(([id,t,d,k])=>`<a href="app/index.html#${id}">${mini(k)}<h3>${t}</h3><p>${d}</p><span class="go">Start this event</span></a>`).join('');
+const CZ=[['Room to scale','Enter the width and length in feet or meters, or drag the corners. Tables keep their real size.'],['Seats on any side','Click a table to add or remove seats, put them on one side, both sides or the ends, or use a half circle that opens toward the stage.'],['Tables and venue pieces','Round, banquet, square, head, sweetheart and high-top tables, plus stage, podium, bar, buffet, dance floor and custom areas.'],['Classes and cadre as groups','Colour-code AS 100 through AS 400, cadre, distinguished guests and plus-ones, or name your own groups for any event.'],['Reserved and accessible seats','Hold a seat for a guest of honour or the POW/MIA table, and mark seats with step-free access.'],['Headcount and meals','Import the sign-up sheet, track who is attending, pending or declined, and send the caterer a meal and dietary count.'],['Starting layouts','Banquet, rounds around a dance floor, stage and rounds, long rows or briefing rows, each sized to your headcount.'],['More than one room','Add a cocktail lounge, overflow room or second floor as its own room tab, each with its own size and tables.'],['Panels that tuck away','Hide the guest list or the tables bar, and fold the key and guide, when you need the whole screen for the floor plan.'],['Table size your way','Drag any edge or corner to resize a table or area. Tables keep their size when you remove seats.'],['Seat colour codes','Ring seats in your own colours, such as VIP or needs assistance, with a key you can switch on and off.'],['Right-click and shortcuts','Right-click any table, seat or empty floor for quick actions, or use keyboard shortcuts for copy, paste, rotate and more.'],['Roster and counts','A table-by-table roster, meal totals and seat counts that update as you plan, ready to copy into a spreadsheet.'],['Colour themes','Mess night navy and gold, linen, service blue, blush, sage or slate, in light or dark mode.'],['Drawn to the real room','Anything that won’t fit is flagged in red before the event, not on the night.']];
+$('#cz').innerHTML=CZ.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

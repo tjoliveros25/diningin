@@ -1,0 +1,8 @@
+plans/
+exports/
+*.py
+*.bat
+README.md
+docs/
+.gitignore
+supabase/

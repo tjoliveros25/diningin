@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<!-- Seatsmith. Copyright (c) 2026 Tristan James Oliveros. All rights reserved. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(/\/app$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
+<title>Seatsmith seating planner</title>
+<meta name="claude:search" content="An all-in-one event seating planner for weddings, military dining outs, galas and conferences with a calm editorial look: set the room's width and length, start from a layout sized to the guest count, then add round, banquet, head and specialty tables. Click a table to change its seat count, put seats on any side or in a half circle, and drag guests from an attendance list onto seats. Includes live seat counts, a roster and an RSVP and meal summary, like a wedding or banquet seating chart app.">
+<script src="cloud-config.js"></script>
+<link href="../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ebe9e4,#161513);--paper:light-dark(#f8f7f3,#201e1b);--hdr:light-dark(#fffefb,#2a2723);--ink:light-dark(#24221e,#ede9e2);--mute:light-dark(#88837a,#a39d93);--line:light-dark(#e0dcd4,#3b3731);--soft:light-dark(#f0eee8,#2c2925);--acc:#c47f5e;--ok:light-dark(#6c7d5d,#a7b795);--warn:#b4533f;--g1:light-dark(#e5e2db,#24221f);--g2:light-dark(#d9d5cc,#2e2b27);--room:light-dark(#fbfaf7,#262420);--wall:light-dark(#3b372f,#d3ccc0);--serif:'Bodoni Moda',Georgia,serif;--sans:'Libre Franklin',system-ui,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);overflow:hidden;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:6px 11px;font-weight:500;min-height:34px}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}button.dan{color:var(--warn)}
+input,select,textarea{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:7px 9px;font-size:16px;min-height:38px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--hdr);box-shadow:0 1px 0 var(--line),0 4px 14px #0000000d;position:relative;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 18px;flex-wrap:wrap}
+.brand{font:600 21px/1 var(--serif);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#ev{border:1px solid var(--line);background:var(--soft);font:italic 500 19px var(--serif);width:min(220px,30vw);padding:2px 10px;min-height:36px;border-radius:7px}
+#ev:hover{border-color:var(--mute)}#ev:focus{border-color:var(--acc);background:var(--paper)}
+#ev::placeholder{color:var(--mute)}
+#tabs{display:flex;gap:2px;margin-left:8px}
+#tabs button{border:0;background:none;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:1.5px solid transparent;border-radius:0;padding:6px 8px}
+#tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+#top .sp{flex:1}
+#top .tb{font-size:13.5px;padding:5px 11px;min-height:32px}
+#top .tb:disabled{opacity:.4;cursor:default}
+#chip{font-size:13px;color:var(--mute);white-space:nowrap}#chip b{color:var(--ink);font-weight:600}
+#gbtn{display:none}
+.skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--ink);color:var(--paper);padding:8px 12px}.skip:focus{left:8px;top:8px}
+#top .ico{padding:4px 9px}#top{flex-wrap:nowrap}#top>*{flex:none}#top .sp{flex:1}
+@media(max-width:1500px){#chip{display:none}}
+@media(max-width:1400px){#tabs button{padding:6px 6px;letter-spacing:.05em}#top{gap:7px}#ev{width:min(190px,22vw)}#bRole{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:1230px){#top{flex-wrap:wrap}}
+.more{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 36px #0000002a;padding:6px;display:grid;min-width:240px;z-index:50}
+.menu button,.menu .mlink{border:0;background:none;text-align:left;min-height:38px;font-size:14px;font-weight:400;border-radius:6px;padding:6px 10px;color:var(--ink);text-decoration:none;display:block}.menu button:hover,.menu .mlink:hover{background:var(--soft)}
+.menu small{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.menu .mh{margin:6px 10px 2px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mbtn::after{content:'';display:inline-block;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px}
+table.pt{border-collapse:collapse;font-size:13px;width:100%}.pt th{font-weight:500;color:var(--mute);text-align:center;padding:4px 6px;font-size:11.5px}.pt td{text-align:center;padding:5px 6px;border-top:1px solid var(--line)}.pt td:first-child,.pt th:first-child{text-align:left}.pt input[type=checkbox]{min-height:0;width:18px;height:18px}.pt input[data-rn]{min-height:32px;font-size:14px;width:140px}
+.scroll{overflow-x:auto}
+#md .gl .pr{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 130px auto}
+.logl{display:grid;gap:0;max-height:50vh;overflow:auto;font-size:13.5px}.logl div{display:grid;grid-template-columns:110px 150px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line)}.logl time{color:var(--mute)}.logl b{font-weight:500}
+@media(max-width:640px){.logl div{grid-template-columns:minmax(0,1fr)}}
+.hl2{margin:0;padding-left:20px;display:grid;gap:8px}.hl2 b{font-weight:500}.qa{display:grid;gap:2px}.qa b{font-weight:500;margin-top:8px}.qa p{margin:0;color:var(--mute)}
+@media(max-width:900px){#gbtn{display:inline-block}#ev{width:150px}#top .hide-s{display:none}#top{padding:8px 12px}}
+</style>
+<a href="#main" class="skip">Skip to content</a>
+<header id="top">
+  <a class="brand" href="../index.html" style="color:inherit;text-decoration:none" title="Seatsmith home">Seatsmith</a>
+  <input id="ev" aria-label="Project name" placeholder="Untitled project" title="Click to rename your project">
+  <button id="gbtn" class="tb">Guests</button>
+  <nav id="tabs"><button data-v="plan" class="on">Floor plan</button><button data-v="checkin">Check-in</button><button data-v="guide">Guide</button><button data-v="roster">Roster</button><button data-v="sum">Summary</button></nav>
+  <span class="sp"></span>
+  <span id="chip"></span>
+  <button class="tb" id="bRole" title="Choose who is using this device">Planner</button>
+  <button class="tb dk-only ico" id="bU" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 18 18"><path d="M5 7h7a3.5 3.5 0 0 1 0 7H8M5 7l3-3M5 7l3 3"/></svg></button>
+  <button class="tb hide-s dk-only ico" id="bR" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg class="i" viewBox="0 0 18 18"><path d="M13 7H6a3.5 3.5 0 0 0 0 7h4M13 7l-3-3M13 7l-3 3"/></svg></button>
+  <div class="more"><button class="tb mbtn" data-m="org" aria-haspopup="true" aria-expanded="false">Organize</button><div class="menu" id="m-org" hidden>
+   <p class="mh">Project</p><button id="bNew" class="pl-only">New project<small>Start over with an event type</small></button><button id="bLay" class="pl-only">Layouts<small>Tables sized to your headcount</small></button><button id="bRoom" class="pl-only">Room size and name</button><button id="bGrp" class="ad-only">Event settings<small>Name, date, seating, groups, meals, roles, colour codes</small></button>
+   <p class="mh gs-only">Guests</p><button id="bImp2" class="gs-only">Import guest list</button><button id="bShare" class="ro-only">Share and export</button>
+   <p class="mh">This device</p><button id="bRole2">Switch person or role<small>Signed in as <span id="whoami"></span></small></button>
+  </div></div>
+  <div class="more ad-only"><button class="tb mbtn" data-m="adm" aria-haspopup="true" aria-expanded="false">Admin</button><div class="menu" id="m-adm" hidden>
+   <button id="bAuto">Auto-seat attending guests<small>Fills open seats and keeps groups together</small></button><button id="bClear">Clear all seat assignments<small>Keeps the layout and guest list</small></button><button id="bTeam">People and permissions<small>Add helpers and set what each role can do</small></button><button id="bLog">Activity log<small>Who did what and when</small></button>
+  </div></div>
+  <div class="more"><button class="tb mbtn" data-m="help" aria-haspopup="true" aria-expanded="false">Help</button><div class="menu" id="m-help" hidden>
+   <button id="bStart">Getting started</button><button id="bKeys">Keyboard shortcuts<small>Press ? any time</small></button><button id="bFaq">Questions and answers</button><button id="bRolesHelp">How roles work</button><a class="mlink" href="../index.html">Seatsmith homepage</a>
+  <a class="mlink" href="../privacy.html" target="_blank" rel="noopener">Privacy Policy<small>What's stored, who can see it, how to delete it</small></a><a class="mlink" href="../terms.html" target="_blank" rel="noopener">Terms of Use</a><p class="mh" style="font-weight:400;margin-top:10px">© 2026 Tristan James Oliveros. All rights reserved.</p></div></div>
+</header>
+
+<style>
+#app{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr) auto}
+#side{background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.att{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.att h2{font:500 32px/1 var(--serif);margin:0 0 12px;display:flex;align-items:baseline;gap:8px}
+.att h2 small{font:400 13px var(--sans);color:var(--mute);margin-left:auto}
+.att h2 .col{min-height:28px;padding:0 8px;font:400 15px var(--sans);border-color:transparent;background:none}.att h2 .col:hover{border-color:var(--line)}
+body.sidec #side{display:none}body.sidec #app{grid-template-columns:minmax(0,1fr) auto}body.palc #pal{display:none!important}
+#rooms .tg{color:var(--mute)}#rooms .sp{flex:1}
+@media(max-width:900px){.att h2 .col,#rooms .tgs{display:none}}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.sg b{display:block;font:500 27px/1 var(--serif)}
+.sg span{font-size:12px;color:var(--mute)}
+.sg .a b{color:var(--acc)}
+.cap{height:4px;border-radius:4px;background:var(--line);margin:14px 0 6px;overflow:hidden;display:flex}
+.cap i{display:block;height:100%}
+.capt{font-size:12.5px;color:var(--mute)}.capt.warn{color:var(--warn);font-weight:500}
+.gtools{padding:12px 18px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.gtools .r{display:flex;gap:6px}.gtools .r>*{flex:1}
+.fl{display:flex;gap:4px;flex-wrap:wrap}
+.fl button{min-height:28px;padding:2px 10px;font-size:12.5px;border-radius:99px}
+.fl button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#armed{background:var(--acc);color:#fff;font-size:13px;padding:8px 18px;display:flex;gap:8px;align-items:center}
+#armed button{background:#fff3;border-color:#fff6;color:#fff;min-height:26px;padding:2px 8px;margin-left:auto}
+#glist{flex:1;overflow:auto;padding:8px 10px 24px}
+.gh{font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:12px 8px 4px}
+.gr{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;cursor:grab;user-select:none;-webkit-user-select:none;border:1px solid transparent}
+.gr:hover{background:var(--soft)}.gr.arm{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.gr .dot{width:28px;height:28px;border-radius:50%;flex:none;color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center;letter-spacing:.03em}
+.gr .nm{flex:1;line-height:1.25}.gr .nm b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .nm small{color:var(--mute);font-size:12px}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
+.tag.s{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.tag.p{color:#a87a1e;border-color:#a87a1e55}.tag.n{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.gr .ed{min-height:26px;padding:1px 8px;font-size:12px;opacity:0}.gr:hover .ed,.gr .ed:focus{opacity:1}
+@media(hover:none){.gr .ed{opacity:1}}
+.empty{padding:20px 10px;color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}#side{position:fixed;left:0;top:0;bottom:0;width:min(340px,90vw);z-index:40;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px #0004}body.so #side{transform:none}}
+</style>
+<div id="app">
+<aside id="side">
+  <div class="att">
+    <h2>Guests <small id="sub"></small><button class="col" id="sideX" title="Hide the guest list" aria-label="Hide the guest list">«</button></h2>
+    <div class="sg" id="stats"></div>
+    <div class="cap" id="cap"></div>
+    <div class="capt" id="capt"></div>
+  </div>
+  <div class="gtools">
+    <input type="search" id="q" placeholder="Search guests, groups, notes" aria-label="Search guests">
+    <div class="fl" id="flt"></div>
+    <div class="r"><select id="gsel" aria-label="Filter by group"></select><select id="sort" aria-label="Sort"><option value="name">By name</option><option value="group">By group</option><option value="table">By table</option><option value="role">By role</option></select></div>
+    <div class="r gs-only"><button id="bAdd">Add guest</button><button id="bImp">Import list</button></div>
+  </div>
+  <div id="armed" hidden></div>
+  <div id="glist"></div>
+</aside>
+
+<style>
+#main{position:relative;display:flex;flex-direction:column;min-height:0}
+#pal{display:flex;gap:6px;padding:10px 12px;background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto;align-items:stretch}
+#pal .sec{font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;padding:0 4px}
+.pi{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;padding:6px 6px 5px;background:var(--bg);min-width:80px;user-select:none;-webkit-user-select:none}
+.pi:hover{border-color:var(--mute)}
+.pi .ic{cursor:grab;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;min-height:0;background:none}
+.pi .ic svg{width:54px;height:32px}
+.pi .ic span{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.pi .stp{display:flex;align-items:center;gap:2px;font-size:12px}
+.pi .stp button{min-height:20px;width:20px;padding:0;border-radius:4px;font-size:12px;line-height:1}
+.pi .stp b{min-width:18px;text-align:center;font-weight:500}
+#wrap{flex:1;position:relative;overflow:hidden;touch-action:none;background-color:var(--bg);background-image:linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px),linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:2px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 20px #2a201414}
+#zoom button{min-height:30px;padding:2px 10px;border:0}
+#zoom span{font-size:12.5px;min-width:44px;text-align:center}
+#zoom label{font-size:12.5px;display:flex;align-items:center;gap:4px;padding:0 6px}
+#zoom input{min-height:0}
+#hint{position:absolute;left:14px;bottom:14px;font-size:12px;color:var(--mute);background:var(--paper);border:1px solid var(--line);padding:5px 10px;border-radius:8px;max-width:calc(100% - 310px)}
+@media(max-width:700px){#hint{display:none}}
+.room .rf{fill:var(--room);fill-opacity:.82;pointer-events:none}
+.room .rw{fill:none;stroke:var(--wall);stroke-width:5;cursor:pointer}
+.room.sel .rw{stroke:var(--acc)}
+.room .dm{stroke:var(--mute);stroke-width:1}
+.room .dt{font:400 13px var(--sans);fill:var(--mute);text-anchor:middle}
+.room .tg rect{fill:var(--paper);stroke:var(--line)}
+.room .tg text{font:500 11px var(--sans);fill:var(--ink);letter-spacing:.08em}
+.room .tg{cursor:move}
+.it{cursor:move}.it.lk{cursor:default}
+.it .body{stroke:#b6ab9b;stroke-width:1}
+.it.sel .body,.it.sel .hit{stroke:var(--acc);stroke-width:2}
+.it.out .body{stroke:var(--warn);stroke-dasharray:4 3;stroke-width:1.6}
+.lb{font:500 10.5px var(--sans);fill:#3a352e;text-anchor:middle;pointer-events:none}
+.ct{font:400 9px var(--sans);fill:#8a857c;text-anchor:middle;pointer-events:none}
+.zn .lb{font-size:11.5px;fill:#5a5348;letter-spacing:.04em}
+.lab text{font:italic 500 18px var(--serif);fill:var(--ink);text-anchor:middle}
+.hit{fill:transparent;stroke:transparent}
+.st{cursor:pointer}
+.st circle{fill:#fffdf9;stroke:#bfb5a6;stroke-width:1}
+.st.on circle{stroke:#fffdf9;stroke-width:1.4}
+.st text{font:500 8.5px var(--sans);fill:#9a9388;text-anchor:middle;pointer-events:none}
+.st.on text{fill:#fff;font-weight:600}
+.st.res circle{fill:#e4ddd2;stroke-dasharray:2.5 2}
+.st circle.ar{fill:none;stroke:#6f8796;stroke-width:1.8;stroke-dasharray:none}
+.st.tgt circle{stroke:var(--acc);stroke-width:1.8}
+.st:hover circle:first-child,.st.hov circle:first-child{stroke:var(--acc);stroke-width:2.4}
+.hd{fill:var(--paper);stroke:var(--acc);stroke-width:2}
+.hd.r{cursor:grab}.hd.s{cursor:nwse-resize}
+.hl{stroke:var(--acc);stroke-dasharray:3 3}
+.st circle.ckd{fill:var(--ok);stroke:#fffdf9;stroke-width:1.2}
+.st circle.mk{fill:none;stroke-width:3;stroke-dasharray:none}
+.st circle.sring{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-dasharray:3 2.5}
+.hd.s{cursor:move}.hd.c-e,.hd.c-w{cursor:ew-resize}.hd.c-n,.hd.c-s{cursor:ns-resize}.hd.c-ne,.hd.c-sw{cursor:nesw-resize}.hd.c-nw,.hd.c-se{cursor:nwse-resize}
+#ovl{position:absolute;right:12px;top:12px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;max-height:calc(100% - 70px);width:240px}
+#ovl>div{width:100%;box-shadow:0 4px 16px #00000012}
+#ovl>div.fold{width:auto;padding:5px 12px;opacity:1}
+#ovl>div.fold>:not(.ph){display:none}
+#ovl .ph{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:26px;padding:0;border:0;background:none;color:var(--ink);font:500 15px/1.15 var(--serif);text-align:left;cursor:pointer;border-radius:4px}
+#ovl .ph::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:translateY(-2px) rotate(45deg);flex:none}
+#ovl .fold .ph::after{transform:translateY(1px) rotate(-135deg)}
+#ovl .ph:hover{color:var(--acc)}
+#gpanel{background:color-mix(in srgb,var(--paper) 72%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink);display:grid;align-content:start;gap:4px;opacity:.96;backdrop-filter:blur(2px);overflow:auto;min-height:0;flex:0 1 auto;pointer-events:auto;overscroll-behavior:contain}
+#gpanel .gt{font:500 16px/1.15 var(--serif)}
+#gpanel b{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-top:5px}
+#gpanel span{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;line-height:1.3}
+#gpanel span.lc{grid-template-columns:minmax(0,1fr)}
+#gpanel em{font-style:normal;color:var(--mute)}#gpanel span.lc em{color:var(--ink);font-weight:500}
+#gpanel span.nx{color:var(--acc);font-weight:500}#gpanel span.nx em{color:var(--acc)}
+#gpanel[hidden]{display:none}
+body.gpoff #gpanel{display:none}
+#legend{pointer-events:none;background:color-mix(in srgb,var(--paper) 72%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink);display:grid;gap:4px;opacity:.96;backdrop-filter:blur(2px);flex:none}
+#legend b{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-top:4px}
+#legend span{display:flex;gap:7px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#legend i{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+#legend i.ring{background:none;border:2.5px solid}
+body.legoff #legend{display:none}
+#ctx{position:absolute;z-index:30;min-width:220px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #00000030;padding:5px;display:grid}
+#ctx button{border:0;background:none;text-align:left;min-height:32px;padding:4px 10px;font-size:13.5px;font-weight:400;border-radius:6px;display:flex;gap:10px;align-items:center}
+#ctx button:hover{background:var(--soft)}#ctx button:disabled{opacity:.4}
+#ctx button kbd{margin-left:auto;font:400 11.5px var(--sans);color:var(--mute)}
+#ctx hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#ctx .h{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 10px 2px}
+#ctx .sw2{display:flex;gap:6px;padding:4px 10px 6px;flex-wrap:wrap}
+#ctx .sw2 button{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line)}
+#sideO{display:none;position:absolute;left:0;top:42%;z-index:14;writing-mode:vertical-rl;border-radius:0 8px 8px 0;padding:14px 6px;background:var(--hdr);border-left:0;box-shadow:0 6px 18px #0002;font-size:13px}
+body.sidec #sideO{display:block}
+@media(max-width:900px){body.sidec #sideO{display:none}}
+body.no-guests .gr .ed{display:none}
+body.no-roster #side,body.no-roster #gbtn,body.no-roster #chip,body.no-roster #sideO,body.no-roster [data-ui=side]{display:none!important}
+body.no-roster #app{grid-template-columns:minmax(0,1fr) auto}
+body.no-layout #hint,body.no-layout #zoom label{display:none}
+#ev[readonly]{cursor:default;border-color:transparent;background:transparent}
+#rooms{display:flex;gap:2px;padding:0 12px;background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto}
+#rooms button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;font-size:13.5px;padding:7px 12px;display:flex;gap:6px;align-items:baseline;white-space:nowrap;min-height:38px;font-weight:400}
+#rooms button small{color:var(--mute);font-size:11.5px}
+#rooms button.on{border-bottom-color:var(--ink);font-weight:500}
+#rooms .add{color:var(--mute)}
+#rooms .smode{display:flex;align-items:center;gap:3px;margin-left:14px;font-size:12.5px;color:var(--mute);white-space:nowrap}
+#rooms .smode button{min-height:28px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px}
+@media(pointer:coarse){#rooms .smode button{min-height:40px;padding:6px 16px;font-size:14px}#rooms .smode{font-size:13.5px}}
+.st circle.sh{fill:transparent!important;stroke:none!important}
+#rooms .smode button.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:400}
+/* polish: toolbar items keep their size and wrap to a second row instead of overlapping */
+#rooms{flex-wrap:wrap;align-items:center;row-gap:0}
+#rooms>*{flex:none}
+#rooms .sp{flex:1 1 0;min-width:8px}
+#rooms .tgg{display:flex;margin-left:auto}
+#rooms .smode button{min-height:28px;padding:2px 12px;font-size:13px}
+#rooms .smode button+button{margin-left:2px}
+/* polish: the header fits on one row down to about 1000px wide */
+@media(max-width:1240px) and (min-width:761px){
+ #top{gap:5px;padding:8px 12px}
+ #top .brand{font-size:18px;letter-spacing:.04em}
+ #ev{width:140px;font-size:17px}
+ #tabs{margin-left:2px}
+ #tabs button{padding:6px 5px;letter-spacing:.03em;font-size:11.5px}
+ #top .tb{padding:5px 9px}
+}
+@media(max-width:1080px) and (min-width:761px){#ev{width:108px}#top .brand{font-size:16px}}
+@media(max-width:1100px){#rooms .smode{margin-left:6px}}
+#recenter{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:12;background:var(--ink);color:var(--paper);border-color:var(--ink);border-radius:99px;padding:8px 18px;box-shadow:0 8px 24px #0003}
+body.no-layout .pl-only,body.no-checkin .dk-only,body.no-admin .ad-only,body.no-guests .gs-only,body.no-roster .ro-only{display:none!important}
+#bRole::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+</style>
+<main id="main">
+  <div id="pal" class="pl-only"></div>
+  <div id="rooms"></div>
+  <div id="wrap">
+    <svg id="cv" aria-label="Floor plan"><g id="world"></g></svg>
+    <div id="hint"><span>Drag a seat to move it with its guest. Ctrl+drag moves just the name. Scroll to pan, Ctrl+scroll to zoom.</span><button type="button" id="hintX" aria-label="Hide this tip" title="Hide this tip">×</button></div>
+    <div id="zoom"><label><input type="checkbox" id="snap" checked> Snap</label><button id="zo" aria-label="Zoom out">−</button><span id="zl">100%</span><button id="zi" aria-label="Zoom in">+</button><button id="zf" title="Fit the whole room on screen">Center</button></div>
+    <button id="recenter" hidden>Back to the room</button>
+
+<style>
+#qt{position:absolute;z-index:15;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 34px #2a201420;padding:5px;display:grid;gap:6px}
+#qt .row{display:flex;align-items:center;gap:3px}
+#qt .row>button{min-height:32px;padding:3px 8px;border-color:transparent;font-size:13px;display:flex;align-items:center;gap:4px}
+#qt .row>button:hover{border-color:var(--line);background:var(--soft)}
+#qt .row>button.on{background:var(--soft);border-color:var(--line)}
+#qt .nm{width:118px;min-height:32px;font-size:16px;padding:3px 7px;border-color:transparent}
+#qt .nm:hover,#qt .nm:focus{border-color:var(--line)}
+#qt .dv{width:1px;align-self:stretch;background:var(--line);margin:3px 2px}
+.cnt{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px}
+.cnt button{border:0;min-height:30px;width:30px;padding:0;font-size:15px;background:none}
+.cnt input{border:0;width:38px;min-height:30px;text-align:center;padding:0;font-size:16px;background:none;-moz-appearance:textfield}
+.cnt input::-webkit-inner-spin-button{display:none}
+.cnt span{font-size:12px;color:var(--mute);padding-right:8px}
+#qt .fly{border-top:1px solid var(--line);padding:10px 6px 6px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sides{display:grid;grid-template-columns:auto 96px auto;grid-template-rows:auto 56px auto;gap:6px;align-items:center;justify-items:center}
+.sides .tbx{grid-area:2/2;width:96px;height:56px;border:1px solid #b6ab9b;background:#ebe4d8;border-radius:5px;display:grid;place-items:center;font-size:11px;color:#6d665b}
+.sides .s-t{grid-area:1/2}.sides .s-r{grid-area:2/3}.sides .s-b{grid-area:3/2}.sides .s-l{grid-area:2/1}
+.sides .ss{display:flex;align-items:center;gap:1px;font-size:13px}
+.sides .s-l,.sides .s-r{flex-direction:column}
+.sides .ss button{width:26px;min-height:24px;padding:0;font-size:13px;border-radius:5px}
+.sides .ss b{min-width:20px;text-align:center;font-weight:500}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;min-height:32px;font-size:13px;padding:3px 8px;background:none}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.tp.ev button{min-height:84px}.tp button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sw.th button{width:34px;height:34px}
+.fh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+</style>
+    <div id="qt" hidden></div>
+
+<style>
+#pop{position:absolute;z-index:20;width:290px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #2a201426;padding:14px;display:grid;gap:9px}
+#pop header{display:flex;align-items:center;gap:6px;font:500 19px var(--serif)}#pop header small{font:400 13px var(--sans);color:var(--mute)}#pop header button{margin-left:auto;min-height:28px;padding:2px 8px;font-size:13px}
+#pop .cur{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 10px}
+#pop .cur small{display:block;color:var(--mute);font-size:12px}
+#pop .row{display:flex;gap:6px;flex-wrap:wrap}#pop .row>button{flex:1}
+#pop label{font-size:13px;display:flex;gap:5px;align-items:center}
+#pl{max-height:210px;overflow:auto;display:grid;gap:1px}
+#pl button{text-align:left;border:0;background:none;display:flex;gap:8px;align-items:center;min-height:34px;padding:4px 6px;font-weight:400}
+#pl button:hover{background:var(--soft)}
+#pl small{color:var(--mute);margin-left:auto;font-size:11.5px}
+.dt{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+#ghost{position:fixed;z-index:99;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;padding:6px 12px;border-radius:99px;box-shadow:0 6px 20px #0003;transform:translate(10px,10px);white-space:nowrap}
+#start{position:absolute;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;z-index:5;pointer-events:none}
+#start .in{pointer-events:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px;max-width:940px;width:100%;box-shadow:0 20px 60px #2a201418;text-align:center}
+#start h2{font:500 34px/1.1 var(--serif);margin:0}
+#start p{color:var(--mute);margin:6px 0 18px}
+.tp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:left}
+.tp button{display:grid;gap:4px;padding:10px;align-content:start;border-radius:10px;font-weight:400}
+.tp button svg{width:100%;height:84px;background:var(--soft);border-radius:6px}
+.tp button b{font:500 18px/1.15 var(--serif)}
+.tp button small{color:var(--mute);font-size:12px}
+.tp .plus{display:grid;place-items:center;height:84px;border:1px dashed var(--mute);border-radius:6px;font-size:26px;color:var(--mute)}
+</style>
+    <div id="pop" hidden></div>
+    <div id="ovl"><div id="legend" aria-label="Key to the floor plan"></div><div id="gpanel" aria-label="Event guide"></div></div>
+    <div id="ctx" hidden role="menu"></div>
+    <div id="start" hidden></div>
+  </div>
+
+<style>
+.view{flex:1;overflow:auto;padding:26px clamp(16px,3vw,40px) 40px}
+.view h1{font:500 clamp(30px,3.6vw,46px)/1.05 var(--serif);margin:0 0 6px}
+.view .sub{color:var(--mute);margin:0 0 20px}
+.vt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.vt input{flex:1;min-width:180px;max-width:360px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0;font:500 21px var(--serif);display:flex;gap:8px;align-items:baseline}
+.card h3 small{margin-left:auto;color:var(--mute);font:400 12.5px var(--sans)}
+.card ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.card li{display:flex;gap:7px;align-items:center;font-size:14px}
+.card li .n{color:var(--mute);font-size:12px;width:18px;text-align:right}
+.card li small{color:var(--mute);margin-left:auto;font-size:12px;white-space:nowrap}
+.card.un{border-color:var(--acc)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.big div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.big b{font:500 42px/1 var(--serif);display:block}
+.big span{color:var(--mute);font-size:13px}
+.big .a b{color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.bars{display:grid;gap:9px;margin-top:12px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13.5px}
+.bar .tr{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;position:relative}
+.bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.bar .v{text-align:right;font-size:13px}
+.bar .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{height:10px;border-radius:5px;background:var(--soft);display:flex;overflow:hidden;margin:12px 0}
+.prog i{display:block;height:100%}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.leg span{display:flex;gap:5px;align-items:center}
+</style>
+<style>
+.cih{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+.cih .pri{min-height:44px;padding:8px 18px}
+.cig{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:980px){.cig{grid-template-columns:minmax(0,1fr)}}
+.ciq{width:100%;font-size:18px;min-height:52px;padding:10px 14px}
+.cil{display:grid;gap:6px}
+.cir{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,auto) auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cir.in{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.cir .dot{width:34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:600}
+.cir .nm b{display:block;font-weight:500;font-size:16px}.cir .nm small{color:var(--mute);font-size:12.5px}
+.cir .loc{display:grid;gap:4px;font-size:13.5px;justify-items:end}.cir .loc b{font-weight:500}
+.cir .loc select{min-height:32px;font-size:14px;padding:2px 6px;max-width:210px}
+.cir .act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.cir .act button{min-height:38px}
+@media(max-width:640px){.cir{grid-template-columns:34px minmax(0,1fr)}.cir .loc,.cir .act{grid-column:1/-1;justify-items:start;justify-content:flex-start}}
+.cit{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:2px;position:sticky;top:0}
+.cit h3{font:500 22px var(--serif);margin:0}
+.cit button{display:grid;grid-template-columns:minmax(0,1fr) 60px auto;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:6px;font-size:13px;font-weight:400;min-height:34px}
+.cit button.on,.cit button:hover{background:var(--soft)}
+.cit .tr{height:6px;background:var(--soft);border-radius:3px;display:flex;overflow:hidden}.cit .tr i{background:var(--ok)}.cit .tr i.s{background:color-mix(in srgb,var(--ok) 35%,transparent)}
+.cit small{color:var(--mute)}
+.cir{cursor:pointer}.cir:hover{border-color:var(--mute)}
+.cim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:640px){.cim{grid-template-columns:minmax(0,1fr)}}
+.cim dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14.5px;align-content:start}
+.cim dt{color:var(--mute)}.cim dd{margin:0}
+.seatbox{background:var(--soft);border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start}
+.seatbox .where{font:500 26px/1.1 var(--serif)}
+.seatbox svg{width:100%;height:170px;display:block}
+.seatbox select{width:100%}
+.ghd{display:flex;gap:12px;align-items:center}.ghd .dot{width:42px;height:42px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.ghd h2{margin:0}.ghd small{display:block;color:var(--mute);font-size:13.5px}
+</style>
+<style>
+.gd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.gd{grid-template-columns:minmax(0,1fr)}}
+.gd .card{display:grid;gap:10px}
+.doors{display:flex;gap:28px;flex-wrap:wrap}.doors div b{display:block;font:500 40px/1 var(--serif)}.doors div span{font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.ag{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.ag li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.ag li b{font-weight:500}.ag li span small{display:block;color:var(--mute);font-size:12.5px}
+.loclist{display:grid;gap:8px}
+.loclist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-top:1px solid var(--line);padding-top:8px;align-items:center}
+.loclist b{font-weight:500}.loclist small{grid-column:1;color:var(--mute);font-size:13px}
+.ed-row{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.ed-row input,.ed-row select{min-height:34px;font-size:14px;padding:4px 8px}
+.ed-row button{min-height:34px;padding:2px 9px}
+.findres{display:grid;gap:6px}
+.findres div{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.findres div b{font-weight:500}.findres div span{margin-left:auto;font-size:13.5px}
+.hid{font-size:11px;color:var(--warn);border:1px solid;border-radius:99px;padding:0 7px;margin-left:8px;vertical-align:3px}
+.vis{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}.vis label{display:flex;gap:6px;align-items:center}.vis input{min-height:0}
+</style>
+  <section id="roster" class="view" hidden></section>
+  <section id="sum" class="view" hidden></section>
+  <section id="checkin" class="view" hidden></section>
+  <section id="guide" class="view" hidden></section>
+  <button id="sideO" title="Show the guest list">Guests ›</button>
+</main>
+
+<style>
+#insp{width:310px;background:var(--paper);border-left:1px solid var(--line);overflow:auto;padding:18px;display:grid;gap:14px;align-content:start}
+#insp h3{margin:0;font:500 26px/1.1 var(--serif);display:flex;align-items:center;gap:8px}
+#insp h3 button{margin-left:auto;min-height:30px;padding:2px 10px;font:400 13px var(--sans)}
+#insp label.f{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+#insp label.f input,#insp label.f select{color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line)}
+.sw button.on{outline:2px solid var(--acc);outline-offset:2px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sl{display:grid;gap:4px}
+.sl .s{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:4px;align-items:center;font-size:13px}
+.sl .s>span{color:var(--mute);text-align:right}
+.sl select{min-height:32px;font-size:14px;padding:3px 6px}
+.sl .t{min-height:32px;padding:2px 7px;font-size:12px}
+.sl .t.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.muted{color:var(--mute);font-size:12.5px;margin:0}
+.note{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13px}
+.note.w{color:var(--warn)}
+@media(max-width:900px){#insp{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:55vh;z-index:30;border-left:0;border-top:1px solid var(--line);box-shadow:0 -10px 30px #0002;border-radius:14px 14px 0 0}}
+</style>
+<aside id="insp" hidden></aside>
+</div>
+
+<style>
+#ov{position:fixed;inset:0;background:#1d18128a;z-index:60;display:grid;place-items:center;padding:14px}
+#md{background:var(--paper);border-radius:12px;width:min(580px,100%);max-height:90dvh;overflow:auto;padding:24px;display:grid;gap:12px;box-shadow:0 20px 60px #0004}
+#md.wide{width:min(940px,100%)}
+#md h2{margin:0;font:500 30px/1.1 var(--serif)}
+#md label{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}
+#md label input,#md label select,#md label textarea{color:var(--ink);width:100%}
+#md .ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+#md .ck input{width:auto;min-height:0}
+#md .ft{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#md textarea{min-height:140px;font-size:14px}
+#md .gl{display:grid;gap:6px}
+#md .gl div{display:grid;grid-template-columns:44px minmax(0,1fr) 40px auto;gap:6px;align-items:center}
+#md .gl input[type=color]{padding:2px;height:38px;width:44px}
+#md .gl span{font-size:13px;color:var(--mute);text-align:center}
+#md p{margin:0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-size:14px;padding:10px 16px;border-radius:8px;z-index:90;box-shadow:0 8px 28px #0003;max-width:90vw}
+</style>
+<div id="ov" hidden><div id="md" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden></div>
+<div id="ghost" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const KEY='seatsmith-v2',FT=12,SP=30,SR=11;
+const ICON={rl:'<path d="M4 8a6 6 0 1 1 1.8 4.3M4 3v5h5"/>',rr:'<path d="M14 8a6 6 0 1 0-1.8 4.3M14 3v5H9"/>',cp:'<rect x="6" y="6" width="9" height="9" rx="1.5"/><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12"/>',del:'<path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10"/>',seat:'<circle cx="9" cy="9" r="3.5"/><circle cx="9" cy="2.5" r="1.4"/><circle cx="9" cy="15.5" r="1.4"/><circle cx="2.5" cy="9" r="1.4"/><circle cx="15.5" cy="9" r="1.4"/>',more:'<path d="M3 5h12M3 9h12M3 13h8"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 18 18">${ICON[k]}</svg>`;
+
+const KINDS={
+ round:{t:'Round',table:1,n:8,min:2,max:16},
+ square:{t:'Square',table:1,n:8,min:2,max:16},
+ rect:{t:'Banquet',table:1,n:8,min:2,max:28},
+ head:{t:'Head table',table:1,n:10,min:1,max:30},
+ sweet:{t:'Sweetheart',table:1,n:2,min:1,max:6},
+ cocktail:{t:'High-top',table:1,n:4,min:2,max:6},
+ chair:{t:'Single seat',table:1,n:1,min:1,max:1},
+ pow:{t:'POW/MIA',table:1,n:1,min:1,max:6},
+ dance:{t:'Dance floor',w:240,h:180,c:'#efe6d6'},
+ stage:{t:'Stage',w:280,h:80,c:'#e2dbcf'},
+ podium:{t:'Podium',w:46,h:34,c:'#cbbba3'},
+ bar:{t:'Bar',w:160,h:44,c:'#e3d3c4'},
+ buffet:{t:'Buffet',w:200,h:40,c:'#e9e1cc'},
+ grog:{t:'Grog bowl',r:26,c:'#ddd2e4'},
+ entry:{t:'Entrance',w:110,h:14,c:'#c47f5e'},
+ restroom:{t:'Restrooms',w:72,h:54,c:'#dde4e8'},
+ exit:{t:'Exit',w:64,h:14,c:'#6c7d5d'},
+ zone:{t:'Custom area',w:160,h:120,c:'#e5e4de'},
+ label:{t:'Text label'}
+};
+const ROUND=['round','cocktail','pow'],BOX=['rect','square','head','sweet'];
+let TFILL=['#ebe4d8','#e3e6dd','#ecdcd5','#e1e4ea','#efe5cf','#e6e0ea','#fbfaf7'];
+const THEMES={mess:{t:'Mess night',acc:'#a8823f',table:'#ece5d6'},linen:{t:'Linen',acc:'#c47f5e',table:'#ebe4d8'},service:{t:'Service blue',acc:'#3d5a8a',table:'#e2e7ef'},blush:{t:'Blush',acc:'#b9787f',table:'#f1e3e1'},sage:{t:'Sage',acc:'#6c7d5d',table:'#e4e8dc'},slate:{t:'Slate',acc:'#4f5d6b',table:'#e3e4e6'}};
+const TYPES={
+ 'dining-out':{t:'Military Dining Out or Dining In',s:'Head table, POW/MIA table, grog bowl, Mr. Vice',tpl:'dining',theme:'service',groups:[['Head table',6],['Staff and cadre',8],['Members',60],['Guests',20]],meals:['Beef','Chicken','Vegetarian','Fish'],roles:['Guest speaker','President of the Mess','Mr. Vice','Distinguished guest','Cadre','Member','Guest','Plus-one']},
+ wedding:{t:'Wedding',s:'Sweetheart table, dance floor, family groups',tpl:'wedding',theme:'blush',groups:[['Wedding party',10],['Family, partner 1',30],['Family, partner 2',30],['Friends',35],['Colleagues',15]],meals:['Beef','Chicken','Fish','Vegetarian','Kids meal']},
+ gala:{t:'Gala or awards dinner',s:'Stage, podium, sponsor tables',tpl:'gala',theme:'slate',groups:[['VIP',10],['Honorees',12],['Sponsors',30],['Guests',60]],meals:['Beef','Chicken','Vegetarian']},
+ conference:{t:'Conference or briefing',s:'Rows facing the front, speaker table',tpl:'class',theme:'sage',groups:[['Speakers',6],['Staff',8],['Attendees',80]],meals:['Standard','Vegetarian','Vegan']},
+ formal:{t:'School formal or banquet',s:'Round tables around a dance floor',tpl:'wedding',theme:'linen',groups:[['Faculty',10],['Seniors',40],['Juniors',40],['Guests',20]],meals:['Chicken','Pasta','Vegetarian']},
+ custom:{t:'Something else',s:'Start with an empty room and build your own',tpl:null,theme:'linen',groups:[['Guests',60]],meals:['Standard','Vegetarian']}
+};
+const GCOL=['#b07d62','#6f8796','#8c7aa0','#7f8f73','#b9878e','#c49a5a','#9a8c7a','#5f6e64'];
+let lastTheme=null;
+function applyTheme(){const th=THEMES[S.theme]||THEMES.linen;if(lastTheme===S.theme)return;lastTheme=S.theme;document.documentElement.style.setProperty('--acc',th.acc);TFILL[0]=th.table;renderPal()}
+let palGrp='Tables';try{palGrp=localStorage.getItem('seatsmith-v2-palgrp')||'Tables'}catch(e){}
+const PAL={Tables:['round','rect','square','head','sweet','cocktail','pow','chair'],Venue:['dance','stage','podium','bar','buffet','grog','entry','exit','restroom','zone','label']};
+const palN={};for(const k in KINDS)if(KINDS[k].table)palN[k]=KINDS[k].n;
+
+let selSeat=null,clip=null,S,V={x:0,y:0,k:1},selId=null,armed=null,view='plan',undo=[],redo=[],D=null,inspOpen=false,flyOpen=false;
+let G={},seatOf={};
+const FL=()=>S.floors.find(f=>f.id===S.cur)||S.floors[0];
+const ALL=()=>S.floors.flatMap(f=>f.items);
+const floorOf=id=>S.floors.find(f=>f.items.some(i=>i.id===id))||FL();
+function wire(d){
+ if(!d.floors){d.floors=[{id:uid(),name:'Main room',room:d.room||{w:80,l:64,x:0,y:0,show:true},items:d.items||[],blank:!!d.blank}];delete d.items;delete d.room;delete d.blank}
+ if(!d.floors.some(f=>f.id===d.cur))d.cur=d.floors[0].id;
+ const F=()=>d.floors.find(f=>f.id===d.cur)||d.floors[0];
+ [['items','items'],['room','room'],['blank','blank']].forEach(([k])=>Object.defineProperty(d,k,{get:()=>F()[k],set:v=>{F()[k]=v},enumerable:false,configurable:true}));
+ return d;
+}
+let filt='all',gFilter='',sortBy='name';
+
+/* ---------- geometry ---------- */
+function defSides(k,n){
+ if(k==='rect')return{t:Math.ceil(n/2),r:0,b:Math.floor(n/2),l:0};
+ if(k==='square'){const s={t:0,r:0,b:0,l:0},o='trbl';for(let i=0;i<n;i++)s[o[i%4]]++;return s}
+ return{t:n,r:0,b:0,l:0};
+}
+function norm(it){
+ if(BOX.includes(it.kind)){if(it.cust)recount(it);else{const s=it.sides;if(!s||s.t+s.r+s.b+s.l!==it.seats.length)it.sides=defSides(it.kind,it.seats.length)}}
+ if(ROUND.includes(it.kind))it.arc=it.arc||360;
+ return it;
+}
+function geo(it){
+ const k=it.kind,n=it.seats?it.seats.length:0;
+ if(k==='chair')return{c:1,r:SR,top:SR+4,seats:[{x:0,y:0}],nob:1};
+ if(ROUND.includes(k)){
+  const arc=(it.arc||360)*Math.PI/180,full=(it.arc||360)>=360;
+  const r=Math.max(k==='round'?30:18,n*SP/(2*Math.PI)-17,n*(2*SR+3)/arc-17,(it.dia||0)*FT/2);
+  const seats=Array.from({length:n},(_,i)=>{const sa=it.cust&&it.seats[i].a!=null?it.seats[i].a*Math.PI/180:null;const a=sa!=null?sa:full?-Math.PI/2+i*2*Math.PI/n:Math.PI/2-arc/2+(i+.5)*arc/n;return{x:Math.cos(a)*(r+17),y:Math.sin(a)*(r+17)}});
+  return{c:1,r,top:full||(it.arc>180)?r+17+SR:r,seats};
+ }
+ if(BOX.includes(k)){
+  const sd=it.cust?sideCount(it):(it.sides||defSides(k,n)),base={rect:[80,54],square:[60,60],head:[80,38],sweet:[56,34]}[k];
+  let w=Math.max(base[0],Math.max(sd.t,sd.b)*SP+8,(it.len||0)*FT),h=Math.max(base[1],Math.max(sd.l,sd.r)*SP+8,(it.dep||0)*FT);
+  if(k==='square')w=h=Math.max(w,h);
+  const pts=[],o=16;
+  if(it.cust){it.seats.forEach(s0=>{const q=s0.pos||{side:'t',f:.5};pts.push(q.side==='t'?{x:-w/2+q.f*w,y:-h/2-o}:q.side==='b'?{x:-w/2+q.f*w,y:h/2+o}:q.side==='r'?{x:w/2+o,y:-h/2+q.f*h}:{x:-w/2-o,y:-h/2+q.f*h})});return{w,h,top:h/2+(sd.t?o+SR:0),seats:pts}}
+  for(let i=0;i<sd.t;i++)pts.push({x:-w/2+(i+.5)*w/sd.t,y:-h/2-o});
+  for(let i=0;i<sd.r;i++)pts.push({x:w/2+o,y:-h/2+(i+.5)*h/sd.r});
+  for(let i=0;i<sd.b;i++)pts.push({x:w/2-(i+.5)*w/sd.b,y:h/2+o});
+  for(let i=0;i<sd.l;i++)pts.push({x:-w/2-o,y:h/2-(i+.5)*h/sd.l});
+  return{w,h,top:h/2+(sd.t?o+SR:0),seats:pts};
+ }
+ if(k==='grog')return{c:1,r:it.r||26,top:it.r||26,seats:[]};
+ if(k==='label'){const w=Math.max(40,String(it.label).length*8.6+18);return{w,h:28,top:14,seats:[],lab:1}}
+ return{w:it.w,h:it.h,top:it.h/2,seats:[]};
+}
+function bbox(it){const g=geo(it);let e=g.c?g.r:Math.hypot(g.w,g.h)/2;g.seats.forEach(p=>e=Math.max(e,Math.hypot(p.x,p.y)+SR));return e}
+function ext(it){const g=geo(it),a=(it.rot||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));let hx,hy;if(g.c){hx=hy=g.r}else{hx=(g.w*c+g.h*s)/2;hy=(g.w*s+g.h*c)/2}g.seats.forEach(p=>{const x=p.x*Math.cos(a)-p.y*Math.sin(a),y=p.x*Math.sin(a)+p.y*Math.cos(a);hx=Math.max(hx,Math.abs(x)+SR);hy=Math.max(hy,Math.abs(y)+SR)});return{hx,hy}}
+
+/* ---------- units ---------- */
+const isM=()=>S.unit==='m';
+const fromFt=ft=>isM()?+(ft*.3048).toFixed(1):Math.round(ft*10)/10;
+const toFt=v=>isM()?v/.3048:v;
+const U=()=>isM()?'m':'ft';
+function len(px){const ft=px/FT;return isM()?`${(ft*.3048).toFixed(1)} m`:ft<10?`${Math.round(ft*12)} in`:`${(Math.round(ft*2)/2)} ft`}
+
+/* ---------- data helpers ---------- */
+const byId=id=>ALL().find(i=>i.id===id);
+const grp=id=>S.groups.find(g=>g.id===id);
+const gcol=g=>(grp(g.group)||{}).color||'#9a8c7a';
+const gname=id=>(grp(id)||{}).name||'No group';
+const full=g=>`${g.first} ${g.last}`.trim();
+const ini=g=>(((g.first||'')[0]||'')+((g.last||'')[0]||'')||'?').toUpperCase();
+const isT=it=>!!KINDS[it.kind].table;
+const seat=()=>({g:null,res:false,acc:false});
+function index(){G={};seatOf={};S.guests.forEach(g=>G[g.id]=g);S.floors.forEach(f=>f.items.forEach(it=>it.seats&&it.seats.forEach((s,i)=>{if(s.g){if(!G[s.g]||seatOf[s.g])s.g=null;else seatOf[s.g]={id:it.id,i,f:f.name}}})))}
+function tName(gid){const s=seatOf[gid];return s?byId(s.id).label+(S.floors.length>1?' · '+s.f:''):''}
+
+function cp(){undo.push(JSON.stringify(S));if(undo.length>120)undo.shift();redo=[];btns()}
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);let saveT=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.SeatsmithApp&&SeatsmithApp.onSave)try{SeatsmithApp.onSave()}catch(e){}if(LOCAL){clearTimeout(saveT);saveT=setTimeout(()=>{fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).then(r=>{$('#chip').title=r.ok?'Saved to plans/plan.json':'Could not save to the folder'}).catch(()=>toast('Could not reach the local Seatsmith server'))},500)}}
+function commit(){save();renderAll()}
+function btns(){$('#bU').disabled=!undo.length;$('#bR').disabled=!redo.length}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2800)}
+
+function mk(kind,x,y,o={}){
+ const K=KINDS[kind],it={id:uid(),kind,x,y,rot:o.rot||0,label:o.label||nextLabel(kind),color:o.color||null,locked:false};
+ if(K.table){
+  const n=o.sides?o.sides.t+o.sides.r+o.sides.b+o.sides.l:(o.n??palN[kind]??K.n);
+  it.seats=Array.from({length:n},()=>({g:null,res:kind==='pow',acc:false}));
+  if(o.sides)it.sides={...o.sides};
+  norm(it);
+ }
+ else if(kind==='grog')it.r=K.r;
+ else if(kind!=='label'){it.w=o.w||K.w;it.h=o.h||K.h}
+ return it;
+}
+function nextLabel(kind){
+ if(['round','square','rect','cocktail'].includes(kind)){let m=0;(S&&S.floors?ALL():[]).forEach(i=>{const r=/^Table (\d+)$/.exec(i.label);if(r)m=Math.max(m,+r[1])});return'Table '+(m+1)}
+ return KINDS[kind].t;
+}
+function unseat(gid){const s=seatOf[gid];if(s){byId(s.id).seats[s.i].g=null;delete seatOf[gid]}}
+function assign(id,i,gid,from){
+ const it=byId(id),st=it.seats[i];
+ if(st.res&&st.g!==gid){toast('That seat is reserved. Turn off "Reserved" first.');return false}
+ const prev=st.g;if(prev===gid)return false;
+ cp();unseat(gid);
+ if(prev){if(from){const f=byId(from.id);if(f&&!f.seats[from.i].res)f.seats[from.i].g=prev}else toast(`${full(G[prev])} moved to unseated`)}
+ st.g=gid;logAct(`Seated ${full(G[gid])} at ${it.label}, seat ${i+1}`);
+ const g=G[gid];if(g&&g.rsvp==='no')toast(`${full(g)} declined, but is now seated`);
+ commit();return true;
+}
+function firstOpen(it){return it.seats.findIndex(s=>!s.g&&!s.res)}
+
+/* ---------- seat count & sides ---------- */
+const ORD=['t','r','b','l'];
+function sideStart(sd,s){let n=0;for(const k of ORD){if(k===s)return n;n+=sd[k]}return n}
+function sideAdd(it,s){const sd=it.sides,i=sideStart(sd,s)+sd[s];it.seats.splice(i,0,seat());sd[s]++}
+function sideRemove(it,s){
+ const sd=it.sides;if(!sd[s])return null;
+ const a=sideStart(sd,s),b=a+sd[s]-1;let j=b;
+ for(let x=b;x>=a;x--)if(!it.seats[x].g&&!it.seats[x].res){j=x;break}
+ sd[s]--;return it.seats.splice(j,1)[0];
+}
+function addSeat(it){
+ const K=KINDS[it.kind];if(it.seats.length>=K.max){toast(`${K.t} tables hold up to ${K.max} seats`);return false}
+ if(it.cust){const ns=seat();
+  if(ROUND.includes(it.kind)){const as=it.seats.map(x=>(((x.a??0)%360)+360)%360).sort((a,b)=>a-b);let best=270,gap=-1;as.forEach((a,i)=>{const nx=i+1<as.length?as[i+1]:as[0]+360;if(nx-a>gap){gap=nx-a;best=a+gap/2}});ns.a=as.length?Math.round(best*10)/10:-90}
+  else{const sd=sideCount(it),ok=it.kind==='rect'?['t','b']:it.kind==='square'?ORD:['t'],side=ok.reduce((m,k)=>sd[k]<sd[m]?k:m,ok[0]),fs=[0,...it.seats.filter(x=>x.pos&&x.pos.side===side).map(x=>x.pos.f).sort((a,b)=>a-b),1];let best=.5,gap=-1;for(let i=0;i<fs.length-1;i++)if(fs[i+1]-fs[i]>gap){gap=fs[i+1]-fs[i];best=(fs[i]+fs[i+1])/2}ns.pos={side,f:best}}
+  it.seats.push(ns);recount(it);return true}
+ if(!BOX.includes(it.kind)){it.seats.push(seat());return true}
+ const sd=it.sides;let s;
+ if(it.kind==='rect')s=sd.t<=sd.b?'t':'b';
+ else if(it.kind==='square')s=ORD.reduce((m,k)=>sd[k]<sd[m]?k:m,'t');
+ else s=sd.t||!(sd.r+sd.b+sd.l)?'t':ORD.reduce((m,k)=>sd[k]>sd[m]?k:m,'t');
+ sideAdd(it,s);return true;
+}
+function freeze(it){const g=geo(it);if(ROUND.includes(it.kind)){if(!it.dia)it.dia=2*g.r/FT}else if(BOX.includes(it.kind)){if(!it.len)it.len=g.w/FT;if(!it.dep)it.dep=g.h/FT}}
+function sideCount(it){const sd={t:0,r:0,b:0,l:0};it.seats.forEach(s0=>{sd[(s0.pos||{side:'t'}).side]++});return sd}
+function recount(it){if(BOX.includes(it.kind)&&it.cust)it.sides=sideCount(it)}
+function freezeSeats(it){
+ if(it.cust)return;freeze(it);const g=geo(it);
+ if(ROUND.includes(it.kind))g.seats.forEach((p,i)=>{it.seats[i].a=Math.round(Math.atan2(p.y,p.x)*1800/Math.PI)/10});
+ else if(BOX.includes(it.kind)){const sd=it.sides;let k=0;ORD.forEach(sv=>{const n=sd[sv];for(let j=0;j<n;j++,k++){const f=(j+.5)/n;it.seats[k].pos={side:sv,f:sv==='b'||sv==='l'?1-f:f}}})}
+ else return;
+ it.cust=1;
+}
+function resetSeats(it){
+ if(!it.cust)return;
+ if(ROUND.includes(it.kind))it.seats.sort((a,b)=>(((a.a??0)+90+720)%360)-(((b.a??0)+90+720)%360));
+ else if(BOX.includes(it.kind)){const sd=sideCount(it),key=s0=>{const q=s0.pos||{side:'t',f:.5};return ORD.indexOf(q.side)*10+(q.side==='b'||q.side==='l'?1-q.f:q.f)};it.seats.sort((a,b)=>key(a)-key(b));it.sides=sd}
+ it.seats.forEach(s0=>{delete s0.a;delete s0.pos});delete it.cust;
+}
+function dragMode(e){return e.ctrlKey||e.metaKey||e.shiftKey||UI.sm==='name'?'guest':'both'}
+function removeSeat(it){
+ freeze(it);
+ const K=KINDS[it.kind];if(it.seats.length<=K.min){toast(`Keep at least ${K.min} seat${K.min>1?'s':''}`);return false}
+ let gone;
+ if(it.cust&&BOX.includes(it.kind)){let j=it.seats.length-1;for(let x=j;x>=0;x--)if(!it.seats[x].g&&!it.seats[x].res){j=x;break}gone=it.seats.splice(j,1)[0];recount(it)}
+ else if(!BOX.includes(it.kind)){let j=it.seats.length-1;for(let x=j;x>=0;x--)if(!it.seats[x].g&&!it.seats[x].res){j=x;break}gone=it.seats.splice(j,1)[0]}
+ else{const sd=it.sides;let s=it.kind==='rect'?(sd.b>=sd.t&&sd.b?'b':'t'):it.kind==='square'?ORD.reduce((m,k)=>sd[k]>sd[m]?k:m,'t'):'t';if(!sd[s])s=ORD.reduce((m,k)=>sd[k]>sd[m]?k:m,'t');gone=sideRemove(it,s)}
+ if(gone&&gone.g&&G[gone.g])toast(`${full(G[gone.g])} moved to unseated`);
+ return true;
+}
+function setCount(it,n){const K=KINDS[it.kind];n=Math.max(K.min,Math.min(K.max,n|0));if(n===it.seats.length)return;cp();while(it.seats.length<n&&addSeat(it));while(it.seats.length>n&&removeSeat(it));commit()}
+
+/* ---------- room ---------- */
+function roomRect(){const R=S.room,w=R.w*FT,h=R.l*FT;return{x0:R.x-w/2,y0:R.y-h/2,x1:R.x+w/2,y1:R.y+h/2,w,h}}
+function outside(it){if(!S.room.show)return false;const r=roomRect(),e=ext(it);return it.x-e.hx<r.x0-1||it.x+e.hx>r.x1+1||it.y-e.hy<r.y0-1||it.y+e.hy>r.y1+1}
+function fitRoom(items,margin=5){
+ if(!items.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ items.forEach(it=>{const e=ext(it);x0=Math.min(x0,it.x-e.hx);x1=Math.max(x1,it.x+e.hx);y0=Math.min(y0,it.y-e.hy);y1=Math.max(y1,it.y+e.hy)});
+ const m=margin*FT,R=S.room;R.w=Math.ceil((x1-x0+2*m)/FT/2)*2;R.l=Math.ceil((y1-y0+2*m)/FT/2)*2;R.x=(x0+x1)/2;R.y=(y0+y1)/2;
+}
+function roomSVG(){
+ const R=S.room;if(!R.show)return'';const r=roomRect(),sel=selId==='room';
+ const dim=`${fromFt(R.w)} ${U()}`,dl=`${fromFt(R.l)} ${U()}`;
+ let s=`<g class="room${sel?' sel':''}"><rect class="rf" x="${r.x0}" y="${r.y0}" width="${r.w}" height="${r.h}"/><rect class="rw" data-room="1" x="${r.x0}" y="${r.y0}" width="${r.w}" height="${r.h}"/>`;
+ s+=`<line class="dm" x1="${r.x0}" y1="${r.y0-26}" x2="${r.x1}" y2="${r.y0-26}"/><line class="dm" x1="${r.x0}" y1="${r.y0-32}" x2="${r.x0}" y2="${r.y0-14}"/><line class="dm" x1="${r.x1}" y1="${r.y0-32}" x2="${r.x1}" y2="${r.y0-14}"/><text class="dt" x="${R.x}" y="${r.y0-33}">${dim}</text>`;
+ s+=`<line class="dm" x1="${r.x0-26}" y1="${r.y0}" x2="${r.x0-26}" y2="${r.y1}"/><line class="dm" x1="${r.x0-32}" y1="${r.y0}" x2="${r.x0-14}" y2="${r.y0}"/><line class="dm" x1="${r.x0-32}" y1="${r.y1}" x2="${r.x0-14}" y2="${r.y1}"/><text class="dt" transform="translate(${r.x0-33} ${R.y}) rotate(-90)">${dl}</text>`;
+ const tl=`${FL().name.toUpperCase()}  ${fromFt(R.w)} × ${fromFt(R.l)} ${U()}`,tw=tl.length*7+18;
+ s+=`<g class="tg" data-room="tag" transform="translate(${r.x0+12} ${r.y0+12})"><rect width="${tw}" height="24" rx="4"/><text x="9" y="16">${esc(tl)}</text></g>`;
+ if(sel)[['nw',r.x0,r.y0],['ne',r.x1,r.y0],['sw',r.x0,r.y1],['se',r.x1,r.y1]].forEach(([c,x,y])=>s+=`<rect class="hd s" data-h="rs" data-c="${c}" x="${x-7}" y="${y-7}" width="14" height="14" rx="3"/>`);
+ return s+'</g>';
+}
+
+/* ---------- sample data & templates ---------- */
+const F=['Avery','Jordan','Taylor','Morgan','Riley','Casey','Jamie','Quinn','Reese','Parker','Drew','Skyler','Logan','Hayden','Cameron','Rowan','Emerson','Blake','Kendall','Sage','Marcus','Elena','Daniel','Priya','Noah','Sofia','Isaac','Maya','Gabriel','Leah','Mateo','Chloe','Ethan','Aaliyah','Owen','Grace','Caleb','Nora','Julian','Zoe','Adrian','Lila','Miles','Hannah','Theo','Ivy','Levi','Ruby','Wyatt','Clara'];
+const L=['Alvarez','Brooks','Chen','Delgado','Ellis','Fischer','Garza','Hughes','Ibarra','Jensen','Kim','Lawson','Mendez','Nash','Okafor','Patel','Quintero','Ramsey','Soto','Tran','Underwood','Vance','Whitaker','Xu','Young','Zimmerman','Bishop','Carver','Dunn','Easton','Ford','Grant','Holt','Irwin','Keller','Lowe','Monroe','Nolan','Ortiz','Pierce','Reyes','Shaw','Tate','Vaughn','Walsh','Yates','Abbott','Bennett','Coleman','Duarte'];
+function sample(){
+
+ const groups=[['Head table','#b07d62',11],['Cadre','#6f8796',6],['AS 400','#8c7aa0',16],['AS 300','#7f8f73',17],['AS 200','#b9878e',18],['AS 100','#c49a5a',20],['Guests','#9a8c7a',12]].map(([name,color,n])=>({id:uid(),name,color,n}));
+ const roles=['Guest speaker','President of the Mess','Guest of the guest speaker','Cadet Wing Commander','Cadet Vice Wing Commander','Distinguished guest','Distinguished guest','Commandant of Cadets','Chaplain','Distinguished guest','Distinguished guest'];
+ const meals=['Beef','Chicken','Vegetarian','Fish'];let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const guests=[];let i=0;
+ groups.forEach(gr=>{for(let j=0;j<gr.n;j++,i++){
+  const rsvp=gr.name==='Head table'?'yes':i%23===5?'no':i%19===7?'pending':'yes';
+  guests.push({id:uid(),first:F[(i*7)%50],last:L[(i*11+3+Math.floor(i/50))%50],group:gr.id,rsvp,meal:rsvp==='pending'?'':meals[Math.floor(rnd()*4)],diet:rnd()<.08?'Gluten free':'',acc:rnd()<.03,notes:'',role:gr.name==='Head table'?roles[j]:gr.name==='AS 300'&&j===0?'Mr. Vice':gr.name==='Cadre'?'Cadre':gr.name==='Guests'?'Guest':'Cadet'});
+ }});
+ groups.forEach(g=>delete g.n);
+ return{groups,guests};
+}
+function gridPts(count,cols,dx,dy,y0){const out=[],rows=Math.ceil(count/cols);for(let r=0;r<rows;r++){const n=Math.min(cols,count-r*cols);for(let c=0;c<n;c++)out.push({x:(c-(n-1)/2)*dx,y:y0+r*dy})}return out}
+const colsFor=(R,lo=3,hi=6,f=1.5)=>Math.min(hi,Math.max(lo,Math.ceil(Math.sqrt(R*f))));
+const TPL={
+ dining:{t:'Dining Out banquet',d:a=>`Head table, POW/MIA, grog bowl · ${Math.max(1,Math.ceil(Math.max(0,a-13)/8))} rounds of 8`,f(a){
+  const R=Math.max(1,Math.ceil(Math.max(0,a-13)/8)),P=gridPts(R,colsFor(R,3,6,2.5),180,170,0);
+  const xs=P.map(p=>p.x),x0=Math.min(...xs,-200),x1=Math.max(...xs,200),y1=Math.max(...P.map(p=>p.y));
+  const o=[mk('head',0,-290,{n:12,label:'Head table'}),mk('podium',240,-300),mk('pow',x0-30,-250,{label:'POW/MIA'}),mk('grog',0,-150,{label:'Grog bowl'})];
+  P.forEach((p,i)=>o.push(mk('round',p.x,p.y,{n:8,label:'Table '+(i+1)})));
+  o.push(mk('sweet',0,y1+170,{n:1,label:'Mr. Vice',rot:180}),mk('bar',x1+10,y1+180),mk('entry',x0,y1+250));return o}},
+ wedding:{t:'Rounds around the floor',d:a=>`Sweetheart table, dance floor · ${Math.max(1,Math.ceil(Math.max(0,a-2)/10))} rounds of 10`,f(a){
+  const R=Math.max(1,Math.ceil(Math.max(0,a-2)/10)),o=[mk('dance',0,0,{w:240,h:190}),mk('sweet',0,-200,{n:2})],c=[];
+  for(let gx=-8;gx<=8;gx++)for(let gy=-7;gy<=8;gy++){const x=gx*180,y=gy*170;if(Math.abs(x)<200&&y>-420&&y<175)continue;c.push({x,y})}
+  c.sort((p,q)=>Math.hypot(p.x/1.3,p.y)-Math.hypot(q.x/1.3,q.y));const P=c.slice(0,R).sort((p,q)=>p.y-q.y||p.x-q.x);
+  P.forEach((p,i)=>o.push(mk('round',p.x,p.y,{n:10,label:'Table '+(i+1)})));
+  const xs=P.map(p=>p.x),ys=P.map(p=>p.y);o.push(mk('bar',Math.min(...xs,-200)-130,0,{rot:90}),mk('buffet',Math.max(...xs,200)+130,0,{rot:90}),mk('entry',0,Math.max(...ys,100)+120));return o}},
+ gala:{t:'Stage and rounds',d:a=>`Stage with podium · ${Math.max(1,Math.ceil(a/10))} rounds of 10`,f(a){
+  const R=Math.max(1,Math.ceil(a/10)),P=gridPts(R,colsFor(R,3,6,1.6),200,190,-70);
+  const o=[mk('stage',0,-300,{w:360,h:90}),mk('podium',150,-230)];P.forEach((p,i)=>o.push(mk('round',p.x,p.y,{n:10,label:'Table '+(i+1)})));
+  const x1=Math.max(...P.map(p=>p.x),180),y1=Math.max(...P.map(p=>p.y));o.push(mk('bar',x1+160,y1,{rot:90}),mk('entry',0,y1+160));return o}},
+ rows:{t:'Long rows',d:a=>`Head table · ${Math.max(1,Math.ceil(Math.max(0,a-8)/20))} rows of 20`,f(a){
+  const T=Math.max(1,Math.ceil(Math.max(0,a-8)/20)),o=[mk('head',0,-270,{n:8,label:'Head table'})];
+  for(let i=0;i<T;i++)o.push(mk('rect',(i-(T-1)/2)*170,0,{sides:{t:10,r:0,b:10,l:0},rot:90,label:'Row '+(i+1)}));
+  o.push(mk('entry',0,250));return o}},
+ class:{t:'Briefing rows',d:a=>`Stage and podium · ${Math.max(1,Math.ceil(a/18))*3} tables facing front`,f(a){
+  const rows=Math.max(1,Math.ceil(a/18)),o=[mk('stage',0,-300,{w:300,h:70}),mk('podium',0,-235)];
+  for(let r=0;r<rows;r++)[-260,0,260].forEach((x,c)=>o.push(mk('head',x,-130+r*110,{n:6,rot:180,label:String.fromCharCode(65+r)+(c+1)})));
+  o.push(mk('entry',0,-130+rows*110+50));return o}}
+};
+function thumb(items){
+ if(!items.length)return'';let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ items.forEach(it=>{const e=ext(it);x0=Math.min(x0,it.x-e.hx);x1=Math.max(x1,it.x+e.hx);y0=Math.min(y0,it.y-e.hy);y1=Math.max(y1,it.y+e.hy)});
+ const p=40,body=items.map(it=>{const g=geo(it),K=KINDS[it.kind];if(g.lab)return'';const f=K.table?'#e2dacb':K.c;
+  return`<g transform="translate(${it.x} ${it.y}) rotate(${it.rot||0})">${g.c?`<circle r="${g.r}" fill="${f}"/>`:`<rect x="${-g.w/2}" y="${-g.h/2}" width="${g.w}" height="${g.h}" rx="4" fill="${f}"/>`}${g.seats.map(s=>`<circle cx="${s.x}" cy="${s.y}" r="9" fill="#c5bbac"/>`).join('')}</g>`}).join('');
+ return`<svg viewBox="${x0-p} ${y0-p} ${x1-x0+2*p} ${y1-y0+2*p}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
+}
+function att(){const a=S.guests.filter(g=>g.rsvp==='yes').length||S.expected||0,other=S.floors?S.floors.filter(f=>f!==FL()).flatMap(f=>f.items).filter(isT).reduce((n,t)=>n+t.seats.length,0):0;return Math.max(8,a-other)}
+function applyTpl(key,seat){
+ cp();if(key==='blank'){S.items=[];S.blank=true}else{S.items=TPL[key].f(att());S.blank=false;fitRoom(S.items)}
+ logAct(`Started ${FL().name} from layout: ${key==='blank'?'blank room':TPL[key].t}`);selId=null;inspOpen=false;let m='';if(seat&&key!=='blank'){const r=autoSeat();m=` · ${r.placed} guests seated`}
+ commit();fit();toast((key==='blank'?'Blank room':TPL[key].t)+' ready'+m);
+}
+function tplCards(){const a=att(),pref=(TYPES[S.type]||{}).tpl;return Object.entries(TPL).sort((x,y)=>(y[0]===pref)-(x[0]===pref)).map(([k,t])=>`<button data-t="${k}">${thumb(t.f(a))}<b>${t.t}</b><small>${t.d(a)}</small></button>`).join('')+`<button data-t="blank"><span class="plus">+</span><b>Start from scratch</b><small>Empty room, add tables yourself</small></button>`}
+function autoSeat(skip){
+ index();
+ const order=S.groups.map(g=>g.id);
+ const todo=S.guests.filter(g=>g.rsvp==='yes'&&!seatOf[g.id]&&g.group!==skip).sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group)||a.last.localeCompare(b.last));
+ const tables=ALL().filter(it=>isT(it)&&it.kind!=='pow');
+ let placed=0;
+ for(const g of todo){
+  let c=tables.filter(t=>firstOpen(t)>=0);if(!c.length)break;
+  const head=/head/i.test(gname(g.group)),hd=c.filter(t=>t.kind==='head'&&/head/i.test(t.label));
+  if(head&&hd.length)c=hd;else{const o=c.filter(t=>!(t.kind==='head'&&/head/i.test(t.label))&&t.kind!=='sweet');if(o.length)c=o}
+  const best=c.find(t=>t.seats.some(s=>s.g&&G[s.g]&&G[s.g].group===g.group))||c.find(t=>t.seats.every(s=>!s.g))||c[0];
+  let i=g.acc?best.seats.findIndex(s=>!s.g&&!s.res&&s.acc):-1;if(i<0)i=firstOpen(best);
+  best.seats[i].g=g.id;seatOf[g.id]={id:best.id,i};placed++;
+ }
+ return{placed,left:todo.length-placed};
+}
+function sampleGeneric(type,count){
+ const T=TYPES[type],tot=T.groups.reduce((a,g)=>a+g[1],0);let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const groups=T.groups.map(([name,w],i)=>({id:uid(),name,color:GCOL[i%GCOL.length],n:Math.max(1,Math.round(w/tot*count))}));
+ const guests=[];let i=0;groups.forEach(gr=>{for(let j=0;j<gr.n;j++,i++){const rsvp=i%23===5?'no':i%19===7?'pending':'yes';guests.push({id:uid(),first:F[(i*7)%50],last:L[(i*11+3+Math.floor(i/50))%50],group:gr.id,rsvp,meal:rsvp==='pending'?'':T.meals[Math.floor(rnd()*T.meals.length)],diet:rnd()<.07?'Gluten free':'',acc:rnd()<.03,notes:''})}});
+ groups.forEach(g=>delete g.n);return{groups,guests};
+}
+function newEvent(pre){
+ let ty=TYPES[pre]?pre:(S.type||'dining-out'),th=TYPES[ty].theme;
+ const draw=()=>{md.querySelectorAll('[data-ty]').forEach(b=>b.classList.toggle('on',b.dataset.ty===ty));md.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===th))};
+ modal(`<h2>New project</h2><p class="muted">Pick what you're planning. Groups, meals, a starting layout and colours are set up for you, and you can change all of it later.</p>
+ <div class="tp ev">${Object.entries(TYPES).map(([k,t])=>`<button data-ty="${k}"><b>${t.t}</b><small>${t.s}</small></button>`).join('')}</div>
+ <div class="two"><label>Project name<input id="nn" placeholder="Untitled project"></label><label>Event date<input type="date" id="nd"></label></div>
+ <label>Expected guests<input type="number" id="ng" min="1" value="100" inputmode="numeric"></label>
+ <div><p class="fh">Colour theme</p><div class="sw th">${Object.entries(THEMES).map(([k,t])=>`<button data-th="${k}" title="${t.t}" aria-label="${t.t}" style="background:linear-gradient(135deg,${t.table} 50%,${t.acc} 50%)"></button>`).join('')}</div></div>
+ <label class="ck"><input type="checkbox" id="ns"> Fill with sample guests so I can try it out</label>
+ <p class="muted">You can rename the project any time from the box at the top. Creating a project replaces the plan you have open; Undo brings it back.</p>
+ <div class="ft"><button id="nc">Cancel</button><button class="pri" id="ngo">Create project</button></div>`,1);
+ draw();
+ md.onclick=e=>{
+  const b=e.target.closest('[data-ty]'),t=e.target.closest('[data-th]');
+  if(b){ty=b.dataset.ty;th=TYPES[ty].theme;draw()}
+  if(t){th=t.dataset.th;draw()}
+  if(e.target.id==='nc')closeM();
+  if(e.target.id==='ngo'){
+   const T=TYPES[ty],n=Math.max(1,+$('#ng').value||100),smp=$('#ns').checked;
+   cp();const d=smp?sampleGeneric(ty,n):{groups:T.groups.map(([name],i)=>({id:uid(),name,color:GCOL[i%GCOL.length]})),guests:[]};
+   S={name:$('#nn').value.trim()||'Untitled project',type:ty,theme:th,date:$('#nd').value,expected:n,meals:[...T.meals],groups:d.groups,guests:d.guests,items:[],room:{w:80,l:64,x:0,y:0,show:true},blank:false,unit:S.unit||'ft',seating:'assigned',pin:'',marks:DEFMARKS.map(m=>({...m})),roles:[...(TYPES[ty].roles||DEFROLES)],guide:blankGuide(),perms:S.perms||defPerms(),team:S.team||[],log:[]};wire(S);S.floors[0].name='Main room';
+   if(T.tpl){S.items=TPL[T.tpl].f(att());fitRoom(S.items);if(smp)autoSeat()}
+   logAct(`Created project ${S.name}`);selId=null;inspOpen=false;closeM();commit();fit();toast(`${S.name} created${T.tpl?' with a '+TPL[T.tpl].t.toLowerCase()+' layout':''}`);
+  }
+ };
+}
+function exampleAsk(){
+ modal(`<h2>Open the AFROTC Dining Out example?</h2><p>This loads a sample Dining Out with 100 made-up guests, a head table, POW/MIA table, grog bowl and Mr. Vice. It replaces the plan you have open in this browser; Undo brings it back.</p><div class="ft"><button id="ec">Keep my plan</button><button class="pri" id="ego">Open example</button></div>`);
+ md.onclick=e=>{if(e.target.id==='ec')closeM();if(e.target.id==='ego'){cp();fresh();selId=null;closeM();commit();fit()}};
+}
+function handleHash(){
+ const h=location.hash.slice(1);if(!h)return;
+ if(h==='afrotc'){if(saved&&S.name!=='AFROTC Dining Out 2027')exampleAsk()}
+ else if(h==='new'||TYPES[h])newEvent(h);
+ else if(h==='checkin'||h==='guide'){view=h;syncTabs();renderAll()}
+ location.hash='';
+}
+function fresh(){
+ const {groups,guests}=sample();
+ S={name:'AFROTC Dining Out 2027',type:'dining-out',theme:'service',date:'2027-03-06',expected:0,meals:['Beef','Chicken','Vegetarian','Fish'],groups,guests,items:[],room:{w:80,l:64,unit:'ft',x:0,y:0,show:true},blank:false,unit:'ft',seating:'assigned',pin:'',marks:DEFMARKS.map(m=>({...m})),roles:[...DEFROLES],guide:sampleGuide(),perms:defPerms(),team:[{id:uid(),name:'Event lead',role:'planner',pin:''},{id:uid(),name:'Front desk',role:'staff',pin:''}],log:[]};wire(S);S.floors[0].name='Ballroom';
+ S.items=TPL.dining.f(att());fitRoom(S.items);
+ index();
+ const vice=S.guests.find(g=>g.role==='Mr. Vice'),vt=S.items.find(i=>i.label==='Mr. Vice');if(vice&&vt)vt.seats[0].g=vice.id;
+ autoSeat(S.groups.find(g=>g.name==='Guests').id);
+}
+
+/* ---------- canvas ---------- */
+const svg=$('#cv'),world=$('#world'),wrap=$('#wrap');
+function applyView(){
+ world.setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);
+ const a=2*FT*V.k,b=10*FT*V.k;
+ wrap.style.backgroundSize=`${a}px ${a}px,${a}px ${a}px,${b}px ${b}px,${b}px ${b}px`;
+ wrap.style.backgroundPosition=Array(4).fill(`${V.x}px ${V.y}px`).join(',');
+ $('#zl').textContent=Math.round(V.k*100)+'%';placeQT();
+ const rc=$('#recenter');if(S&&S.floors){let r=null;if(S.room.show)r=roomRect();else if(S.items.length){r={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};S.items.forEach(it=>{r.x0=Math.min(r.x0,it.x);r.x1=Math.max(r.x1,it.x);r.y0=Math.min(r.y0,it.y);r.y1=Math.max(r.y1,it.y)})}if(r){const W=wrap.clientWidth,H=wrap.clientHeight,a=r.x0*V.k+V.x,b=r.x1*V.k+V.x,c=r.y0*V.k+V.y,d=r.y1*V.k+V.y;rc.hidden=!(b<60||a>W-60||d<60||c>H-60)}else rc.hidden=true}
+}
+function toW(cx,cy){const r=svg.getBoundingClientRect();return{x:(cx-r.left-V.x)/V.k,y:(cy-r.top-V.y)/V.k}}
+function zoomAt(f,cx,cy){const r=svg.getBoundingClientRect(),px=cx-r.left,py=cy-r.top,k=Math.min(3,Math.max(.15,V.k*f));V.x=px-(px-V.x)*k/V.k;V.y=py-(py-V.y)*k/V.k;V.k=k;applyView()}
+function fit(){
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ S.items.forEach(it=>{const e=ext(it);x0=Math.min(x0,it.x-e.hx);x1=Math.max(x1,it.x+e.hx);y0=Math.min(y0,it.y-e.hy);y1=Math.max(y1,it.y+e.hy)});
+ if(S.room.show){const r=roomRect();x0=Math.min(x0,r.x0-40);y0=Math.min(y0,r.y0-40);x1=Math.max(x1,r.x1);y1=Math.max(y1,r.y1)}
+ if(x0>x1){V={x:wrap.clientWidth/2,y:wrap.clientHeight/2,k:1};applyView();return}
+ const H=wrap.clientHeight||600,p=36;let W=wrap.clientWidth||800;
+ const ov=$('#ovl');if(ov&&view==='plan'&&innerWidth>760){const ow=Math.max(0,...[...ov.children].map(c=>c.offsetHeight?c.offsetWidth:0));if(ow)W-=ow+16}
+ V.k=Math.min(1.6,Math.max(.15,Math.min((W-p*2)/(x1-x0),(H-p*2-20)/(y1-y0))));
+ V.x=W/2-(x0+x1)/2*V.k;V.y=H/2-(y0+y1)/2*V.k+8;applyView();
+}
+function itemSVG(it){
+ const K=KINDS[it.kind],g=geo(it),rot=it.rot||0,sel=it.id===selId;
+ const fill=it.color||(K.table?TFILL[0]:K.c);
+ let s=`<g class="it ${K.table?'tb':'zn'}${sel?' sel':''}${it.locked?' lk':''}${g.lab?' lab':''}${outside(it)?' out':''}" data-item="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${rot})">`;
+ if(g.lab)s+=`<rect class="hit" x="${-g.w/2}" y="-14" width="${g.w}" height="28" rx="6"/><text transform="rotate(${-rot})" y="6">${esc(it.label)}</text>`;
+ else if(g.nob)s+=`<circle class="hit" r="${SR+4}"/>`;
+ else if(g.c)s+=`<circle class="body" r="${g.r}" fill="${esc(fill)}"/>`;
+ else s+=`<rect class="body" x="${-g.w/2}" y="${-g.h/2}" width="${g.w}" height="${g.h}" rx="${K.table?6:3}" fill="${esc(fill)}"${it.kind==='dance'?' stroke-dasharray="6 4"':''}/>`;
+ if(!g.lab&&!g.nob){
+  const n=it.seats?it.seats.length:0,c=it.seats?it.seats.filter(x=>x.g).length:0,small=g.c&&g.r<26;
+  if(it.kind==='entry')s+=`<text class="lb" y="${g.h/2+14}" transform="rotate(${-rot})">${esc(it.label)}</text>`;
+  else s+=`<g transform="rotate(${-rot})"><text class="lb" y="${K.table&&!small?-1:4}"${small?' style="font-size:8.5px"':''}>${esc(it.label)}</text>${K.table&&!small?`<text class="ct" y="11">${c}/${n}</text>`:''}</g>`;
+ }
+ g.seats.forEach((p,i)=>{
+  const st=it.seats[i],gu=st.g&&G[st.g];
+  const cl='st'+(gu?' on':'')+(st.res?' res':'')+(armed&&!gu&&!st.res?' tgt':'');
+  s+=`<g class="${cl}" data-seat="${i}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="${SR}"${gu?` style="fill:${esc(gcol(gu))}"`:''}/>${st.mk&&mkOf(st.mk)?`<circle class="mk" r="15.5" style="stroke:${esc(mkOf(st.mk).color)}"/>`:''}${selSeat&&selSeat.id===it.id&&selSeat.i===i?'<circle class="sring" r="18.5"/>':''}${st.acc?'<circle class="ar" r="14.5"/>':''}${gu&&gu.in?'<circle class="ckd" cx="8" cy="-8" r="3.6"/>':''}<text transform="rotate(${-rot})" y="3">${gu?esc(ini(gu)):st.res?'R':i+1}</text><title>${gu?esc(DESK()?full(gu)+' · '+gname(gu.group)+(gu.role?' · '+gu.role:''):full(gu)):`Seat ${i+1}${st.res?' (reserved)':''}`}${st.mk&&mkOf(st.mk)?' · '+esc(mkOf(st.mk).label):''}</title><circle class="sh" r="15"/></g>`;
+ });
+ if(sel&&!it.locked){
+  const t=g.top+24;
+  s+=`<line class="hl" x1="0" y1="${-g.top}" x2="0" y2="${-t}"/><circle class="hd r" data-h="rot" cx="0" cy="${-t}" r="7"><title>Drag to rotate</title></circle>`;
+  if(!g.lab&&!g.nob){const hs=g.c?[['e',g.r,0],['w',-g.r,0],['s',0,g.r],['n',0,-g.r]]:[['nw',-g.w/2,-g.h/2],['n',0,-g.h/2],['ne',g.w/2,-g.h/2],['e',g.w/2,0],['se',g.w/2,g.h/2],['s',0,g.h/2],['sw',-g.w/2,g.h/2],['w',-g.w/2,0]];hs.forEach(([c,x,y])=>{if(c==='n'&&!g.c&&K.table&&it.sides&&it.sides.t)return;s+=`<rect class="hd s c-${c}" data-h="size" data-c="${c}" x="${x-5}" y="${y-5}" width="10" height="10" rx="2"><title>Drag to resize</title></rect>`})}
+ }
+ return s+'</g>';
+}
+function renderCanvas(){world.innerHTML=roomSVG()+S.items.map(itemSVG).join('');placeQT()}
+
+/* ---------- palette ---------- */
+function mini(kind){
+ if(kind==='label')return`<svg viewBox="-27 -17 54 34"><text x="0" y="7" font-size="20" font-style="italic" font-family="Bodoni Moda,Georgia,serif" text-anchor="middle" fill="currentColor">Aa</text></svg>`;
+ const it=mk(kind,0,0,{label:KINDS[kind].t}),g=geo(it),e=ext(it),f=KINDS[kind].table?TFILL[0]:KINDS[kind].c;
+ const hx=Math.max(e.hx,e.hy*54/32)+3,hy=hx*32/54;
+ return`<svg viewBox="${-hx} ${-hy} ${2*hx} ${2*hy}">${g.c?`<circle r="${g.r}" fill="${f}" stroke="#b6ab9b"/>`:`<rect x="${-g.w/2}" y="${-g.h/2}" width="${g.w}" height="${g.h}" rx="4" fill="${f}" stroke="#b6ab9b"/>`}${g.seats.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="${SR}" fill="${it.seats[i].res?'#e4ddd2':'#fffdf9'}" stroke="#b6ab9b" stroke-width="1.5"/>`).join('')}</svg>`;
+}
+function renderPal(){
+ if(!PAL[palGrp])palGrp='Tables';
+ $('#pal').innerHTML=`<div class="pseg" role="group" aria-label="Show">${Object.keys(PAL).map(k=>`<button type="button" data-ps="${k}" aria-pressed="${k===palGrp}">${k==='Venue'?'Venue pieces':k}</button>`).join('')}</div>`+Object.entries(PAL).filter(([sec])=>sec===palGrp).map(([sec,ks])=>ks.map(k=>`<div class="pi"><button class="ic" data-pk="${k}" title="Click to add, or drag onto the floor">${mini(k)}<span>${KINDS[k].t}</span></button>${KINDS[k].table&&KINDS[k].max>1?`<div class="stp"><button data-pm="${k}" aria-label="Fewer seats">−</button><b>${palN[k]}</b><button data-pp="${k}" aria-label="More seats">+</button></div>`:''}</div>`).join('')).join('');
+}
+$('#pal').addEventListener('click',e=>{const ps=e.target.closest('[data-ps]');if(ps){palGrp=ps.dataset.ps;try{localStorage.setItem(KEY+'-palgrp',palGrp)}catch(x){}renderPal();const b=$(`#pal [data-ps=${palGrp}]`);if(b)b.focus();return}const m=e.target.closest('[data-pm],[data-pp]');if(!m)return;const k=m.dataset.pm||m.dataset.pp,K=KINDS[k];palN[k]=Math.min(K.max,Math.max(K.min,palN[k]+(m.dataset.pm?-1:1)));renderPal()});
+function addAt(kind,x,y){
+ cp();const sn=$('#snap').checked;let px=sn?Math.round(x/6)*6:x,py=sn?Math.round(y/6)*6:y;
+ while(S.items.some(i=>Math.abs(i.x-px)<8&&Math.abs(i.y-py)<8)){px+=36;py+=36}
+ const it=mk(kind,px,py);S.items.push(it);logAct(`Added ${it.label} to ${FL().name}`);S.blank=true;selId=it.id;flyOpen=false;commit();
+}
+function center(){const r=svg.getBoundingClientRect();return toW(r.left+wrap.clientWidth/2,r.top+wrap.clientHeight/2)}
+
+/* ---------- pointer interactions ---------- */
+const ptrs=new Map();
+svg.addEventListener('pointerdown',e=>{
+ if(e.button===2)return;
+ closePop();
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];D={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),k:V.k};return}
+ const w=toW(e.clientX,e.clientY);
+ if(!EDIT()){const st=e.target.closest('[data-seat]'),ie=e.target.closest('[data-item]');if(st&&ie&&armed&&DESK()){const gid=armed,it0=byId(ie.dataset.item),si=+st.dataset.seat;if(it0.seats[si].g||it0.seats[si].res){toast('That seat is taken. Pick an open seat.');return}armed=null;if(!assign(it0.id,si,gid))renderAll();else toast(`${full(G[gid])} · ${where(G[gid])}`);return}if(st&&ie){D={type:'spress',id:ie.dataset.item,i:+st.dataset.seat,gid:null,x:e.clientX,y:e.clientY,ro:true};return}D={type:'pan',x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,moved:false};return}
+ const h=e.target.closest('[data-h]'),st=e.target.closest('[data-seat]'),ie=e.target.closest('[data-item]'),rm=e.target.closest('[data-room]');
+ if(h&&h.dataset.h==='rs'){const r=roomRect(),c=h.dataset.c;D={type:'rsize',fx:c.includes('w')?r.x1:r.x0,fy:c.includes('n')?r.y1:r.y0,c,moved:false};return}
+ if(h){D={type:h.dataset.h,id:ie.dataset.item,c:h.dataset.c||'se',moved:false};return}
+ if(st){
+  const id=ie.dataset.item,i=+st.dataset.seat,it=byId(id);
+  if(armed){const gid=armed;armed=null;if(!assign(id,i,gid))renderAll();return}
+  if(selId!==id){selId=id;flyOpen=false;renderAll()}
+  D={type:'spress',id,i,gid:it.seats[i].g,chair:it.kind==='chair',x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'};return;
+ }
+ if(ie){
+  const it=byId(ie.dataset.item);
+  if(armed&&isT(it)){const i=firstOpen(it),gid=armed;armed=null;if(i<0){toast(`${it.label} is full`);renderAll()}else if(!assign(it.id,i,gid))renderAll();return}
+  if(selId!==it.id){if(selId==='room')inspOpen=false;selId=it.id;flyOpen=false;renderAll()}
+  if(!it.locked)D={type:'move',id:it.id,ox:it.x-w.x,oy:it.y-w.y,x:e.clientX,y:e.clientY,moved:false};
+  return;
+ }
+ if(rm){if(selId!=='room'){selId='room';inspOpen=true;renderAll()}D={type:'rmove',ox:S.room.x-w.x,oy:S.room.y-w.y,x:e.clientX,y:e.clientY,moved:false};return}
+ D={type:'pan',x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,moved:false};
+});
+$('#glist').addEventListener('pointerdown',e=>{if(!can('guests'))return;const r=e.target.closest('.gr');if(!r||e.target.closest('button'))return;D={type:'gpress',gid:r.dataset.g,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}});
+$('#pal').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-pk]');if(!b)return;D={type:'ppress',kind:b.dataset.pk,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}});
+const ghost=$('#ghost');let hov=null;
+function ghostAt(e,txt){if(txt!=null){ghost.textContent=txt;ghost.hidden=false}ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}
+const sn=(v,e)=>$('#snap').checked&&!e.altKey?Math.round(v/6)*6:v;
+window.addEventListener('pointermove',e=>{
+ if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(!D)return;
+ const far=D.x!=null&&Math.hypot(e.clientX-D.x,e.clientY-D.y)>5;
+ switch(D.type){
+  case'pinch':{if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(D.k*d/D.d/V.k,(a.x+b.x)/2,(a.y+b.y)/2);break}
+  case'pan':if(far)D.moved=true;V.x=D.vx+e.clientX-D.x;V.y=D.vy+e.clientY-D.y;applyView();break;
+  case'move':{if(!D.moved&&!far)return;if(!D.moved){cp();D.moved=true}const it=byId(D.id),w=toW(e.clientX,e.clientY);it.x=sn(w.x+D.ox,e);it.y=sn(w.y+D.oy,e);renderCanvas();break}
+  case'rmove':{if(!D.moved&&!far)return;if(!D.moved){cp();D.moved=true}const w=toW(e.clientX,e.clientY);S.room.x=sn(w.x+D.ox,e);S.room.y=sn(w.y+D.oy,e);renderCanvas();break}
+  case'rsize':{if(!D.moved){cp();D.moved=true}const w=toW(e.clientX,e.clientY),R=S.room;R.w=Math.max(6,Math.round(Math.abs(w.x-D.fx)/FT));R.l=Math.max(6,Math.round(Math.abs(w.y-D.fy)/FT));R.x=D.fx+(D.c.includes('w')?-1:1)*R.w*FT/2;R.y=D.fy+(D.c.includes('n')?-1:1)*R.l*FT/2;renderCanvas();break}
+  case'rot':{if(!D.moved){cp();D.moved=true}const it=byId(D.id),w=toW(e.clientX,e.clientY);let a=Math.atan2(w.y-it.y,w.x-it.x)*180/Math.PI+90;if(!e.shiftKey)a=Math.round(a/15)*15;it.rot=((Math.round(a)%360)+360)%360;renderCanvas();break}
+  case'size':{const it=byId(D.id);if(!D.moved){cp();D.moved=true;const g=geo(it);D.w0=g.c?2*g.r:g.w;D.h0=g.c?2*g.r:g.h;D.cx=it.x;D.cy=it.y}
+   const w=toW(e.clientX,e.clientY),a=(it.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),dx=w.x-D.cx,dy=w.y-D.cy,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca,c=D.c,g=geo(it),snp=v=>$('#snap').checked&&!e.altKey?Math.round(v/6)*6:v;
+   if(g.c){const rr=Math.max(10,snp(Math.max(Math.abs(lx),Math.abs(ly))));if(it.kind==='grog')it.r=rr;else it.dia=rr*2/FT;renderCanvas();break}
+   let x0=-D.w0/2,x1=D.w0/2,y0=-D.h0/2,y1=D.h0/2;if(c.includes('e'))x1=snp(lx);if(c.includes('w'))x0=snp(lx);if(c.includes('s'))y1=snp(ly);if(c.includes('n'))y0=snp(ly);
+   let nw=Math.max(12,x1-x0),nh=Math.max(6,y1-y0);
+   if(isT(it)){if(it.kind==='square'){const m=c.length>1?Math.max(nw,nh):(c==='e'||c==='w'?nw:nh);nw=nh=m}it.len=nw/FT;it.dep=nh/FT;const g2=geo(it);nw=g2.w;nh=g2.h}else{it.w=nw;it.h=nh}
+   if(c.includes('w'))x0=x1-nw;else if(c.includes('e'))x1=x0+nw;else{x0=-nw/2;x1=nw/2}
+   if(c.includes('n'))y0=y1-nh;else if(c.includes('s'))y1=y0+nh;else{y0=-nh/2;y1=nh/2}
+   const cx=(x0+x1)/2,cy=(y0+y1)/2;it.x=D.cx+cx*ca-cy*sa;it.y=D.cy+cx*sa+cy*ca;renderCanvas();break}
+  case'gpress':if(far&&!D.touch&&D.gid){D.type='gdrag';ghostAt(e,full(G[D.gid]))}break;
+  case'spress':{if(!far||D.ro)break;const m=dragMode(e),it=byId(D.id);
+   if(m==='guest'){if(D.gid){D.type='gdrag';ghostAt(e,full(G[D.gid]))}break}
+   if(!EDIT())break;
+   if(it.locked){toast('Unlock the table to move its seats');D.type='noop';break}
+   if(D.chair){const w=toW(e.clientX,e.clientY);cp();D={type:'move',id:it.id,ox:it.x-w.x,oy:it.y-w.y,x:D.x,y:D.y,moved:true};if(!D.carry&&m==='seat'&&it.seats[0].g){}break}
+   cp();freezeSeats(it);D.orig={a:it.seats[D.i].a,pos:it.seats[D.i].pos?{...it.seats[D.i].pos}:null};D.type='sdrag';D.carry=true;D.gone=null;selSeat={id:it.id,i:D.i};break}
+  case'sdrag':{const it=byId(D.id),w=toW(e.clientX,e.clientY),a=(it.rot||0)*Math.PI/180,dx=w.x-it.x,dy=w.y-it.y,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a),s0=it.seats[D.i],snp=$('#snap').checked&&!e.altKey;
+   if(ROUND.includes(it.kind)){let deg=Math.atan2(ly,lx)*180/Math.PI;if(snp)deg=Math.round(deg/5)*5;s0.a=deg}
+   else if(BOX.includes(it.kind)){const g=geo(it),hw=g.w/2,hh=g.h/2,ok=it.kind==='square'||it.kind==='rect'||it.kind==='head'||it.kind==='sweet'?ORD:['t'];let side=(Math.abs(ly)-hh)>(Math.abs(lx)-hw)?(ly<0?'t':'b'):(lx<0?'l':'r');if(!ok.includes(side))side=ok[0];let f=side==='t'||side==='b'?(lx+hw)/(2*hw):(ly+hh)/(2*hh);f=Math.max(.04,Math.min(.96,f));if(snp)f=Math.round(f*40)/40;s0.pos={side,f};recount(it)}
+   renderCanvas();break}
+  case'ppress':if(far&&!D.touch){D.type='pdrag';ghostAt(e,'+ '+KINDS[D.kind].t)}break;
+  case'gdrag':case'pdrag':{ghostAt(e);if(D.type==='gdrag'){const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest('[data-seat]');if(hov!==s){hov&&hov.classList.remove('hov');hov=s;s&&s.classList.add('hov')}}break}
+ }
+});
+function endPtr(e){
+ ptrs.delete(e.pointerId);
+ if(!D)return;const d=D;D=null;ghost.hidden=true;if(hov){hov.classList.remove('hov');hov=null}
+ switch(d.type){
+  case'pan':if(!d.moved&&(selId||selSeat)){selId=null;selSeat=null;flyOpen=false;renderAll()}break;
+  case'move':case'rot':case'size':case'rmove':case'rsize':if(d.moved)commit();break;
+  case'sdrag':{const it=byId(d.id);{const g=geo(it),me=g.seats[d.i];const j=g.seats.findIndex((q,k)=>k!==d.i&&Math.hypot(q.x-me.x,q.y-me.y)<2*SR-1);if(j>=0){const o=it.seats[j];if(d.orig.a!=null)o.a=d.orig.a;if(d.orig.pos)o.pos=d.orig.pos;recount(it);toast(`Swapped places with seat ${j+1}`)}}logAct(`Moved ${it.label} seat ${d.i+1}${d.carry&&it.seats[d.i].g?' with '+full(G[it.seats[d.i].g]):''}`);commit();if(d.gone&&G[d.gone])toast(`${full(G[d.gone])} moved to unseated. Use Seat + guest (Ctrl+Shift) to keep them seated. Ctrl+Z to undo.`);break}
+  case'spress':selSeat={id:d.id,i:d.i};renderCanvas();openPop(d.id,d.i);break;
+  case'gpress':armed=armed===d.gid?null:d.gid;if(armed&&innerWidth<=900)document.body.classList.remove('so');renderAll();break;
+  case'ppress':{const c=center();addAt(d.kind,c.x,c.y);break}
+  case'pdrag':{const r=wrap.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){const w=toW(e.clientX,e.clientY);addAt(d.kind,w.x,w.y)}break}
+  case'gdrag':{
+   const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)break;
+   const s=el.closest('[data-seat]'),ie=el.closest('[data-item]'),from=d.id!=null?{id:d.id,i:d.i}:null;
+   if(s&&ie)assign(ie.dataset.item,+s.dataset.seat,d.gid,from);
+   else if(ie){const it=byId(ie.dataset.item);if(!isT(it))break;const i=firstOpen(it);if(i<0)toast(`${it.label} is full`);else assign(it.id,i,d.gid,from)}
+   else if(el.closest('#side')&&from){cp();unseat(d.gid);commit();toast(`${full(G[d.gid])} unseated`)}
+   break;
+  }
+ }
+}
+window.addEventListener('pointerup',endPtr);window.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);D=null;ghost.hidden=true});
+svg.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY);else{V.x-=e.deltaX;V.y-=e.deltaY;applyView()}},{passive:false});
+$('#zi').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1.2,r.left+r.width/2,r.top+r.height/2)};
+$('#zo').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/1.2,r.left+r.width/2,r.top+r.height/2)};
+$('#zf').onclick=fit;$('#recenter').onclick=fit;
+
+/* ---------- table controls (shared by toolbar & details) ---------- */
+function layoutCtl(it){const base=layoutCtl0(it);if(!base)return'';return base+`<p class="muted" style="margin-top:8px">${it.cust?'Seats were moved by hand. <button data-a="rseat" style="min-height:28px;padding:1px 8px;font-size:12px">Space evenly</button>':'Tip: drag any seat to move it around the table.'}</p>`}
+function layoutCtl0(it){
+ if(ROUND.includes(it.kind))return`<p class="fh">Seat arrangement</p><div class="seg">${[[360,'Full circle'],[270,'Three-quarter'],[180,'Half, open front']].map(([a,l])=>`<button data-arc="${a}" class="${(it.arc||360)===a?'on':''}">${l}</button>`).join('')}</div><p class="muted" style="margin-top:8px">Rotate the table to face the open side toward the stage.</p>`;
+ if(BOX.includes(it.kind)){const sd=it.sides,ss=s=>`<div class="ss s-${s}"><button data-side="${s}" data-d="-1" aria-label="Remove seat">−</button><b>${sd[s]}</b><button data-side="${s}" data-d="1" aria-label="Add seat">+</button></div>`;
+  return`<p class="fh">Seats on each side</p><div class="sides">${ss('t')}${ss('l')}<div class="tbx">${len(geo(it).w)}</div>${ss('r')}${ss('b')}</div><div class="seg" style="margin-top:10px"><button data-preset="both">Both sides</button><button data-preset="one">One side</button><button data-preset="ends">Add ends</button></div>`}
+ return'';
+}
+function placeQT(){
+ const q=$('#qt'),it=selId&&selId!=='room'&&byId(selId);
+ if(!it||view!=='plan'||q.hidden)return;
+ const e=ext(it),W=wrap.clientWidth,H=wrap.clientHeight,qw=q.offsetWidth,qh=q.offsetHeight;
+ const cx=it.x*V.k+V.x,top=(it.y-e.hy)*V.k+V.y,bot=(it.y+e.hy)*V.k+V.y;
+ let y=top-qh-34;if(y<8)y=Math.min(bot+14,H-qh-8);
+ q.style.left=Math.max(8,Math.min(cx-qw/2,W-qw-8))+'px';q.style.top=Math.max(8,y)+'px';
+}
+function renderQT(){
+ const q=$('#qt'),it=selId&&selId!=='room'&&byId(selId);
+ if(!it||view!=='plan'||!EDIT()||D&&D.moved){q.hidden=true;return}
+ const T=isT(it);
+ q.innerHTML=`<div class="row"><input class="nm" data-f="label" value="${esc(it.label)}" aria-label="Name">${T?`<span class="dv"></span><div class="cnt"><button data-a="s-" aria-label="Fewer seats">−</button><input data-f="n" type="number" inputmode="numeric" value="${it.seats.length}" aria-label="Seats"><button data-a="s+" aria-label="More seats">+</button><span>seats</span></div>${ROUND.includes(it.kind)||BOX.includes(it.kind)?`<button data-a="fly" class="${flyOpen?'on':''}" title="Seat arrangement">${ic('seat')}Arrange</button>`:''}`:''}<span class="dv"></span><button data-a="rl" title="Rotate left 15°" aria-label="Rotate left">${ic('rl')}</button><button data-a="rr" title="Rotate right 15°" aria-label="Rotate right">${ic('rr')}</button><button data-a="dup" title="Duplicate (Ctrl+D)" aria-label="Duplicate">${ic('cp')}</button><button data-a="del" title="Delete" aria-label="Delete">${ic('del')}</button><span class="dv"></span><button data-a="det" class="${inspOpen?'on':''}">${ic('more')}Details</button></div>${flyOpen&&T?`<div class="fly">${layoutCtl(it)}</div>`:''}`;
+ q.hidden=false;placeQT();
+}
+function ctlClick(e){
+ const b=e.target.closest('button');if(!b)return;
+ if(selId==='room')return roomClick(b);
+ const it=byId(selId);if(!it)return;const a=b.dataset.a;
+ if(a==='close'){inspOpen=false;renderAll();return}
+ if(a==='det'){inspOpen=!inspOpen;renderAll();return}
+ if(a==='fly'){flyOpen=!flyOpen;renderQT();return}
+ if(a==='s+'){cp();addSeat(it);commit();return}
+ if(a==='s-'){cp();removeSeat(it);commit();return}
+ if(a==='rl'||a==='rr'){if(it.locked)return toast('Unlock it first');cp();it.rot=((it.rot||0)+(a==='rr'?15:345))%360;commit();return}
+ if(b.dataset.rotp!=null){cp();it.rot=+b.dataset.rotp;commit();return}
+ if(a==='lock'){cp();it.locked=!it.locked;commit();return}
+ if(a==='fitsz'){cp();delete it.len;delete it.dep;delete it.dia;commit();return}
+ if(a==='dup')return dup();
+ if(a==='clear'){cp();it.seats.forEach(s=>s.g=null);commit();toast(`${it.label} cleared`);return}
+ if(a==='del')return del();
+ if(b.dataset.col){cp();it.color=b.dataset.col;commit();return}
+ if(b.dataset.tr!=null){cp();const s=it.seats[+b.dataset.tr];s.res=!s.res;commit();return}
+ if(b.dataset.ta!=null){cp();const s=it.seats[+b.dataset.ta];s.acc=!s.acc;commit();return}
+ if(b.dataset.arc){cp();resetSeats(it);it.arc=+b.dataset.arc;commit();return}
+ if(a==='rseat'){cp();resetSeats(it);commit();toast('Seats spaced evenly again');return}
+ if(b.dataset.side){const s=b.dataset.side,d=+b.dataset.d,K=KINDS[it.kind];
+  if(d>0){if(it.seats.length>=K.max)return toast(`Up to ${K.max} seats on this table`);cp();resetSeats(it);sideAdd(it,s)}
+  else{if(!it.sides[s])return;if(it.seats.length<=K.min)return toast(`Keep at least ${K.min} seat${K.min>1?'s':''}`);cp();resetSeats(it);freeze(it);const g=sideRemove(it,s);if(g&&g.g&&G[g.g])toast(`${full(G[g.g])} moved to unseated`)}
+  commit();return}
+ if(b.dataset.preset){const n=it.seats.length,p=b.dataset.preset,sd=it.sides;let ns;
+  if(p==='both')ns={t:Math.ceil(n/2),r:0,b:Math.floor(n/2),l:0};
+  else if(p==='one')ns={t:n,r:0,b:0,l:0};
+  else{if(n+2>KINDS[it.kind].max)return toast('Not enough room for end seats');cp();resetSeats(it);sideAdd(it,'r');sideAdd(it,'l');commit();return}
+  cp();resetSeats(it);freeze(it);const keep=it.seats.filter(s=>s.g||s.res),rest=it.seats.filter(s=>!s.g&&!s.res);it.seats=keep.concat(rest);it.sides=ns;commit();return}
+}
+function ctlInput(e){
+ const f=e.target.dataset.f;if(selId==='room')return;const it=byId(selId);if(!f||!it)return;
+ if(f==='label'){it.label=e.target.value;save();world.innerHTML=roomSVG()+S.items.map(itemSVG).join('');renderSide()}
+ if(f==='rot'){it.rot=+e.target.value;const l=e.target.closest('label');if(l)l.firstChild.textContent=`Rotation · ${it.rot}°`;save();renderCanvas()}
+}
+function ctlChange(e){
+ const t=e.target,f=t.dataset.f;
+ if(selId==='room')return roomChange(t);
+ const it=byId(selId);if(!it)return;
+ if(f==='n')setCount(it,+t.value);
+ if(f==='kind'){cp();resetSeats(it);it.kind=t.value;const K=KINDS[it.kind];while(it.seats.length<K.min)it.seats.push(seat());while(it.seats.length>K.max)it.seats.pop();delete it.sides;delete it.len;norm(it);commit()}
+ if(f==='w'||f==='h'){cp();it[f]=Math.max(6,Math.round(toFt(+t.value||1)*FT));commit()}
+ if(f==='len'||f==='dep'||f==='dia'){cp();it[f]=t.value?toFt(+t.value):0;if(it.kind==='square'&&f!=='dia'){it.len=it.dep=it[f]}commit()}
+ if(t.dataset.ss!=null){const i=+t.dataset.ss,v=t.value;if(!v){cp();it.seats[i].g=null;commit()}else if(!assign(it.id,i,v))renderAll()}
+}
+['#qt','#insp'].forEach(s=>{const el=$(s);el.addEventListener('click',ctlClick);el.addEventListener('input',ctlInput);el.addEventListener('change',ctlChange);el.addEventListener('focusin',e=>{if(['label','rot'].includes(e.target.dataset.f))cp()});el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()})});
+function dup(){const it=byId(selId);if(!it)return;cp();const c=JSON.parse(JSON.stringify(it));c.id=uid();c.x+=36;c.y+=36;c.locked=false;if(c.seats)c.seats.forEach(s=>s.g=null);if(/^Table \d+$/.test(c.label))c.label=nextLabel(c.kind);S.items.push(c);selId=c.id;commit()}
+function del(){const it=byId(selId);if(!it)return;cp();logAct(`Deleted ${it.label} from ${FL().name}`);S.items=S.items.filter(i=>i!==it);selId=null;flyOpen=false;const n=it.seats?it.seats.filter(s=>s.g).length:0;commit();toast(`${it.label} deleted${n?` · ${n} guests unseated`:''} · Ctrl+Z to undo`)}
+
+/* ---------- details panel ---------- */
+function renderInsp(){
+ const el=$('#insp');
+ if(view!=='plan'||!inspOpen||!selId||!EDIT()){el.hidden=true;return}
+ if(selId==='room'){el.hidden=false;el.innerHTML=roomPanel();return}
+ const it=byId(selId);if(!it){el.hidden=true;return}
+ el.hidden=false;const K=KINDS[it.kind],T=!!K.table,g=geo(it);
+ const sw=(T?TFILL:[K.c||'#e5e4de','#efe6d6','#e2dbcf','#e3d3c4','#e9e1cc','#e5e4de','#c47f5e']).filter((v,i,a)=>a.indexOf(v)===i);
+ const cur=it.color||(T?TFILL[0]:K.c);
+ const avail=S.guests.filter(x=>x.rsvp!=='no').sort((a,b)=>a.last.localeCompare(b.last));
+ const size=g.c?`${len(2*g.r)} round`:`${len(g.w)} × ${len(g.h)}`;
+ el.innerHTML=`<h3>${esc(it.label)}<button data-a="close">Close</button></h3>
+ <p class="muted">${K.t}${T?` · ${it.seats.length} seats`:''} · ${size}${outside(it)?' · <span style="color:var(--warn)">outside the room</span>':''}</p>
+ <label class="f">Name<input data-f="label" value="${esc(it.label)}"></label>
+ ${T?`<label class="f">Table type<select data-f="kind">${Object.keys(KINDS).filter(k=>KINDS[k].table).map(k=>`<option value="${k}"${k===it.kind?' selected':''}>${KINDS[k].t}</option>`).join('')}</select></label>
+ <div><p class="fh">Seats</p><div class="cnt" style="width:max-content"><button data-a="s-" aria-label="Fewer seats">−</button><input data-f="n" type="number" inputmode="numeric" value="${it.seats.length}" aria-label="Seats"><button data-a="s+" aria-label="More seats">+</button><span>${it.seats.filter(s=>s.g).length} seated</span></div></div>
+ <div>${layoutCtl(it)}</div>
+ <div><p class="fh">Table size</p>${ROUND.includes(it.kind)?`<label class="f">Diameter (${U()})<input type="number" min="1" step="0.5" data-f="dia" value="${fromFt(2*g.r/FT)}"></label>`:`<div class="two"><label class="f">Length (${U()})<input type="number" min="1" step="0.5" data-f="len" value="${fromFt(g.w/FT)}"></label><label class="f">Width (${U()})<input type="number" min="1" step="0.5" data-f="dep" value="${fromFt(g.h/FT)}"></label></div>`}<p class="muted" style="margin-top:6px">The table keeps this size when you remove seats. It only grows if the seats need more room. Drag any edge handle to resize. <button data-a="fitsz" style="min-height:28px;padding:1px 8px;font-size:12px">Fit to seats</button></p></div>`:''}
+ ${!T&&it.kind!=='label'&&!g.c?`<div class="two"><label class="f">Width (${U()})<input type="number" min="1" step="0.5" data-f="w" value="${fromFt(it.w/FT)}"></label><label class="f">Depth (${U()})<input type="number" min="0.5" step="0.5" data-f="h" value="${fromFt(it.h/FT)}"></label></div>`:''}
+ <label class="f">Rotation · ${it.rot||0}°<input type="range" min="0" max="345" step="15" data-f="rot" value="${it.rot||0}"></label>
+ <div class="seg">${[0,90,180,270].map(r=>`<button data-rotp="${r}" class="${(it.rot||0)===r?'on':''}">${r}°</button>`).join('')}</div>
+ ${it.kind!=='label'?`<div><p class="fh">Colour</p><div class="sw">${sw.map(c=>`<button data-col="${c}" class="${c===cur?'on':''}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div></div>`:''}
+ <div class="acts"><button data-a="lock">${it.locked?'Unlock':'Lock in place'}</button><button data-a="dup">Duplicate</button>${T?'<button data-a="clear">Clear guests</button>':''}<button data-a="del" class="dan">Delete</button></div>
+ ${T?`<div><p class="fh">Seat by seat</p><p class="muted" style="margin-bottom:8px">R reserves a seat, A marks it accessible.</p><div class="sl">${it.seats.map((s,i)=>`<div class="s"><span>${i+1}</span><select data-ss="${i}"><option value="">${s.res?'Reserved':'Empty'}</option>${avail.map(x=>`<option value="${x.id}"${x.id===s.g?' selected':''}>${esc(x.last+', '+x.first)}${seatOf[x.id]&&x.id!==s.g?' · '+esc(tName(x.id)):''}</option>`).join('')}</select><button class="t${s.res?' on':''}" data-tr="${i}" title="Reserved">R</button><button class="t${s.acc?' on':''}" data-ta="${i}" title="Accessible">A</button></div>`).join('')}</div></div>`:''}`;
+}
+function roomPanel(){
+ const R=S.room,out=S.items.filter(outside).length,area=R.w*R.l;
+ const lo=Math.floor(area/12),hi=Math.floor(area/10);
+ const att=S.guests.filter(g=>g.rsvp==='yes').length;
+ return`<h3>${esc(FL().name)}<button data-a="close">Close</button></h3>
+ <label class="f">Room name<input data-r="name" value="${esc(FL().name)}"></label>
+ <p class="muted">Set the room's real size. Tables are drawn to scale (1 square = 2 ft) so you can see what fits.</p>
+ <div class="seg"><button data-u="ft" class="${!isM()?'on':''}">Feet</button><button data-u="m" class="${isM()?'on':''}">Meters</button></div>
+ <div class="two"><label class="f">Width (${U()})<input type="number" min="2" step="${isM()?0.5:1}" data-r="w" value="${fromFt(R.w)}"></label><label class="f">Length (${U()})<input type="number" min="2" step="${isM()?0.5:1}" data-r="l" value="${fromFt(R.l)}"></label></div>
+ <div class="note">Floor area <b>${isM()?(area*.0929).toFixed(0)+' m²':area.toLocaleString()+' sq ft'}</b>. A common planning rule for seated dinners at round tables is 10–12 sq ft per guest, so this room suits roughly <b>${lo}–${hi}</b> guests. You have ${att} attending.</div>
+ ${out?`<div class="note w">${out} item${out>1?'s are':' is'} outside the walls, outlined in red.</div>`:''}
+ <div class="acts"><button data-a="rfit">Fit room to tables</button><button data-a="rcenter">Center tables</button><button data-a="rshow">${R.show?'Hide walls':'Show walls'}</button><button data-a="close">Done</button>${S.floors.length>1?'<button data-a="rdel" class="dan">Delete this room</button>':''}</div>
+ <p class="muted">Drag the room's corners to resize it, or drag its name tag to move it.</p>`;
+}
+function roomClick(b){
+ const R=S.room,a=b.dataset.a;
+ if(a==='close'){selId=null;inspOpen=false;renderAll();return}
+ if(b.dataset.u){cp();S.unit=b.dataset.u;commit();return}
+ if(a==='rdel'){if(S.floors.length<2)return;cp();const f=FL();S.floors=S.floors.filter(x=>x!==f);S.cur=S.floors[0].id;selId=null;inspOpen=false;commit();fit();toast(`${f.name} deleted · Ctrl+Z to undo`);return}
+ if(a==='rfit'){if(!S.items.length)return;cp();fitRoom(S.items,4);commit();fit();return}
+ if(a==='rcenter'){if(!S.items.length)return;cp();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.items.forEach(it=>{const e=ext(it);x0=Math.min(x0,it.x-e.hx);x1=Math.max(x1,it.x+e.hx);y0=Math.min(y0,it.y-e.hy);y1=Math.max(y1,it.y+e.hy)});const dx=R.x-(x0+x1)/2,dy=R.y-(y0+y1)/2;S.items.forEach(it=>{it.x+=dx;it.y+=dy});commit();return}
+ if(a==='rshow'){cp();R.show=!R.show;commit();return}
+}
+function roomChange(t){const k=t.dataset.r;if(!k)return;if(k==='name'){cp();FL().name=t.value.trim()||FL().name;commit();return}const v=+t.value;if(!(v>0))return;cp();const R=S.room,r=roomRect();const ft=Math.max(2,Math.round(toFt(v)*2)/2);if(k==='w'){R.w=ft;R.x=r.x0+ft*FT/2}else{R.l=ft;R.y=r.y0+ft*FT/2}commit()}
+
+/* ---------- seat popover ---------- */
+const pop=$('#pop');let popAt=null;
+function closePop(){pop.hidden=true;popAt=null}
+function openPop(id,i){
+ const it=byId(id),st=it.seats[i],gu=st.g&&G[st.g];popAt={id,i};
+ pop.innerHTML=`<header>${esc(it.label)}<small>Seat ${i+1}</small><button data-x>Close</button></header>
+ ${gu?`<div class="cur"><span class="dt" style="width:26px;height:26px;background:${esc(gcol(gu))}"></span><div><b style="font-weight:500">${esc(full(gu))}</b><small>${DESK()?`${esc(gname(gu.group))}${gu.meal?' · '+esc(gu.meal):''}${gu.diet?' · '+esc(gu.diet):''}${gu.notes?' · '+esc(gu.notes):''}${gu.in?' · checked in '+tStr(gu.in):''}`:esc(where(gu))}</small></div></div>${EDIT()?'<div class="row"><button data-pa="un">Unassign</button><button data-pa="ed">Edit guest</button></div>':''}${DESK()?`<div class="row"><button data-pa="ci" class="${gu.in?'':'pri'}">${gu.in?'Undo check-in':'Check in'}</button></div>`:''}`:(st.res?'<p class="muted">Reserved seat</p>':'')}
+ ${EDIT()?`<div class="row"><label><input type="checkbox" data-pf="res"${st.res?' checked':''}> Reserved</label><label><input type="checkbox" data-pf="acc"${st.acc?' checked':''}> Accessible seat</label></div>`:''}
+ ${EDIT()&&S.marks.length?`<div><p class="fh" style="margin:2px 0 6px">Colour code</p><div class="sw">${S.marks.map((m,k)=>`<button data-mk="${m.id}" class="${st.mk===m.id?'on':''}" title="${esc(m.label)} (${k+1})" aria-label="${esc(m.label)}" style="background:${esc(m.color)}"></button>`).join('')}<button data-mk="" title="No colour (0)" aria-label="No colour" style="background:linear-gradient(135deg,transparent 45%,var(--warn) 45%,var(--warn) 55%,transparent 55%)"></button></div></div>`:''}
+ ${EDIT()||DESK()&&!gu&&!st.res?`<input type="search" id="psq" placeholder="${gu?'Swap with…':'Seat a guest here…'}" aria-label="Find a guest"><div id="pl"></div>`:(!gu&&!st.res?'<p class="muted">Open seat</p>':'')}`;
+ pop.hidden=false;if($('#pl'))fillPop('');
+ const sEl=world.querySelector(`[data-item="${id}"] [data-seat="${i}"]`),wr=wrap.getBoundingClientRect();
+ const b=sEl?sEl.getBoundingClientRect():{left:wr.left+wr.width/2,top:wr.top+wr.height/2,width:0,height:0};
+ let x=b.left-wr.left+b.width+10,y=b.top-wr.top-20;
+ if(x+300>wr.width)x=b.left-wr.left-300;
+ x=Math.max(8,Math.min(x,wr.width-298));y=Math.max(8,Math.min(y,wr.height-pop.offsetHeight-8));
+ pop.style.left=x+'px';pop.style.top=y+'px';
+ if(matchMedia('(hover:hover)').matches&&$('#psq'))$('#psq').focus();
+}
+function fillPop(q){
+ q=q.toLowerCase();const cur=byId(popAt.id).seats[popAt.i].g;
+ let list=S.guests.filter(g=>g.id!==cur&&g.rsvp!=='no'&&(!q||(full(g)+' '+gname(g.group)).toLowerCase().includes(q)));
+ list.sort((a,b)=>(!!seatOf[a.id]-!!seatOf[b.id])||(a.rsvp!=='yes')-(b.rsvp!=='yes')||a.last.localeCompare(b.last));
+ if(!q)list=list.filter(g=>!seatOf[g.id]);
+ $('#pl').innerHTML=list.slice(0,60).map(g=>`<button data-pg="${g.id}"><span class="dt" style="background:${esc(gcol(g))}"></span>${esc(full(g))}<small>${seatOf[g.id]?'at '+esc(tName(g.id)):g.rsvp==='pending'?'pending':esc(gname(g.group))}</small></button>`).join('')||`<p class="muted" style="padding:6px">${q?'No match.':'Everyone attending has a seat. Type to search seated guests.'}</p>`;
+}
+pop.addEventListener('input',e=>{if(e.target.id==='psq')fillPop(e.target.value)});
+pop.addEventListener('change',e=>{const f=e.target.dataset.pf;if(!f)return;cp();const st=byId(popAt.id).seats[popAt.i];st[f]=e.target.checked;commit()});
+pop.addEventListener('click',e=>{
+ if(e.target.closest('[data-x]'))return closePop();
+ const mkb=e.target.closest('[data-mk]');if(mkb&&popAt){setMark(popAt.id,popAt.i,mkb.dataset.mk);const{id,i}=popAt;openPop(id,i);return}
+ const a=e.target.closest('[data-pa]'),g=e.target.closest('[data-pg]');const{id,i}=popAt||{};
+ if(a&&a.dataset.pa==='ci'){const st=byId(id).seats[i];if(st.g){checkIn(st.g,!G[st.g].in);closePop()}return}
+ if(a){const st=byId(id).seats[i];if(a.dataset.pa==='un'){cp();st.g=null;commit();closePop()}else{const gid=st.g;closePop();guestModal(gid)}}
+ if(g){const gid=g.dataset.pg,st=byId(id).seats[i],prev=seatOf[gid];
+  if(st.g&&prev){cp();byId(prev.id).seats[prev.i].g=st.g;st.g=gid;commit()}else assign(id,i,gid);closePop()}
+});
+
+/* ---------- start picker ---------- */
+function renderStart(){
+ const el=$('#start');
+ if(view!=='plan'||S.items.length||S.blank){el.hidden=true;return}
+ el.hidden=false;
+ el.innerHTML=`<div class="in"><h2>Start with a layout</h2><p>Sized for the ${att()} guests attending, with the room drawn to fit. Move, add or remove anything after.</p><div class="tp">${tplCards()}</div><label style="display:flex;gap:8px;justify-content:center;margin-top:14px;font-size:14px"><input type="checkbox" id="sseat" checked style="min-height:0"> Seat attending guests automatically</label></div>`;
+}
+$('#start').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)applyTpl(b.dataset.t,$('#sseat').checked)});
+
+/* ---------- sidebar ---------- */
+function stats(){
+ const T=ALL().filter(isT);let seats=0,res=0,seated=0;
+ T.forEach(t=>t.seats.forEach(s=>{seats++;if(s.res&&!s.g)res++;if(s.g)seated++}));
+ const yes=S.guests.filter(g=>g.rsvp==='yes').length,pend=S.guests.filter(g=>g.rsvp==='pending').length,no=S.guests.filter(g=>g.rsvp==='no').length;
+ const seatedYes=S.guests.filter(g=>g.rsvp==='yes'&&seatOf[g.id]).length;
+ return{seats,res,seated,yes,pend,no,inv:S.guests.length,open:seats-res-seated,un:yes-seatedYes,tables:T.length};
+}
+function renderSide(){
+ const s=stats();
+ $('#sub').textContent=`${s.un} to seat`;
+ $('#stats').innerHTML=[[s.inv,'Invited'],[s.yes,'Attending'],[s.pend,'Pending'],[s.seated,'Seated'],[s.un,'Need a seat',1],[s.open,'Open seats']].map(([v,l,a])=>`<div class="${a&&v?'a':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+ const avail=s.seats-s.res,tot=Math.max(avail,s.yes,1);
+ $('#cap').innerHTML=`<i style="width:${s.seated/tot*100}%;background:var(--ok)"></i><i style="width:${Math.max(0,s.yes-s.seated)/tot*100}%;background:var(--acc)"></i>`;
+ const c=$('#capt');
+ if(s.yes>avail){c.className='capt warn';c.textContent=`${s.yes} attending but only ${avail} usable seats. Add ${s.yes-avail} more.`}
+ else{c.className='capt';c.textContent=`${s.tables} tables · ${avail} usable seats${s.res?` · ${s.res} reserved`:''} · ${avail-s.yes} spare`}
+ $('#chip').innerHTML=`<b>${s.seated}</b> of ${s.yes} seated`;
+ $('#flt').innerHTML=[['all','All',s.inv],['un','Need seat',s.un],['seated','Seated',s.seated],['pending','Pending',s.pend],['no','Declined',s.no]].map(([k,l,n])=>`<button data-f="${k}" class="${filt===k?'on':''}">${l} ${n}</button>`).join('');
+ const gs=$('#gsel'),gv=gFilter;gs.innerHTML=`<option value="">All groups</option>`+S.groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');gs.value=gv;
+ const q=$('#q').value.trim().toLowerCase();
+ let L=S.guests.filter(g=>{
+  if(gFilter&&g.group!==gFilter)return false;
+  if(filt==='un'&&(g.rsvp!=='yes'||seatOf[g.id]))return false;
+  if(filt==='seated'&&!seatOf[g.id])return false;
+  if(filt==='pending'&&g.rsvp!=='pending')return false;
+  if(filt==='no'&&g.rsvp!=='no')return false;
+  return!q||[full(g),gname(g.group),g.role,g.notes,g.meal,g.diet,tName(g.id)].join(' ').toLowerCase().includes(q);
+ });
+ const ord=S.groups.map(g=>g.id),byName=(a,b)=>a.last.localeCompare(b.last)||a.first.localeCompare(b.first);
+ if(sortBy==='group')L.sort((a,b)=>ord.indexOf(a.group)-ord.indexOf(b.group)||byName(a,b));
+ else if(sortBy==='role')L.sort((a,b)=>(a.role||'~').localeCompare(b.role||'~')||byName(a,b));
+ else if(sortBy==='table')L.sort((a,b)=>(tName(a.id)||'~').localeCompare(tName(b.id)||'~',undefined,{numeric:true})||byName(a,b));
+ else L.sort(byName);
+ let html='',last=null;
+ L.forEach(g=>{
+  if(sortBy==='group'&&g.group!==last){last=g.group;html+=`<div class="gh">${esc(gname(g.group))}</div>`}
+  const st=seatOf[g.id];
+  const tag=st?`<span class="tag s">${esc(byId(st.id).label)}</span>`:g.rsvp==='pending'?'<span class="tag p">Pending</span>':g.rsvp==='no'?'<span class="tag n">Declined</span>':'<span class="tag">No seat</span>';
+  html+=`<div class="gr${armed===g.id?' arm':''}" data-g="${g.id}"><span class="dot" style="background:${esc(gcol(g))}">${esc(ini(g))}</span><span class="nm"><b>${esc(full(g))}</b><small>${g.role&&g.role!==gname(g.group)?esc(g.role)+' · ':''}${esc(gname(g.group))}${g.notes?' · '+esc(g.notes):''}${g.acc?' · accessible':''}${g.in?' · here':''}</small></span>${tag}<button class="ed pl-only" data-ed="${g.id}">Edit</button></div>`;
+ });
+ $('#glist').innerHTML=html||`<div class="empty">${S.guests.length?'No guests match.':'No guests yet. Add guests or import your attendance list.'}</div>`;
+ const a=$('#armed');if(armed&&G[armed]){a.hidden=false;a.innerHTML=`Tap a seat or table for <b>${esc(full(G[armed]))}</b><button id="disarm">Cancel</button>`}else a.hidden=true;
+}
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;renderSide()}});
+$('#gsel').onchange=e=>{gFilter=e.target.value;renderSide()};
+$('#sort').onchange=e=>{sortBy=e.target.value;renderSide()};
+$('#q').oninput=renderSide;
+$('#glist').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)guestModal(b.dataset.ed)});
+$('#armed').addEventListener('click',e=>{if(e.target.id==='disarm'){armed=null;renderAll()}});
+$('#gbtn').onclick=()=>document.body.classList.toggle('so');
+
+/* ---------- roster & summary ---------- */
+function renderRoster(){
+ const el=$('#roster'),q=(el.querySelector('#rq')||{}).value||'',s=stats(),ql=q.toLowerCase();
+ const un=S.guests.filter(g=>g.rsvp==='yes'&&!seatOf[g.id]&&(!ql||full(g).toLowerCase().includes(ql)));
+ const cards=ALL().filter(isT).map(t=>{
+  const rows=t.seats.map((st,i)=>({st,i,g:st.g&&G[st.g]})).filter(r=>r.g||r.st.res);
+  if(ql&&!t.label.toLowerCase().includes(ql)&&!rows.some(r=>r.g&&full(r.g).toLowerCase().includes(ql)))return'';
+  return`<div class="card"><h3>${esc(t.label)}${S.floors.length>1?` <i style="font-size:.62em;color:var(--mute)">${esc(floorOf(t.id).name)}</i>`:''}<small>${t.seats.filter(x=>x.g).length}/${t.seats.length}</small></h3><ol>${rows.map(r=>r.g?`<li><span class="n">${r.i+1}</span><span class="dt" style="background:${esc(gcol(r.g))}"></span>${esc(full(r.g))}<small>${esc(r.g.meal||'')}${r.g.diet?' · '+esc(r.g.diet):''}</small></li>`:`<li><span class="n">${r.i+1}</span><i class="muted">Reserved</i></li>`).join('')||'<li class="muted">No one seated yet</li>'}</ol></div>`;
+ }).join('');
+ const had=document.activeElement&&document.activeElement.id==='rq';
+ el.innerHTML=`<h1>Seating roster</h1><p class="sub">${esc(S.name)} · ${s.seated} seated across ${s.tables} tables</p>
+ <div class="vt"><input type="search" id="rq" placeholder="Find a guest or table" value="${esc(q)}"><button id="rcsv">Copy as spreadsheet (CSV)</button></div>
+ <div class="cards">${un.length?`<div class="card un"><h3>Still need a seat<small>${un.length}</small></h3><ol>${un.map(g=>`<li><span class="dt" style="background:${esc(gcol(g))}"></span>${esc(full(g))}<small>${esc(gname(g.group))}</small></li>`).join('')}</ol></div>`:''}${cards}</div>`;
+ if(had){const r=el.querySelector('#rq');r.focus();r.setSelectionRange(q.length,q.length)}
+}
+$('#roster').addEventListener('input',e=>{if(e.target.id==='rq')renderRoster()});
+$('#roster').addEventListener('click',e=>{if(e.target.id==='rcsv')copy(csv(),'Roster copied. Paste it into Excel or Google Sheets.')});
+function bars(rows,max){return`<div class="bars">${rows.map(([k,v,c,sub])=>`<div class="bar"><span class="k">${esc(k)}</span><span class="tr"><i style="width:${max?v/max*100:0}%;background:${c}"></i></span><span class="v">${sub??v}</span></div>`).join('')}</div>`}
+function renderSum(){
+ const s=stats();
+ const grows=S.groups.map(g=>{const a=S.guests.filter(x=>x.group===g.id&&x.rsvp==='yes'),n=a.filter(x=>seatOf[x.id]).length;return[g.name,a.length?n/a.length*100:0,g.color,`${n}/${a.length}`]});
+ const meals=[...S.meals,''].map(m=>[m||'Not chosen',S.guests.filter(g=>g.rsvp==='yes'&&(g.meal||'')===m).length,'#b07d62']).filter(r=>r[1]||r[0]!=='Not chosen');
+ const mmax=Math.max(1,...meals.map(r=>r[1]));
+ const diets=S.guests.filter(g=>g.rsvp==='yes'&&g.diet).length,acc=S.guests.filter(g=>g.rsvp==='yes'&&g.acc).length;
+ const tbl=ALL().filter(isT).map(t=>{const n=t.seats.filter(x=>x.g).length;return[t.label,n/Math.max(1,t.seats.length)*100,'#7f8f73',`${n}/${t.seats.length}`]});
+ const tot=Math.max(1,s.inv),R=S.room;
+ $('#sum').innerHTML=`<h1>${s.un?`${s.un} attending guests still need a seat`:'Every attending guest has a seat'}</h1><p class="sub">${esc(S.name)}${S.date?' · '+new Date(S.date+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}):''} · ${s.seats} seats at ${s.tables} tables · room ${fromFt(R.w)} × ${fromFt(R.l)} ${U()}</p>
+ <div class="big"><div><b>${s.inv}</b><span>Invited</span></div><div><b>${s.yes}</b><span>Attending</span></div><div><b>${s.pend}</b><span>Pending</span></div><div><b>${s.no}</b><span>Declined</span></div><div><b>${s.seated}</b><span>Seated</span></div><div><b>${S.guests.filter(g=>g.in).length}</b><span>Checked in</span></div><div class="a"><b>${s.open}</b><span>Open seats</span></div></div>
+ <div class="card" style="margin-bottom:14px"><h3>RSVP status</h3><div class="prog"><i style="width:${s.yes/tot*100}%;background:var(--ok)"></i><i style="width:${s.pend/tot*100}%;background:#c49a5a"></i><i style="width:${s.no/tot*100}%;background:var(--warn)"></i></div><div class="leg"><span><i class="dt" style="background:var(--ok)"></i>Attending ${s.yes}</span><span><i class="dt" style="background:#c49a5a"></i>Pending ${s.pend}</span><span><i class="dt" style="background:var(--warn)"></i>Declined ${s.no}</span>${diets?`<span>Dietary needs ${diets}</span>`:''}${acc?`<span>Accessible seating ${acc}</span>`:''}</div></div>
+ <div class="cols"><div class="card"><h3>Seated by group<small>seated/attending</small></h3>${bars(grows,100)}</div>
+ <div class="card"><h3>Meal counts<small>attending only</small></h3>${bars(meals,mmax)}</div>
+ <div class="card"><h3>Table fill<small>seated/seats</small></h3>${bars(tbl,100)}</div></div>`;
+}
+
+/* ---------- modals ---------- */
+const ov=$('#ov'),md=$('#md');
+function modal(html,wide){md.className=wide?'wide':'';md.innerHTML=html;ov.hidden=false;const f=md.querySelector('input:not([type=checkbox]),select,textarea');if(f&&matchMedia('(hover:hover)').matches)f.focus()}
+function closeM(){ov.hidden=true;md.innerHTML='';md.onclick=null;md.oninput=null;md.onchange=null}
+ov.addEventListener('pointerdown',e=>{if(e.target===ov)closeM()});
+function copy(t,msg){try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Copy blocked. Select the text and copy it instead.'))}catch(e){toast('Copy blocked. Select the text and copy it instead.')}}
+function guestModal(id){
+ const g=id?G[id]:{first:'',last:'',group:(S.groups[0]||{}).id,rsvp:'yes',meal:'',diet:'',acc:false,notes:''};if(!g)return;
+ const st=id&&seatOf[id];
+ modal(`<h2>${id?'Edit guest':'Add guest'}</h2>
+ <div class="two"><label>First name<input id="mf" value="${esc(g.first)}"></label><label>Last name<input id="ml" value="${esc(g.last)}"></label></div>
+ <div class="two"><label>Group<select id="mg">${S.groups.map(x=>`<option value="${x.id}"${x.id===g.group?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+ <label>RSVP<select id="mr">${[['yes','Attending'],['pending','Pending'],['no','Declined']].map(([v,l])=>`<option value="${v}"${v===g.rsvp?' selected':''}>${l}</option>`).join('')}</select></label></div>
+ <div class="two"><label>Meal<select id="mm"><option value="">Not chosen</option>${S.meals.map(m=>`<option${m===g.meal?' selected':''}>${esc(m)}</option>`).join('')}</select></label><label>Dietary needs<input id="md2" value="${esc(g.diet)}" placeholder="e.g. nut allergy"></label></div>
+ <div class="two"><label>Role<input id="mro" list="rolelist" value="${esc(g.role||'')}" placeholder="e.g. Guest speaker"></label><label>Notes<input id="mn" value="${esc(g.notes)}" placeholder="e.g. Arrives late"></label></div><datalist id="rolelist">${allRoles().map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+ <label class="ck"><input type="checkbox" id="ma"${g.acc?' checked':''}> Needs an accessible seat</label>
+ ${st?`<p class="muted">Seated at ${esc(byId(st.id).label)}, seat ${st.i+1}</p>`:''}
+ <div class="ft">${id?'<button class="dan" id="mdel">Delete guest</button><span style="flex:1"></span>':''}<button id="mc">Cancel</button><button class="pri" id="ms">${id?'Save':'Add guest'}</button></div>`);
+ md.onclick=e=>{
+  if(e.target.id==='mc')closeM();
+  if(e.target.id==='mdel'){cp();logAct(`Deleted guest ${full(G[id])}`);unseat(id);S.guests=S.guests.filter(x=>x.id!==id);if(armed===id)armed=null;closeM();commit();toast('Guest deleted · Ctrl+Z to undo')}
+  if(e.target.id==='ms'){
+   const v={first:$('#mf').value.trim(),last:$('#ml').value.trim(),group:$('#mg').value,rsvp:$('#mr').value,meal:$('#mm').value,diet:$('#md2').value.trim(),notes:$('#mn').value.trim(),role:$('#mro').value.trim(),acc:$('#ma').checked};if(v.role&&!(S.roles||[]).includes(v.role))(S.roles=S.roles||[]).push(v.role);
+   if(!v.first&&!v.last){toast('Add a name first');return}
+   cp();logAct(`${id?'Edited':'Added'} guest ${v.first} ${v.last}`.trim());if(id)Object.assign(G[id],v);else S.guests.push({id:uid(),...v});closeM();commit();
+  }
+ };
+}
+$('#bAdd').onclick=()=>guestModal(null);
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===','||c==='\t'){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}r.push(f);rows.push(r);return rows.map(r=>r.map(x=>x.trim())).filter(r=>r.some(Boolean))}
+function importText(text,replace){
+ const rows=parseCSV(text);if(!rows.length)return 0;
+ const h=rows[0].map(x=>x.toLowerCase());let idx={};
+ if(h.some(x=>/name|first|last|group|rsvp|meal/.test(x))){h.forEach((x,i)=>{if(/first/.test(x))idx.first=i;else if(/last|surname/.test(x))idx.last=i;else if(/name/.test(x))idx.name=i;else if(/group|class|category|side|unit|flight/.test(x))idx.group=i;else if(/rsvp|status|attend/.test(x))idx.rsvp=i;else if(/meal|entree|entrée|food/.test(x))idx.meal=i;else if(/diet|allerg/.test(x))idx.diet=i;else if(/note|role|title/.test(x))idx.notes=i});rows.shift()}
+ else idx={name:0,group:1,rsvp:2,meal:3};
+ cp();if(replace){S.guests=[];S.items.forEach(it=>it.seats&&it.seats.forEach(s=>s.g=null))}
+ const pal=['#b07d62','#6f8796','#8c7aa0','#7f8f73','#b9878e','#c49a5a','#9a8c7a','#5f6e64','#a0715f','#7a8aa0'];
+ let n=0;
+ rows.forEach(r=>{
+  let first=idx.first!=null?r[idx.first]||'':'',last=idx.last!=null?r[idx.last]||'':'';
+  if(idx.name!=null&&r[idx.name]){const nm=r[idx.name];if(nm.includes(',')&&!first){const[a,b]=nm.split(',');last=a.trim();first=(b||'').trim()}else if(!first&&!last){const p=nm.split(/\s+/);last=p.length>1?p.pop():'';first=p.join(' ')}}
+  if(!first&&!last)return;
+  const gn=idx.group!=null&&r[idx.group]||'Guests';let gr=S.groups.find(x=>x.name.toLowerCase()===gn.toLowerCase());
+  if(!gr){gr={id:uid(),name:gn,color:pal[S.groups.length%pal.length]};S.groups.push(gr)}
+  const rv=(idx.rsvp!=null&&r[idx.rsvp]||'').toLowerCase();
+  const rsvp=/^(n|no|declin|regret)/.test(rv)?'no':/^(p|maybe|\?|tbd|pending|unsure)/.test(rv)?'pending':'yes';
+  let meal=idx.meal!=null&&r[idx.meal]||'';if(meal){const m=S.meals.find(m=>m.toLowerCase()===meal.toLowerCase());if(m)meal=m;else S.meals.push(meal)}
+  S.guests.push({id:uid(),first,last,group:gr.id,rsvp,meal,diet:idx.diet!=null&&r[idx.diet]||'',notes:idx.notes!=null&&r[idx.notes]||'',acc:false});n++;
+ });
+ logAct(`Imported ${n} guests`);commit();return n;
+}
+$('#bImp').onclick=()=>{
+ modal(`<h2>Import attendance list</h2>
+ <p>Paste from Excel, Google Sheets or a sign-up form export. Use columns <b>Name, Group, RSVP, Meal</b>, or include a header row with any of: First, Last, Name, Group, RSVP, Meal, Dietary, Notes.</p>
+ <label>Paste rows<textarea id="it" placeholder="Name,Group,RSVP,Meal&#10;Jordan Hughes,AS 300,Yes,Beef&#10;Riley Tran,Guests,Pending,"></textarea></label>
+ <label>Or choose a .csv or .txt file<input type="file" id="if" accept=".csv,.txt,.tsv"></label>
+ <label class="ck"><input type="checkbox" id="ir"> Replace the current list (clears all seats)</label>
+ <div class="ft"><button id="ic">Cancel</button><button class="pri" id="ig">Import</button></div>`);
+ $('#if').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#it').value=t)};
+ md.onclick=e=>{if(e.target.id==='ic')closeM();if(e.target.id==='ig'){const n=importText($('#it').value,$('#ir').checked);closeM();toast(n?`${n} guests imported`:'Nothing to import')}};
+};
+$('#bLay').onclick=()=>{
+ modal(`<h2>Start with a layout</h2><p class="muted">Sized for the ${att()} guests attending. Replaces the tables and redraws the room to fit; your guest list stays.</p>
+ <div class="tp">${tplCards()}</div>
+ <label class="ck"><input type="checkbox" id="lseat" checked> Seat attending guests automatically</label>
+ <hr style="border:0;border-top:1px solid var(--line);width:100%">
+ <div class="ft"><button class="dan" id="lreset" style="margin-right:auto">Reset demo data</button><button id="lc">Close</button></div>`,1);
+ md.onclick=e=>{
+  const b=e.target.closest('[data-t]');
+  if(e.target.id==='lc')closeM();
+  if(e.target.id==='lreset'){cp();fresh();selId=null;closeM();commit();fit();toast('Demo reset · Ctrl+Z to undo')}
+  if(b){const sd=$('#lseat').checked;closeM();applyTpl(b.dataset.t,sd)}
+ };
+};
+$('#bNew').onclick=()=>newEvent();
+const closeMenus=()=>document.querySelectorAll('.menu').forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false')});
+document.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>{const m=$('#m-'+b.dataset.m),open=m.hidden;closeMenus();m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open)$('#whoami').textContent=actor()});
+document.querySelectorAll('.menu').forEach(m=>m.addEventListener('click',e=>{if(e.target.closest('button,a'))closeMenus()}));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.more'))closeMenus()});
+$('#bRole2').onclick=()=>roleModal();$('#bTeam').onclick=()=>teamModal();$('#bLog').onclick=()=>logModal();
+$('#bStart').onclick=()=>helpModal('start');$('#bFaq').onclick=()=>helpModal('faq');$('#bRolesHelp').onclick=()=>helpModal('roles');
+$('#bClear').onclick=()=>{modal(`<h2>Clear all seat assignments?</h2><p>Every guest goes back to the unseated list. Tables, rooms, reserved seats and the guest list stay. Undo brings it back.</p><div class="ft"><button id="cc">Cancel</button><button class="pri dan" id="cg">Clear seats</button></div>`);md.onclick=e=>{if(e.target.id==='cc')closeM();if(e.target.id==='cg'){cp();ALL().forEach(t=>(t.seats||[]).forEach(x=>x.g=null));logAct('Cleared all seat assignments');closeM();commit();toast('All seats cleared · Ctrl+Z to undo')}}};
+$('#bImp2').onclick=()=>$('#bImp').click();
+$('#bRoom').onclick=()=>{view='plan';document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='plan'));selId='room';inspOpen=true;renderAll()};
+$('#bGrp').onclick=()=>{
+ const mrow=m=>`<div data-mid="${m.id}"><input type="color" value="${esc(m.color)}" aria-label="Colour"><input value="${esc(m.label)}" aria-label="Label"><span>${ALL().reduce((n,t)=>n+(t.seats||[]).filter(x=>x.mk===m.id).length,0)}</span><button class="dan" data-md="1">Remove</button></div>`;
+ const row=g=>`<div data-gid="${g.id}"><input type="color" value="${esc(g.color)}" aria-label="Colour"><input value="${esc(g.name)}" aria-label="Group name"><span>${S.guests.filter(x=>x.group===g.id).length}</span><button class="dan" data-gd="${g.id}">Remove</button></div>`;
+ modal(`<h2>Event settings</h2>
+ <div class="two"><label>Project name<input id="gev" value="${esc(S.name)}"></label><label>Date<input type="date" id="gdt" value="${esc(S.date||'')}"></label></div>
+ <div class="two"><label>Event type<select id="gty">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}"${k===S.type?' selected':''}>${t.t}</option>`).join('')}</select></label><label>Expected guests<input type="number" id="gex" min="0" value="${S.expected||''}" placeholder="From your list"></label></div>
+ <div class="two"><label>Seating<select id="gst"><option value="assigned">Assigned seats</option><option value="open"${S.seating==='open'?' selected':''}>Open seating, guests pick a table</option></select></label><label>Planner PIN (optional)<input id="gpin" inputmode="numeric" autocomplete="off" value="${esc(S.pin||'')}" placeholder="Locks Planner role"></label></div>
+ <div><p class="fh">Colour theme</p><div class="sw th">${Object.entries(THEMES).map(([k,t])=>`<button data-gth="${k}" class="${(S.theme||'linen')===k?'on':''}" title="${t.t}" aria-label="${t.t}" style="background:linear-gradient(135deg,${t.table} 50%,${t.acc} 50%)"></button>`).join('')}</div></div>
+ <p class="muted">Groups colour each guest's seat. Use them for classes, flights, families or sides.</p>
+ <div class="gl" id="gl">${S.groups.map(row).join('')}</div>
+ <button id="gadd">Add group</button>
+ <label>Meal options (comma separated)<input id="gme" value="${esc(S.meals.join(', '))}"></label>
+ <label>Guest roles (comma separated)<input id="gro" value="${esc((S.roles||[]).join(', '))}" placeholder="e.g. Guest speaker, Cadet, Plus-one"></label>
+ <p class="fh" style="margin-top:6px">Seat colour codes</p><p class="muted">Mark seats with a coloured ring, such as VIP or needs assistance. The legend shows on the floor plan.</p>
+ <div class="gl" id="mkl">${S.marks.map(mrow).join('')}</div>
+ <button id="mkadd">Add colour code</button>
+ <div class="ft"><button id="gc">Cancel</button><button class="pri" id="gs">Save</button></div>`);
+ md.onclick=e=>{
+  if(e.target.id==='gc')closeM();
+  if(e.target.dataset.gth){md.querySelectorAll('[data-gth]').forEach(b=>b.classList.toggle('on',b===e.target))}
+  if(e.target.id==='mkadd')$('#mkl').insertAdjacentHTML('beforeend',mrow({id:'new-'+uid(),label:'New colour code',color:'#8c7aa0'}));
+  if(e.target.dataset.md)e.target.parentNode.remove();
+  if(e.target.id==='gadd')$('#gl').insertAdjacentHTML('beforeend',row({id:'new-'+uid(),name:'New group',color:'#7f8f73'}));
+  if(e.target.dataset.gd){const id=e.target.dataset.gd,n=S.guests.filter(x=>x.group===id).length;if(n){toast(`Move the ${n} guests out of this group first`);return}e.target.parentNode.remove()}
+  if(e.target.id==='gs'){cp();const keep=[];md.querySelectorAll('#gl>div').forEach(d=>{const[c,nm]=d.querySelectorAll('input');let id=d.dataset.gid;if(id.startsWith('new-'))id=uid();keep.push({id,name:nm.value.trim()||'Group',color:c.value})});S.groups=keep;S.meals=$('#gme').value.split(',').map(x=>x.trim()).filter(Boolean);S.roles=$('#gro').value.split(',').map(x=>x.trim()).filter(Boolean);const mk=[];md.querySelectorAll('#mkl>div').forEach(d=>{const[c,l]=d.querySelectorAll('input');let id=d.dataset.mid;if(id.startsWith('new-'))id=uid();mk.push({id,label:l.value.trim()||'Colour code',color:c.value})});S.marks=mk;const ids=new Set(mk.map(m=>m.id));ALL().forEach(t=>(t.seats||[]).forEach(x=>{if(x.mk&&!ids.has(x.mk))delete x.mk}));S.name=$('#gev').value.trim()||'Untitled project';logAct('Updated event settings');S.date=$('#gdt').value;S.type=$('#gty').value;S.expected=+$('#gex').value||0;S.seating=$('#gst').value;S.pin=$('#gpin').value.trim();const th=md.querySelector('[data-gth].on');if(th)S.theme=th.dataset.gth;closeM();commit()}
+ };
+};
+function csv(){
+ const q=v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v;
+ const rows=[['First','Last','Group','Role','RSVP','Meal','Dietary','Notes','Room','Table','Seat','Checked in','Walk-in']];
+ S.guests.forEach(g=>{const s=seatOf[g.id];rows.push([g.first,g.last,gname(g.group),g.role||'',g.rsvp,g.meal,g.diet,g.notes,s?s.f:'',s?byId(s.id).label:'',s?s.i+1:'',g.in?new Date(g.in).toLocaleString():'',g.walk?'yes':''])});
+ return rows.map(r=>r.map(v=>q(String(v??''))).join(',')).join('\n');
+}
+$('#bShare').onclick=()=>{
+ modal(`<h2>Share</h2>
+ <p>Your plan saves automatically in this browser. To move it to another computer or hand it to another planner, copy the plan file and load it there.</p>
+ <div class="ft" style="justify-content:flex-start"><button id="xcsv">Copy roster (CSV for Excel or Sheets)</button><button id="xjson">Copy plan file</button>${LOCAL?'<button id="xsave" class="pri">Save roster.csv to folder</button>':''}</div>${LOCAL?'<p class="muted">Running locally: every change is saved to plans/plan.json in your Seatsmith folder.</p>':''}
+ <label>Load a plan file (paste it, or choose a .json file)<textarea id="xin" placeholder="Paste a copied plan here"></textarea></label>
+ <input type="file" id="xf" accept=".json,.txt" aria-label="Choose plan file">
+ <div class="ft"><button id="xc">Close</button><button class="pri" id="xl">Load plan</button></div>`);
+ $('#xf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#xin').value=t)};
+ md.onclick=e=>{
+  if(e.target.id==='xc')closeM();
+  if(e.target.id==='xcsv')copy(csv(),'Roster copied. Paste it into Excel or Google Sheets.');
+  if(e.target.id==='xsave')fetch('/api/roster',{method:'POST',headers:{'Content-Type':'text/csv'},body:csv()}).then(r=>r.json()).then(j=>toast('Roster saved to '+j.path)).catch(()=>toast('Could not save the roster file'));
+  if(e.target.id==='xjson')copy(JSON.stringify(S),'Plan copied');
+  if(e.target.id==='xl'){try{const d=JSON.parse($('#xin').value);if(!(d.items||d.floors)||!d.guests||!d.groups)throw 0;cp();S=prep(d);selId=null;closeM();commit();fit();toast('Plan loaded')}catch(err){toast('That does not look like a Seatsmith plan file')}}
+ };
+};
+
+/* ---------- rooms bar ---------- */
+function renderRooms(){
+ const el=$('#rooms');if(view!=='plan'){el.hidden=true;return}el.hidden=false;
+ el.innerHTML=S.floors.map(f=>{const T=f.items.filter(isT),n=T.reduce((a,t)=>a+t.seats.length,0),c=T.reduce((a,t)=>a+t.seats.filter(x=>x.g).length,0);return`<button data-fl="${f.id}" class="${f.id===S.cur?'on':''}" title="${f.id===S.cur&&EDIT()?'Click again for room size and name':'Switch room'}">${esc(f.name)}<small>${c}/${n} seated</small></button>`}).join('')+(EDIT()?'<button data-fl="+" class="add">+ Add room</button>':'')+`${EDIT()?`<span class="smode" role="group" aria-label="What dragging a seat moves">Drag moves:${[['seat','Seat','Moves the seat, and the guest sitting in it'],['name','Name','Moves just the guest to another seat. On a keyboard, hold Ctrl instead']].map(([v,l,t])=>`<button data-sm="${v}" class="${(UI.sm||'seat')===v?'on':''}" title="${t}">${l}</button>`).join('')}</span>`:''}<span class="sp"></span><span class="tgg more"><button type="button" class="tg vbtn mbtn" data-vm aria-haspopup="true" aria-expanded="false">View</button><div class="menu vmenu" hidden><p class="mh">On the floor plan</p><button data-ui="gp" role="menuitemcheckbox" aria-checked="${!!UI.gp}">Guide panel<kbd>G</kbd></button><button data-ui="leg" role="menuitemcheckbox" aria-checked="${!!UI.leg}">Key<kbd>L</kbd></button>${EDIT()?`<button data-ui="pal" class="tgs" role="menuitemcheckbox" aria-checked="${!document.body.classList.contains('palc')}">Tables bar</button>`:''}</div></span>`;
+ el.insertAdjacentHTML('afterbegin',`<button data-ui="side" class="tg tgs">${document.body.classList.contains('sidec')?'» Show guests':'« Hide guests'}</button>`);
+}
+let UI={side:false,pal:false,leg:true,gp:true,sm:'seat'};try{UI=Object.assign(UI,JSON.parse(localStorage.getItem(KEY+'-ui')||'{}'))}catch(e){}
+if(UI.gpf===undefined)UI.gpf=innerWidth<1100;if(UI.legf===undefined)UI.legf=innerWidth<760;
+$('#ovl').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(!f)return;UI[f.dataset.fold]=!UI[f.dataset.fold];applyUI();renderLegend();const b=$(`#ovl [data-fold=${f.dataset.fold}]`);if(b)b.focus()});
+UI.sm=UI.sm==='guest'||UI.sm==='name'?'name':'seat';
+function applyUI(){document.body.classList.toggle('legoff',!UI.leg);document.body.classList.toggle('gpoff',!UI.gp);document.body.classList.toggle('sidec',!!UI.side);document.body.classList.toggle('palc',!!UI.pal);try{localStorage.setItem(KEY+'-ui',JSON.stringify(UI))}catch(e){}}
+applyUI();
+$('#sideX').onclick=()=>{UI.side=true;applyUI();renderRooms()};
+$('#sideO').onclick=()=>{UI.side=false;applyUI();renderRooms()};
+$('#rooms').addEventListener('click',e=>{const vm=e.target.closest('[data-vm]');if(vm){const m=vm.nextElementSibling,open=m.hidden;closeMenus();m.hidden=!open;vm.setAttribute('aria-expanded',String(open));if(open){const f=m.querySelector('button');if(f)f.focus()}return}const sm=e.target.closest('[data-sm]');if(sm){UI.sm=sm.dataset.sm;applyUI();renderRooms();toast(UI.sm==='name'?'Dragging now moves just the guest\'s name to another seat':'Dragging now moves the seat, with its guest');return}const u=e.target.closest('[data-ui]');if(u){UI[u.dataset.ui]=!UI[u.dataset.ui];applyUI();renderRooms();placeQT();return}const b=e.target.closest('[data-fl]');if(!b)return;const id=b.dataset.fl;
+ if(id==='+'){cp();const f={id:uid(),name:'Room '+(S.floors.length+1),room:{w:60,l:40,x:0,y:0,show:true},items:[],blank:false};S.floors.push(f);S.cur=f.id;selId=null;inspOpen=false;commit();fit();toast('Room added. Pick a layout, then rename it under Room size.');return}
+ if(id===S.cur){if(EDIT()){selId='room';inspOpen=true;renderAll()}return}
+ S.cur=id;selId=null;inspOpen=false;flyOpen=false;closePop();save();renderAll();fit();
+});
+
+/* ---------- roles, people and permissions ---------- */
+try{const th=localStorage.getItem(KEY+'-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+const PERMS=[['layout','Floor plan','Move, add and resize tables, rooms and venue pieces'],['guests','Guest list','Add, edit, import and seat guests'],['checkin','Check-in','Check guests in, add walk-ins, give open seats'],['roster','Roster','See the guest list, roster, meals and notes'],['summary','Summary','See RSVP, meal and seating totals'],['admin','Admin','Auto-seat, people and permissions, activity log, event settings']];
+function defPerms(){return[{id:'planner',name:'Planner',fixed:1,p:{layout:1,guests:1,checkin:1,roster:1,summary:1,admin:1}},{id:'staff',name:'Door staff',p:{checkin:1,roster:1}},{id:'viewer',name:'Viewer',p:{}}]}
+let role='planner',who='';try{role=localStorage.getItem(KEY+'-role')||'planner';who=localStorage.getItem(KEY+'-who')||''}catch(e){}
+const VIEWER={id:'viewer',name:'Viewer',p:{}};
+function roleDef(id){const L=(S&&S.perms)||defPerms();return L.find(r=>r.id===id)||(id==='planner'?defPerms()[0]:VIEWER)}
+const can=p=>role==='planner'||!!(roleDef(role).p||{})[p];
+const EDIT=()=>can('layout'),DESK=()=>can('checkin');
+const person=()=>((S&&S.team)||[]).find(x=>x.id===who);
+function actor(){const p=person();return p?p.name:roleDef(role).name}
+function logAct(a){try{S.log=S.log||[];S.log.push({t:Date.now(),who:actor(),role:roleDef(role).name,a});if(S.log.length>1500)S.log.splice(0,S.log.length-1500)}catch(e){}}
+function allowed(v){return v==='checkin'?can('checkin'):v==='roster'?can('roster'):v==='sum'?can('summary'):true}
+function TABS(){return['plan','checkin','guide','roster','sum'].filter(allowed)}
+function syncTabs(){document.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x.dataset.v===view);x.hidden=!allowed(x.dataset.v)})}
+function applyPerms(){const b=document.body;b.dataset.role=role;PERMS.forEach(([k])=>b.classList.toggle('no-'+k,!can(k)))}
+function permText(r){const on=PERMS.filter(([k])=>r.id==='planner'||(r.p||{})[k]).map(x=>x[1]);return on.length?on.join(', '):'Floor plan and guide only'}
+function setRole(r,pid){role=r;who=pid||'';try{localStorage.setItem(KEY+'-role',r);localStorage.setItem(KEY+'-who',who)}catch(e){}if(!EDIT()){selId=null;inspOpen=false;armed=null}view=can('checkin')&&!can('layout')?'checkin':'plan';logAct(`Signed in on this device as ${roleDef(r).name}`);save();renderAll()}
+function roleModal(){
+ const team=S.team||[];let pick={r:role,p:who};
+ modal(`<h2>Who is using this device?</h2><p class="muted">Pick your name, or a role if you haven't been added yet. This decides what this device can see and change.</p>
+ ${team.length?`<p class="fh">People</p><div class="tp ev">${team.map(x=>`<button data-ppl="${x.id}"><b>${esc(x.name)}</b><small>${esc(roleDef(x.role).name)}${x.pin?' · PIN':''}</small></button>`).join('')}</div>`:''}
+ <p class="fh">Roles</p><div class="tp ev">${S.perms.map(r=>`<button data-rl="${r.id}"><b>${esc(r.name)}</b><small>${esc(permText(r))}</small></button>`).join('')}</div>
+ <div id="pinrow" hidden><label><span id="pinl">PIN</span><input id="pin" type="password" inputmode="numeric" autocomplete="off"></label></div>
+ <div class="ft"><button id="rc">Cancel</button><button class="pri" id="rok">Continue</button></div>`,1);
+ const elev=r=>r==='planner'||!!(roleDef(r).p||{}).admin||!!(roleDef(r).p||{}).layout;
+ const needPin=()=>{if(pick.p){const x=team.find(t=>t.id===pick.p);return x&&x.pin?{v:x.pin,l:`PIN for ${x.name}`}:null}return S.pin&&elev(pick.r)&&!can('admin')?{v:S.pin,l:'Planner PIN'}:null};
+ const upd=()=>{md.querySelectorAll('[data-ppl]').forEach(x=>x.classList.toggle('on',x.dataset.ppl===pick.p));md.querySelectorAll('[data-rl]').forEach(x=>x.classList.toggle('on',!pick.p&&x.dataset.rl===pick.r));const n=needPin();$('#pinrow').hidden=!n;if(n)$('#pinl').textContent=n.l};
+ upd();
+ md.onclick=e=>{const pp=e.target.closest('[data-ppl]'),rl=e.target.closest('[data-rl]');
+  if(pp){const x=team.find(t=>t.id===pp.dataset.ppl);pick={r:x.role,p:x.id};upd()}
+  if(rl){pick={r:rl.dataset.rl,p:''};upd()}
+  if(e.target.id==='rc')closeM();
+  if(e.target.id==='rok'){const n=needPin();if(n&&$('#pin').value!==n.v){toast('That PIN is not right');return}closeM();setRole(pick.r,pick.p);toast(`Signed in as ${actor()}`)}};
+}
+$('#bRole').onclick=roleModal;
+function teamModal(){
+ const perms=JSON.parse(JSON.stringify(S.perms)),team=JSON.parse(JSON.stringify(S.team||[]));
+ const draw=()=>{md.innerHTML=`<h2>People and permissions</h2><p class="muted">Add the people helping with this event and choose what each role can do. On their own device, each person taps the role button and picks their name. These locks stop mistakes; real accounts come with the online version.</p>
+ <p class="fh">Roles</p><div class="scroll"><table class="pt"><thead><tr><th>Role</th>${PERMS.map(([k,l,d])=>`<th title="${esc(d)}">${l}</th>`).join('')}<th></th></tr></thead><tbody>${perms.map((r,i)=>`<tr><td>${r.fixed?`<b>${esc(r.name)}</b>`:`<input data-rn="${i}" value="${esc(r.name)}" aria-label="Role name">`}</td>${PERMS.map(([k,l])=>`<td><input type="checkbox" data-rp="${i}" data-k="${k}"${r.fixed||(r.p||{})[k]?' checked':''}${r.fixed?' disabled':''} aria-label="${esc(r.name)}: ${l}"></td>`).join('')}<td>${r.fixed||r.id==='staff'||r.id==='viewer'?'':`<button data-rd="${i}" class="dan">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
+ <div><button id="radd">Add a role</button></div>
+ <p class="fh" style="margin-top:8px">People</p>
+ <div class="gl">${team.map((x,i)=>`<div class="pr"><input data-pn="${i}" value="${esc(x.name)}" placeholder="Name" aria-label="Name"><select data-pr="${i}" aria-label="Role">${perms.map(r=>`<option value="${r.id}"${r.id===x.role?' selected':''}>${esc(r.name)}</option>`).join('')}</select><input data-pi="${i}" value="${esc(x.pin||'')}" placeholder="PIN (optional)" inputmode="numeric" autocomplete="off" aria-label="PIN"><button data-pd="${i}" class="dan">Remove</button></div>`).join('')||'<p class="muted">No one added yet.</p>'}</div>
+ <div><button id="padd">Add a person</button></div>
+ <div class="ft"><button id="tc">Cancel</button><button class="pri" id="ts">Save</button></div>`};
+ modal('',1);draw();
+ md.oninput=e=>{const t=e.target;if(t.dataset.rn!=null)perms[+t.dataset.rn].name=t.value;if(t.dataset.pn!=null)team[+t.dataset.pn].name=t.value;if(t.dataset.pi!=null)team[+t.dataset.pi].pin=t.value.trim()};
+ md.onchange=e=>{const t=e.target;if(t.dataset.rp!=null){const r=perms[+t.dataset.rp];r.p=r.p||{};r.p[t.dataset.k]=t.checked?1:0}if(t.dataset.pr!=null)team[+t.dataset.pr].role=t.value};
+ md.onclick=e=>{const id=e.target.id,d=e.target.dataset;
+  if(id==='tc'){closeM();return}
+  if(id==='radd'){perms.push({id:uid(),name:'New role',p:{checkin:1,roster:1}});draw()}
+  if(d.rd!=null){const r=perms[+d.rd];if(team.some(x=>x.role===r.id)){toast('Move people out of this role first');return}perms.splice(+d.rd,1);draw()}
+  if(id==='padd'){team.push({id:uid(),name:'',role:'staff',pin:''});draw();const ins=md.querySelectorAll('[data-pn]');ins[ins.length-1].focus()}
+  if(d.pd!=null){team.splice(+d.pd,1);draw()}
+  if(id==='ts'){perms.forEach(r=>{r.name=(r.name||'').trim()||'Role'});cp();S.perms=perms;S.team=team.filter(x=>x.name.trim());logAct(`Updated people and permissions: ${S.team.length} people, ${perms.length} roles`);closeM();commit();toast('People and permissions saved')}};
+}
+function logModal(){
+ let q='',f='';
+ const draw=()=>{const all=S.log||[],L=all.slice().reverse().filter(x=>(!f||x.who===f)&&(!q||(x.a+' '+x.who).toLowerCase().includes(q))),ws=[...new Set(all.map(x=>x.who))];
+  md.innerHTML=`<h2>Activity log</h2><p class="muted">Who did what and when, newest first. It's saved with the plan, so a copied plan file carries its history. ${all.length} entries.</p>
+  <div class="vt"><input type="search" id="lq" placeholder="Search actions or names" value="${esc(q)}" aria-label="Search the log"><select id="lf" aria-label="Filter by person"><option value="">Everyone</option>${ws.map(w=>`<option${w===f?' selected':''}>${esc(w)}</option>`).join('')}</select></div>
+  <div class="logl">${L.slice(0,400).map(x=>`<div><time>${new Date(x.t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</time><b>${esc(x.who)}</b><span>${esc(x.a)}</span></div>`).join('')||'<p class="muted">Nothing logged yet.</p>'}</div>
+  <div class="ft"><button id="lclr" class="dan" style="margin-right:auto">Clear log</button><button id="lcsv">Copy as CSV</button><button class="pri" id="lx">Close</button></div>`};
+ modal('',1);draw();
+ md.oninput=e=>{if(e.target.id==='lq'){q=e.target.value.toLowerCase();draw();const i=$('#lq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}};
+ md.onchange=e=>{if(e.target.id==='lf'){f=e.target.value;draw()}};
+ md.onclick=e=>{const id=e.target.id;if(id==='lx')closeM();
+  if(id==='lcsv')copy(['Time,Person,Role,Action',...(S.log||[]).map(x=>[new Date(x.t).toLocaleString(),x.who,x.role,x.a].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n'),'Log copied. Paste it into a spreadsheet.');
+  if(id==='lclr'){cp();S.log=[];logAct('Cleared the activity log');commit();draw()}};
+}
+function helpModal(k){
+ const H={
+  start:['Getting started',`<ol class="hl2"><li><b>Set the room.</b> Organize → Room size and name, or drag the room's corners.</li><li><b>Start from a layout.</b> Organize → Layouts picks tables sized to your headcount.</li><li><b>Add guests.</b> Import a list from a spreadsheet or sign-up form, or add them one by one.</li><li><b>Seat people.</b> Drag names onto seats, or Admin → Auto-seat for a first pass.</li><li><b>Add helpers.</b> Admin → People and permissions, then each helper picks their name on their own device.</li><li><b>On the day.</b> Door staff use the Check-in tab. Guests use the Guide to find their seat.</li></ol>`],
+  faq:['Questions and answers',`<div class="qa"><b>Where is the guest list stored?</b><p>On this device, in this browser. With the local launcher it's also saved as a file in your Seatsmith folder.</p><b>How do I move a plan to another device?</b><p>Organize → Share and export → Copy plan file, then Load plan on the other device.</p><b>A guest arrived who isn't on the list.</b><p>Check-in tab → Add walk-in. Pick the next open seat or a table.</p><b>I hid the guest list.</b><p>Use the Guests › tab on the left edge.</p><b>The room went off screen.</b><p>Press F, or click Center or Back to the room.</p><b>Is this an official Air Force tool?</b><p>No. It's an independent planner; the Dining Out is only an example.</p></div>`],
+  roles:['How roles work',`<p class="muted">Each device signs in as a person or a role. Planners change what each role can do under Admin → People and permissions.</p><div class="qa">${S.perms.map(r=>`<b>${esc(r.name)}</b><p>${esc(permText(r))}.</p>`).join('')}</div><p class="muted">These are convenience locks for a shared event, not security. Anyone with the device can switch roles unless you set PINs.</p>`]};
+ const [t,b]=H[k];modal(`<h2>${t}</h2>${b}<div class="ft"><button class="pri" id="hx">Close</button></div>`);md.onclick=e=>{if(e.target.id==='hx')closeM()};
+}
+
+
+/* ---------- check-in ---------- */
+let ciQ='',ciF='all',ciT='',ciS='arr',ciG='';
+function allRoles(){return[...new Set([...(S.roles||[]),...S.guests.map(g=>g.role).filter(Boolean)])]}
+function pickSeat(gid){armed=gid;view='plan';syncTabs();selId=null;renderAll();toast(`Tap an open seat for ${full(G[gid])}. Esc to cancel.`)}
+const tStr=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function openTables(){return ALL().filter(t=>isT(t)&&t.kind!=='pow').map(t=>({t,open:t.seats.filter(s=>!s.g&&!s.res).length})).filter(x=>x.open>0)}
+function nextOpen(g){
+ const c=openTables().map(x=>x.t);if(!c.length)return null;
+ const head=/head/i.test(gname(g.group)),isHead=t=>t.kind==='head'&&/head/i.test(t.label);
+ let pool=c.filter(t=>head?isHead(t):!isHead(t)&&t.kind!=='sweet');if(!pool.length)pool=c;
+ const free=t=>t.seats.filter(s=>!s.g&&!s.res).length;
+ return pool.find(t=>t.seats.some(s=>s.g&&G[s.g]&&G[s.g].group===g.group))||pool.slice().sort((a,b)=>free(b)-free(a))[0];
+}
+function seatAt(gid,t){const i=firstOpen(t);if(i<0){toast(`${t.label} is full`);return false}unseat(gid);t.seats[i].g=gid;seatOf[gid]={id:t.id,i,f:floorOf(t.id).name};return true}
+function where(g){const s=seatOf[g.id];if(!s)return'';return S.seating==='open'?tName(g.id):`${tName(g.id)}, seat ${s.i+1}`}
+function checkIn(gid,on){const g=G[gid];if(!g)return;cp();g.in=on?Date.now():null;logAct(`${on?'Checked in':'Undid check-in for'} ${full(g)}`);commit();if(on)toast(`${full(g)} checked in · ${seatOf[gid]?where(g):'no seat yet'}`)}
+function renderCheckin(){
+ const el=$('#checkin'),here=S.guests.filter(g=>g.in).length,exp=S.guests.filter(g=>g.rsvp==='yes'&&!g.walk).length,walk=S.guests.filter(g=>g.walk).length;
+ const open=openTables().reduce((a,x)=>a+x.open,0),arrived=S.guests.filter(g=>g.in&&g.rsvp==='yes'&&!g.walk).length,q=ciQ.toLowerCase();
+ let L=S.guests.filter(g=>{
+  if(!q&&g.rsvp==='no'&&!g.in)return false;
+  if(ciF==='out'&&g.in||ciF==='in'&&!g.in||ciF==='walk'&&!g.walk||ciF==='noseat'&&seatOf[g.id])return false;
+  if(ciT&&(!seatOf[g.id]||seatOf[g.id].id!==ciT))return false;
+  if(ciG&&(ciG.startsWith('g:')?g.group!==ciG.slice(2):(g.role||'')!==ciG.slice(2)))return false;
+  return!q||[full(g),gname(g.group),g.role,g.notes,tName(g.id)].join(' ').toLowerCase().includes(q)});
+ const nm=(a,b)=>a.last.localeCompare(b.last)||a.first.localeCompare(b.first);
+ L.sort(ciS==='name'?nm:ciS==='group'?(a,b)=>gname(a.group).localeCompare(gname(b.group))||nm(a,b):ciS==='role'?(a,b)=>(a.role||'~').localeCompare(b.role||'~')||nm(a,b):ciS==='table'?(a,b)=>(tName(a.id)||'~').localeCompare(tName(b.id)||'~',undefined,{numeric:true})||nm(a,b):(a,b)=>(!!a.in-!!b.in)||nm(a,b));
+ const tables=ALL().filter(isT).map(t=>({t,sat:t.seats.filter(s=>s.g).length,h:t.seats.filter(s=>s.g&&G[s.g]&&G[s.g].in).length,o:t.seats.filter(s=>!s.g&&!s.res).length}));
+ const ot=openTables(),multi=S.floors.length>1;
+ const tsel=g=>`<select data-cs="${g.id}" aria-label="Seat at a table"><option value="">${seatOf[g.id]?'Move to…':'Seat at…'}</option><option value="auto">Next open seat</option>${ot.map(x=>`<option value="${x.t.id}">${esc(x.t.label)}${multi?' · '+esc(floorOf(x.t.id).name):''} · ${x.open} open</option>`).join('')}</select>`;
+ const focus=document.activeElement&&document.activeElement.id==='ciq';
+ el.innerHTML=`<div class="cih"><div><h1>Check-in</h1><p class="sub">${esc(S.name)}${S.date?' · '+new Date(S.date+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'}):''} · ${S.seating==='open'?'Open seating: guests choose a table':'Assigned seating'} · signed in as ${esc(actor())}</p></div>${DESK()?'<button class="pri" id="walkin">Add walk-in</button>':''}</div>
+ <div class="big"><div><b>${exp}</b><span>Expected</span></div><div class="a"><b>${here}</b><span>Checked in</span></div><div><b>${Math.max(0,exp-arrived)}</b><span>Still to arrive</span></div><div><b>${walk}</b><span>Walk-ins</span></div><div><b>${open}</b><span>Open seats</span></div></div>
+ <div class="cig"><div>
+  <input type="search" id="ciq" class="ciq" placeholder="Type a name to find a guest" value="${esc(ciQ)}" aria-label="Find a guest">
+  <div class="fl" style="margin:10px 0 12px">${[['all','Everyone'],['out','Not here yet'],['in','Checked in'],['walk','Walk-ins'],['noseat','No seat']].map(([k,l])=>`<button data-cf="${k}" class="${ciF===k?'on':''}">${l}</button>`).join('')}${ciT&&byId(ciT)?`<button data-cf="clrT" class="on">${esc(byId(ciT).label)} · clear</button>`:''}</div>
+  <div class="vt" style="margin-bottom:12px"><select id="cisort" aria-label="Sort">${[['arr','Sort: not here first'],['name','Sort: name'],['group','Sort: group'],['role','Sort: role'],['table','Sort: table']].map(([v,l])=>`<option value="${v}"${ciS===v?' selected':''}>${l}</option>`).join('')}</select><select id="cigrp" aria-label="Filter by group or role"><option value="">All groups and roles</option><optgroup label="Groups">${S.groups.map(x=>`<option value="g:${x.id}"${ciG==='g:'+x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup><optgroup label="Roles">${allRoles().map(r=>`<option value="r:${esc(r)}"${ciG==='r:'+r?' selected':''}>${esc(r)}</option>`).join('')}</optgroup></select></div>
+  <div class="cil">${L.slice(0,300).map(g=>`<div class="cir${g.in?' in':''}" data-row="${g.id}"><span class="dot" style="background:${esc(gcol(g))}">${esc(ini(g))}</span><span class="nm"><b>${esc(full(g))}</b><small>${g.role&&g.role!==gname(g.group)?'<span style="color:var(--ink)">'+esc(g.role)+'</span> · ':''}${esc(gname(g.group))}${g.notes?' · '+esc(g.notes):''}${g.meal?' · '+esc(g.meal):''}${g.diet?' · '+esc(g.diet):''}${g.walk?' · walk-in':''}${g.rsvp==='pending'?' · RSVP pending':''}${g.rsvp==='no'?' · declined':''}</small></span>
+   <span class="loc">${seatOf[g.id]?`<b>${esc(where(g))}</b>`:'<span class="muted">No seat</span>'}</span>
+   <span class="act">${g.in?`<span class="tag s">Here ${tStr(g.in)}</span><button data-cim="${g.id}">Details</button>`:DESK()?`<button class="pri" data-cim="${g.id}">Check in</button>`:`<span class="tag">Not here</span><button data-cim="${g.id}">Details</button>`}${seatOf[g.id]?`<button data-show="${g.id}" title="Show on the floor plan">Show</button>`:''}</span></div>`).join('')||'<p class="empty">No one matches.</p>'}</div>
+ </div>
+ <aside class="cit"><h3>Tables</h3><p class="muted" style="margin-bottom:6px">Here / seated / seats. Click a table to list its guests.</p>${tables.map(x=>`<button data-ct="${x.t.id}" class="${ciT===x.t.id?'on':''}"><span>${esc(x.t.label)}${multi?`<small> ${esc(floorOf(x.t.id).name)}</small>`:''}</span><span class="tr"><i style="width:${x.t.seats.length?x.h/x.t.seats.length*100:0}%"></i><i class="s" style="width:${x.t.seats.length?(x.sat-x.h)/x.t.seats.length*100:0}%"></i></span><span>${x.h}/${x.sat}/${x.t.seats.length}${x.o?` · <b>${x.o} open</b>`:''}</span></button>`).join('')}</aside></div>`;
+ if(focus){const i=$('#ciq');i.focus();i.setSelectionRange(ciQ.length,ciQ.length)}
+}
+const ciEl=$('#checkin');
+ciEl.addEventListener('input',e=>{if(e.target.id==='ciq'){ciQ=e.target.value;renderCheckin()}});
+ciEl.addEventListener('keydown',e=>{if(e.target.id==='ciq'&&e.key==='Enter'){const r=ciEl.querySelectorAll('[data-row]');if(r.length===1)ciModal(r[0].dataset.row);else if(r.length>1)toast('More than one match. Keep typing or tap a name.')}});
+ciEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const r=e.target.closest('[data-row]');if(r&&!e.target.closest('select'))ciModal(r.dataset.row);return}
+ if(b.dataset.cim)return ciModal(b.dataset.cim);
+ if(b.id==='walkin')return walkIn();
+ if(b.dataset.cf){if(b.dataset.cf==='clrT')ciT='';else ciF=b.dataset.cf;renderCheckin();return}
+ if(b.dataset.ct){ciT=ciT===b.dataset.ct?'':b.dataset.ct;renderCheckin();return}
+ if(b.dataset.ci){checkIn(b.dataset.ci,b.dataset.on==='1');return}
+ if(b.dataset.show)return showSeat(b.dataset.show);
+ if(b.dataset.pick)return pickSeat(b.dataset.pick);
+});
+ciEl.addEventListener('change',e=>{if(e.target.id==='cisort'){ciS=e.target.value;renderCheckin();return}if(e.target.id==='cigrp'){ciG=e.target.value;renderCheckin();return}const id=e.target.dataset.cs;if(!id)return;const g=G[id],v=e.target.value;if(!v)return;const t=v==='auto'?nextOpen(g):byId(v);if(!t){toast('No open seats left. Add a table on the floor plan.');renderCheckin();return}cp();if(seatAt(g.id,t)){logAct(`Seated ${full(g)} at ${where(g)}`);commit();toast(`${full(g)} · ${where(g)}`)}else renderAll()});
+function showSeat(gid){const s=seatOf[gid];if(!s)return;S.cur=floorOf(s.id).id;view='plan';syncTabs();selId=null;inspOpen=false;renderAll();const it=byId(s.id);V.k=Math.max(V.k,1);V.x=wrap.clientWidth/2-it.x*V.k;V.y=wrap.clientHeight/2-it.y*V.k;applyView();setTimeout(()=>openPop(s.id,s.i),60)}
+function walkIn(){
+ const wg=S.groups.find(g=>/walk/i.test(g.name)),ot=openTables();
+ modal(`<h2>Add walk-in</h2>
+ <div class="two"><label>First name<input id="wf"></label><label>Last name<input id="wl"></label></div>
+ <div class="two"><label>Group<select id="wg">${wg?'':'<option value="__new">Walk-ins (new group)</option>'}${S.groups.map(x=>`<option value="${x.id}"${wg&&x.id===wg.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Meal<select id="wm"><option value="">Not chosen</option>${S.meals.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label></div>
+ <div class="two"><label>Role<input id="wro" list="rolelist2" placeholder="e.g. Plus-one"></label><label>Notes<input id="wn" placeholder="e.g. Guest of Jordan Hughes"></label></div><datalist id="rolelist2">${allRoles().map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+ <label>Seat<select id="ws">${ot.length?'<option value="auto">Next open seat</option>':''}${ot.map(x=>`<option value="${x.t.id}">${esc(x.t.label)}${S.floors.length>1?' · '+esc(floorOf(x.t.id).name):''} · ${x.open} open</option>`).join('')}<option value="">No seat yet</option></select></label>
+ ${ot.length?'':'<p class="muted" style="color:var(--warn)">There are no open seats. A planner can add a table or seats on the floor plan.</p>'}
+ <label class="ck"><input type="checkbox" id="wc" checked> Check in now</label>
+ <div class="ft"><button id="wx">Cancel</button><button class="pri" id="wok">Add walk-in</button></div>`);
+ md.onclick=e=>{if(e.target.id==='wx')closeM();if(e.target.id==='wok'){
+  const first=$('#wf').value.trim(),last=$('#wl').value.trim();if(!first&&!last){toast('Add a name first');return}
+  cp();let gid=$('#wg').value;if(gid==='__new'){gid=uid();S.groups.push({id:gid,name:'Walk-ins',color:'#5f6e64'})}
+  const g={id:uid(),first,last,group:gid,rsvp:'yes',meal:$('#wm').value,diet:'',notes:$('#wn').value.trim(),role:$('#wro').value.trim(),acc:false,walk:true,in:$('#wc').checked?Date.now():null};
+  S.guests.push(g);G[g.id]=g;const sv=$('#ws').value;let msg=`${full(g)} added`;
+  if(sv){const t=sv==='auto'?nextOpen(g):byId(sv);if(t&&seatAt(g.id,t))msg+=' · '+where(g);else msg+=' · no open seat'}
+  logAct('Added walk-in '+msg.replace(' added',''));closeM();commit();toast(msg)}};
+}
+
+/* ---------- seat colour codes & legend ---------- */
+const DEFMARKS=[{id:'vip',label:'VIP or guest of honour',color:'#c9a227'},{id:'spk',label:'Official party',color:'#3d5a8a'},{id:'help',label:'Needs assistance',color:'#b4533f'},{id:'stf',label:'Staff or volunteer',color:'#6c7d5d'}];
+const DEFROLES=['Guest speaker','President of the Mess','Mr. Vice','Distinguished guest','Cadre','Cadet','Guest','Plus-one','Staff'];
+function mkOf(id){return(S.marks||[]).find(m=>m.id===id)}
+function setMark(id,i,mk){const it=byId(id);if(!it)return;cp();if(mk)it.seats[i].mk=mk;else delete it.seats[i].mk;commit()}
+function localISO(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function renderGPanel(){
+ const el=$('#gpanel');if(view!=='plan'||!S.guide){el.hidden=true;el.innerHTML='';return}
+ const Gd=S.guide,sh=Gd.show,pv=k=>sh[k]||EDIT();let h='';
+ if(pv('doors')&&(Gd.open||Gd.close))h+=`<b>Doors</b><span><em>Open</em>${esc(fmtT(Gd.open)||'—')}</span><span><em>Close</em>${esc(fmtT(Gd.close)||'—')}</span>`;
+ const ag=pv('agenda')?Gd.agenda.filter(a=>a.title).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')):[];
+ if(ag.length){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let nx=-1;if(S.date===localISO(now))nx=ag.findIndex(a=>{const[hh,mm]=(a.time||'0:0').split(':').map(Number);return hh*60+mm>=nm});h+='<b>Agenda</b>'+ag.map((a,k)=>`<span class="${k===nx?'nx':''}"><em>${esc(fmtT(a.time))}</em>${esc(a.title)}</span>`).join('')}
+ const lc=pv('locs')?Gd.locs.filter(l=>l.name):[];
+ if(lc.length)h+='<b>Where to find</b>'+lc.map(l=>`<span class="lc"><em>${esc(l.name)}</em>${esc(l.where)}</span>`).join('');
+ el.hidden=!h;el.classList.toggle('fold',!!UI.gpf);el.innerHTML=h?`<button class="ph" data-fold="gpf" aria-expanded="${!UI.gpf}" title="${UI.gpf?'Show':'Fold'} the guide">Guide</button>`+h:'';
+}
+function renderLegend(){renderGPanel();
+ const el=$('#legend');if(view!=='plan'){el.innerHTML='';return}
+ const used=new Set();S.items.forEach(t=>(t.seats||[]).forEach(x=>{if(x.g&&G[x.g])used.add(G[x.g].group)}));
+ const gs=S.groups.filter(g=>used.has(g.id));
+ el.classList.toggle('fold',!!UI.legf);
+ el.innerHTML=`<button class="ph" data-fold="legf" aria-expanded="${!UI.legf}" title="${UI.legf?'Show':'Fold'} the key">Key</button>${gs.length?'<b>Groups</b>'+gs.map(g=>`<span><i style="background:${esc(g.color)}"></i>${esc(g.name)}</span>`).join(''):''}${S.marks.length?'<b>Colour codes</b>'+S.marks.map(m=>`<span><i class="ring" style="border-color:${esc(m.color)}"></i>${esc(m.label)}</span>`).join(''):''}<b>Symbols</b><span><i style="background:#e4ddd2;border:1px dashed #9a9388"></i>Reserved seat</span><span><i class="ring" style="border-color:#6f8796"></i>Accessible seat</span><span><i style="background:var(--ok)"></i>Checked in</span>`;
+}
+
+/* ---------- context menu ---------- */
+const ctx=$('#ctx');
+function closeCtx(){ctx.hidden=true}
+function order(it,d){cp();const a=S.items,i=a.indexOf(it);a.splice(i,1);if(d>0)a.push(it);else a.unshift(it);commit();toast(d>0?'Brought to front':'Sent to back')}
+function paste(at){if(!clip)return toast('Nothing copied yet. Select a table and press Ctrl+C.');cp();const c=JSON.parse(JSON.stringify(clip));c.id=uid();c.locked=false;const p=at||{x:clip.x+36,y:clip.y+36};c.x=p.x;c.y=p.y;if(c.seats)c.seats.forEach(x=>{x.g=null;delete x.mk});if(/^Table \d+$/.test(c.label))c.label=nextLabel(c.kind);S.items.push(c);clip.x=c.x;clip.y=c.y;selId=c.id;commit()}
+function openCtx(e,items){
+ ctx.innerHTML=items.map((m,k)=>m==='-'?'<hr>':m.h?`<div class="h">${esc(m.h)}</div>`:m.sw?`<div class="sw2">${m.sw.map((c,j)=>`<button data-k="${k}" data-j="${j}" title="${esc(c.t)}" aria-label="${esc(c.t)}" style="background:${c.bg}"></button>`).join('')}</div>`:`<button data-k="${k}"${m.dis?' disabled':''}>${esc(m.t)}${m.kb?`<kbd>${esc(m.kb)}</kbd>`:''}</button>`).join('');
+ ctx._items=items;ctx.hidden=false;
+ const r=wrap.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;
+ x=Math.min(x,r.width-ctx.offsetWidth-6);y=Math.min(y,r.height-ctx.offsetHeight-6);ctx.style.left=Math.max(6,x)+'px';ctx.style.top=Math.max(6,y)+'px';
+}
+ctx.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const m=ctx._items[+b.dataset.k];closeCtx();if(m.sw)m.sw[+b.dataset.j].fn();else if(m.fn)m.fn()});
+document.addEventListener('pointerdown',e=>{if(!ctx.hidden&&!e.target.closest('#ctx'))closeCtx()},true);
+svg.addEventListener('contextmenu',e=>{
+ e.preventDefault();closePop();
+ const w=toW(e.clientX,e.clientY),st=e.target.closest('[data-seat]'),ie=e.target.closest('[data-item]'),rm=e.target.closest('[data-room]');
+ const sw=S.marks.map(m=>({t:m.label,bg:m.color}));
+ if(st&&ie){
+  const it=byId(ie.dataset.item),i=+st.dataset.seat,s0=it.seats[i],gu=s0.g&&G[s0.g];selSeat={id:it.id,i};renderCanvas();
+  const L=[{h:`${it.label} · seat ${i+1}${gu?' · '+full(gu):''}`},{t:gu?'Guest details…':'Seat a guest…',fn:()=>openPop(it.id,i)}];
+  if(gu&&DESK())L.push({t:gu.in?'Undo check-in':'Check in',fn:()=>checkIn(gu.id,!gu.in)});
+  if(EDIT()){if(gu)L.push({t:'Unassign',fn:()=>{cp();s0.g=null;commit()}});
+   L.push({t:s0.res?'Unreserve seat':'Reserve seat',fn:()=>{cp();s0.res=!s0.res;commit()}},{t:s0.acc?'Not accessible':'Mark accessible',fn:()=>{cp();s0.acc=!s0.acc;commit()}});
+   if(S.marks.length)L.push('-',{h:'Colour code (keys 1–'+Math.min(9,S.marks.length)+', 0 clears)'},{sw:[...S.marks.map(m=>({t:m.label,bg:m.color,fn:()=>setMark(it.id,i,m.id)})),{t:'Clear',bg:'var(--soft)',fn:()=>setMark(it.id,i,'')}]});}
+  return openCtx(e,L);
+ }
+ if(!EDIT())return openCtx(e,[{t:'Center the room',kb:'F',fn:fit},{t:UI.leg?'Hide key':'Show key',kb:'L',fn:()=>{UI.leg=!UI.leg;applyUI();renderRooms()}}]);
+ if(ie){
+  const it=byId(ie.dataset.item),T=isT(it);selId=it.id;flyOpen=false;renderAll();
+  const L=[{h:it.label}];
+  if(T)L.push({t:'Add a seat',kb:'+',fn:()=>{cp();addSeat(it);commit()}},{t:'Remove a seat',kb:'−',fn:()=>{cp();removeSeat(it);commit()}},{t:'Arrange seats…',fn:()=>{flyOpen=true;renderQT()}},{t:'Fit table to seats',fn:()=>{cp();delete it.len;delete it.dep;delete it.dia;commit()}},{t:'Space seats evenly',dis:!it.cust,fn:()=>{cp();resetSeats(it);commit()}},'-');
+  L.push({t:'Rotate 90° right',kb:'R',fn:()=>{cp();it.rot=((it.rot||0)+90)%360;commit()}},{t:'Rotate 90° left',fn:()=>{cp();it.rot=((it.rot||0)+270)%360;commit()}},'-',
+   {t:'Duplicate',kb:'Ctrl+D',fn:dup},{t:'Copy',kb:'Ctrl+C',fn:()=>{clip=JSON.parse(JSON.stringify(it));toast(`${it.label} copied`)}},{t:'Paste here',kb:'Ctrl+V',dis:!clip,fn:()=>paste(w)},
+   {t:it.locked?'Unlock':'Lock in place',kb:'Ctrl+L',fn:()=>{cp();it.locked=!it.locked;commit()}},{t:'Bring to front',kb:']',fn:()=>order(it,1)},{t:'Send to back',kb:'[',fn:()=>order(it,-1)},'-');
+  if(T)L.push({t:'Clear guests',fn:()=>{cp();it.seats.forEach(x=>x.g=null);commit()}});
+  L.push({t:'Details…',fn:()=>{inspOpen=true;renderAll()}},{t:'Delete',kb:'Del',fn:del});
+  return openCtx(e,L);
+ }
+ if(rm)return openCtx(e,[{h:FL().name},{t:'Room size and name…',fn:()=>{selId='room';inspOpen=true;renderAll()}},{t:'Fit room to tables',fn:()=>{if(!S.items.length)return;cp();fitRoom(S.items,4);commit();fit()}},{t:'Center the room',kb:'F',fn:fit}]);
+ const add=k=>()=>addAt(k,w.x,w.y);
+ openCtx(e,[{h:'Add here'},{t:'Round table',fn:add('round')},{t:'Banquet table',fn:add('rect')},{t:'Head table',fn:add('head')},{t:'Square table',fn:add('square')},'-',{t:'Restrooms',fn:add('restroom')},{t:'Exit',fn:add('exit')},{t:'Bar',fn:add('bar')},{t:'Dance floor',fn:add('dance')},{t:'Custom area',fn:add('zone')},{t:'Text label',fn:add('label')},'-',{t:'Paste here',kb:'Ctrl+V',dis:!clip,fn:()=>paste(w)},{t:'Center the room',kb:'F',fn:fit},{t:UI.leg?'Hide key':'Show key',kb:'L',fn:()=>{UI.leg=!UI.leg;applyUI();renderRooms()}},{t:'Keyboard shortcuts',kb:'?',fn:keysModal}]);
+});
+function keysModal(){
+ const K=[['Right-click','Menu for a table, seat, wall or empty floor'],['Click a seat','Highlight it and open seat options'],['Drag a seat','Move it around its table, with whoever sits in it'],['Ctrl+drag a seat','Move just the guest\'s name to another seat (or tap Name in the room bar)'],['1–9 / 0','Give the highlighted seat a colour code / clear it'],['+ / −','Add or remove a seat on the selected table'],['R / Shift+R','Rotate 15° right / left'],['Arrow keys','Nudge 6 in (Shift: 5 ft)'],['Ctrl+C / Ctrl+V','Copy / paste a table'],['Ctrl+D','Duplicate'],['Ctrl+L','Lock or unlock'],['] / [','Bring to front / send to back'],['Delete','Delete the selected item'],['F','Center the room on screen'],['1–5','Switch tabs in the order shown (when no seat is highlighted)'],['/','Search guests'],['T','Light or dark mode'],['L','Show or hide the key'],['G','Show or hide the guide panel'],['Ctrl+Z / Ctrl+Shift+Z','Undo / redo'],['Ctrl+scroll','Zoom'],['Alt while dragging','Turn off snapping'],['Esc','Clear selection and close menus'],['?','This list. Organize, Admin and Help menus are in the top bar']];
+ modal(`<h2>Keyboard shortcuts</h2><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px">${K.map(([k,d])=>`<b style="font-weight:500;white-space:nowrap">${k}</b><span class="muted" style="font-size:14px">${d}</span>`).join('')}</div><div class="ft"><button class="pri" id="kc">Close</button></div>`);
+ md.onclick=e=>{if(e.target.id==='kc')closeM()};
+}
+$('#bKeys').onclick=keysModal;
+
+/* ---------- guide ---------- */
+function blankGuide(){return{show:{find:true,doors:true,agenda:true,locs:true},open:'',close:'',h24:false,note:'',agenda:[],locs:[]}}
+function sampleGuide(){return{show:{find:true,doors:true,agenda:true,locs:true},open:'18:00',close:'23:00',h24:true,note:'Mess dress or formal attire. Sample agenda and directions; edit them to match your event.',
+ agenda:[['18:00','Doors open and social hour',''],['18:45','Call to dinner and posting of the colors','Please find your seat'],['19:00','Invocation and POW/MIA tribute',''],['19:15','Toasts','Led by Mr. Vice'],['19:30','Dinner served',''],['20:30','Guest speaker',''],['21:00','Grog bowl opens',''],['22:00','Retiring of the colors and closing','']].map(([time,title,sub])=>({time,title,sub})),
+ locs:[['Restrooms','Main hallway, past the bar on the left'],['Coat check','Just inside the main entrance'],['Exits','Main entrance, and the two doors behind the head table'],['Parking','Lot B, free after 5 PM'],['Photo station','Beside the head table, after dinner']].map(([name,where])=>({name,where,item:''}))}}
+let gEdit=false,gQ='';
+function fmtT(t){if(!t)return'';const[h,m]=t.split(':').map(Number);if(S.guide.h24)return String(h).padStart(2,'0')+String(m).padStart(2,'0');const d=new Date(2000,0,1,h,m);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function renderGuide(){
+ const el=$('#guide'),Gd=S.guide,sh=Gd.show,ed=EDIT()&&gEdit,hid=k=>EDIT()&&!sh[k]?'<span class="hid">Hidden from viewers</span>':'';
+ const show=k=>sh[k]||EDIT();
+ const venueItems=ALL().filter(i=>!isT(i)&&i.kind!=='label');
+ const q=gQ.trim().toLowerCase(),hits=q.length>1?S.guests.filter(g=>g.rsvp!=='no'&&full(g).toLowerCase().includes(q)).slice(0,8):[];
+ const focus=document.activeElement&&document.activeElement.id==='gq';
+ el.innerHTML=`<div class="cih"><div><h1>${esc(S.name)}</h1><p class="sub">${S.date?new Date(S.date+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · ':''}Guide for guests and staff</p></div>${EDIT()?`<button class="${ed?'pri':''}" id="gedit">${ed?'Done editing':'Edit guide'}</button>`:''}</div>
+ ${ed?`<div class="card" style="margin-bottom:14px"><p class="fh">Show to viewers</p><div class="vis">${[['find','Find your seat'],['doors','Doors open and close'],['agenda','Agenda'],['locs','Locations and directions']].map(([k,l])=>`<label><input type="checkbox" data-gs="${k}"${sh[k]?' checked':''}> ${l}</label>`).join('')}<label><input type="checkbox" data-g24${Gd.h24?' checked':''}> 24-hour times</label></div><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Note at the top<input data-gn value="${esc(Gd.note)}" placeholder="e.g. Dress code, Wi-Fi, who to ask for help"></label></div>`:Gd.note?`<p style="margin:-6px 0 16px">${esc(Gd.note)}</p>`:''}
+ <div class="gd"><div style="display:grid;gap:16px">
+  ${show('find')?`<div class="card"><h3>Find your seat${hid('find')}</h3><input type="search" id="gq" class="ciq" placeholder="Type your name" value="${esc(gQ)}" aria-label="Find your seat"><div class="findres">${hits.map(g=>`<div><span class="dt" style="width:14px;height:14px;background:${esc(gcol(g))}"></span><b>${esc(full(g))}</b><span>${seatOf[g.id]?esc(where(g)):'No seat yet, please see the check-in desk'}</span>${seatOf[g.id]?`<button data-show="${g.id}">Show</button>`:''}</div>`).join('')}${q.length>1&&!hits.length?'<p class="muted">No one by that name. Please see the check-in desk.</p>':''}</div></div>`:''}
+  ${show('agenda')?`<div class="card"><h3>Agenda${hid('agenda')}</h3>${ed?`${Gd.agenda.map((a,k)=>`<div class="ed-row"><input type="time" data-ag="${k}" data-f2="time" value="${esc(a.time)}"><input data-ag="${k}" data-f2="title" value="${esc(a.title)}" placeholder="What happens"><input data-ag="${k}" data-f2="sub" value="${esc(a.sub)}" placeholder="Detail (optional)"><button data-agd="${k}" aria-label="Remove">✕</button></div>`).join('')}<button id="agadd">Add agenda item</button>`:Gd.agenda.length?`<ol class="ag">${Gd.agenda.slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(a=>`<li><b>${esc(fmtT(a.time))}</b><span>${esc(a.title)}${a.sub?`<small>${esc(a.sub)}</small>`:''}</span></li>`).join('')}</ol>`:'<p class="muted">No agenda yet.</p>'}</div>`:''}
+ </div><div style="display:grid;gap:16px">
+  ${show('doors')?`<div class="card"><h3>Doors${hid('doors')}</h3>${ed?`<div class="two"><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Doors open<input type="time" data-gd="open" value="${esc(Gd.open)}"></label><label class="f" style="display:grid;gap:4px;font-size:12px;color:var(--mute)">Doors close<input type="time" data-gd="close" value="${esc(Gd.close)}"></label></div>`:`<div class="doors"><div><b>${esc(fmtT(Gd.open)||'—')}</b><span>Doors open</span></div><div><b>${esc(fmtT(Gd.close)||'—')}</b><span>Doors close</span></div></div>`}</div>`:''}
+  ${show('locs')?`<div class="card"><h3>Locations and directions${hid('locs')}</h3>${ed?`${Gd.locs.map((l,k)=>`<div class="ed-row" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) auto"><input data-lc="${k}" data-f2="name" value="${esc(l.name)}" placeholder="Place"><input data-lc="${k}" data-f2="where" value="${esc(l.where)}" placeholder="How to get there"><select data-lc="${k}" data-f2="item"><option value="">Not on map</option>${venueItems.map(v=>`<option value="${v.id}"${l.item===v.id?' selected':''}>${esc(v.label)} · ${esc(floorOf(v.id).name)}</option>`).join('')}</select><button data-lcd="${k}" aria-label="Remove">✕</button></div>`).join('')}<button id="lcadd">Add location</button><p class="muted">Tip: add Restrooms or Exit pieces on the floor plan, then link them here so guests can tap Show.</p>`:Gd.locs.length?`<div class="loclist">${Gd.locs.map(l=>`<div><b>${esc(l.name)}</b>${l.item&&byId(l.item)?`<button data-showi="${l.item}">Show</button>`:'<span></span>'}<small>${esc(l.where)}</small></div>`).join('')}</div>`:'<p class="muted">No locations yet.</p>'}</div>`:''}
+ </div></div>`;
+ if(focus){const i=$('#gq');i.focus();i.setSelectionRange(gQ.length,gQ.length)}
+}
+const gEl=$('#guide');
+gEl.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='gq'){gQ=t.value;renderGuide();return}
+ if(t.dataset.ag!=null){S.guide.agenda[+t.dataset.ag][t.dataset.f2]=t.value;save()}
+ if(t.dataset.lc!=null&&t.tagName==='INPUT'){S.guide.locs[+t.dataset.lc][t.dataset.f2]=t.value;save()}
+ if(t.dataset.gn!=null){S.guide.note=t.value;save()}
+});
+gEl.addEventListener('focusin',e=>{if(e.target.dataset.ag!=null||e.target.dataset.lc!=null||e.target.dataset.gn!=null||e.target.dataset.gd!=null)cp()});
+gEl.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.gs){cp();S.guide.show[t.dataset.gs]=t.checked;commit()}
+ if(t.dataset.g24!=null){cp();S.guide.h24=t.checked;commit()}
+ if(t.dataset.gd){S.guide[t.dataset.gd]=t.value;save()}
+ if(t.dataset.lc!=null&&t.tagName==='SELECT'){cp();S.guide.locs[+t.dataset.lc].item=t.value;commit()}
+});
+gEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='gedit'){gEdit=!gEdit;renderGuide();return}
+ if(b.id==='agadd'){cp();S.guide.agenda.push({time:'',title:'',sub:''});commit();return}
+ if(b.id==='lcadd'){cp();S.guide.locs.push({name:'',where:'',item:''});commit();return}
+ if(b.dataset.agd){cp();S.guide.agenda.splice(+b.dataset.agd,1);commit();return}
+ if(b.dataset.lcd){cp();S.guide.locs.splice(+b.dataset.lcd,1);commit();return}
+ if(b.dataset.show)return showSeat(b.dataset.show);
+ if(b.dataset.showi){const it=byId(b.dataset.showi);if(!it)return;S.cur=floorOf(it.id).id;view='plan';syncTabs();selId=EDIT()?it.id:null;renderAll();V.k=Math.max(V.k,1);V.x=wrap.clientWidth/2-it.x*V.k;V.y=wrap.clientHeight/2-it.y*V.k;applyView()}
+});
+
+
+/* ---------- check-in popup ---------- */
+function tableMini(it,hi){
+ const g=geo(it),e=bbox(it)+14,K=KINDS[it.kind];
+ const body=g.c?`<circle r="${g.r}" fill="${esc(it.color||TFILL[0])}" stroke="#b6ab9b"/>`:`<rect x="${-g.w/2}" y="${-g.h/2}" width="${g.w}" height="${g.h}" rx="6" fill="${esc(it.color||TFILL[0])}" stroke="#b6ab9b"/>`;
+ return`<svg viewBox="${-e} ${-e} ${2*e} ${2*e}" role="img" aria-label="${esc(it.label)} seat map"><g transform="rotate(${it.rot||0})">${body}${g.seats.map((p,i)=>{const s0=it.seats[i],gu=s0.g&&G[s0.g],on=i===hi;return`<g transform="translate(${p.x} ${p.y})"><circle r="${on?14:11}" fill="${on?'var(--acc)':gu?esc(gcol(gu)):s0.res?'#e4ddd2':'#fffdf9'}" stroke="${on?'var(--ink)':'#bfb5a6'}" stroke-width="${on?2:1}"/><text transform="rotate(${-(it.rot||0)})" y="3.5" text-anchor="middle" font-size="${on?10:8.5}" font-weight="600" fill="${on||gu?'#fff':'#9a9388'}" font-family="Libre Franklin,sans-serif">${i+1}</text></g>`}).join('')}</g><text y="4" text-anchor="middle" font-size="11" font-family="Libre Franklin,sans-serif" fill="#3a352e">${esc(it.label)}</text></svg>`;
+}
+function openSeatOpts(gid){const out=[];ALL().filter(t=>isT(t)&&t.kind!=='pow').forEach(t=>{const fl=floorOf(t.id).name;t.seats.forEach((s0,i)=>{if(!s0.g&&!s0.res)out.push({t,i,fl})})});return out}
+function ciModal(gid){
+ const g=G[gid];if(!g)return;
+ const cur=seatOf[gid],open=openSeatOpts(gid),multi=S.floors.length>1,openMode=S.seating==='open';
+ const sug=cur?null:(()=>{const t=nextOpen(g);return t?{id:t.id,i:firstOpen(t)}:null})();
+ let pick=cur?`${cur.id}:${cur.i}`:sug?`${sug.id}:${sug.i}`:'';
+ const byT={};open.forEach(o=>{(byT[o.t.id]=byT[o.t.id]||{t:o.t,fl:o.fl,s:[]}).s.push(o.i)});
+ const opts=`<option value="">${cur?'Keep current seat':'No seat yet'}</option>`+Object.values(byT).map(x=>openMode?`<option value="${x.t.id}:${x.s[0]}">${esc(x.t.label)}${multi?' · '+esc(x.fl):''} · ${x.s.length} open</option>`:`<optgroup label="${esc(x.t.label)}${multi?' · '+esc(x.fl):''} · ${x.s.length} open">${x.s.map(i=>`<option value="${x.t.id}:${i}">${esc(x.t.label)}, seat ${i+1}</option>`).join('')}</optgroup>`).join('');
+ const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+ modal(`<div class="ghd"><span class="dot" style="background:${esc(gcol(g))}">${esc(ini(g))}</span><div><h2>${esc(full(g))}</h2><small>${g.in?'Checked in at '+tStr(g.in):g.rsvp==='pending'?'RSVP pending':g.rsvp==='no'?'Declined':'Not checked in yet'}${g.walk?' · walk-in':''}</small></div></div>
+ <div class="cim"><dl>${row('Group',esc(gname(g.group)))}${row('Role',esc(g.role||''))}${row('RSVP',{yes:'Attending',pending:'Pending',no:'Declined'}[g.rsvp])}${row('Meal',esc(g.meal||'Not chosen'))}${row('Dietary',esc(g.diet||''))}${row('Accessible seat',g.acc?'Needed':'')}${row('Notes',esc(g.notes||''))}</dl>
+ <div class="seatbox"><p class="fh" style="margin:0">${openMode?'Table':'Seat'}</p><div class="where" id="cwhere"></div><div id="cmini"></div>
+ ${DESK()?`<label style="display:grid;gap:4px;font-size:12.5px;color:var(--mute)">${cur?(openMode?'Move to another table':'Move to another seat'):(open.length?(openMode?'Available tables':'Available seats'):'No open seats left')}<select id="cseat"${open.length||cur?'':' disabled'}>${opts}</select></label>${open.length?'<button id="cpick">Pick on the map instead</button>':'<p class="muted" style="color:var(--warn)">Every seat is taken. A planner can add seats or a table.</p>'}`:''}
+ </div></div>
+ <div class="ft">${g.in&&DESK()?'<button id="cundo" class="dan" style="margin-right:auto">Undo check-in</button>':''}<button id="cx">Close</button>${DESK()?`<button class="pri" id="cok">${g.in?'Save seat':'Check in'}</button>`:''}</div>`,1);
+ const sel=$('#cseat');if(sel){sel.value=cur?'':pick;if(!sel.value&&pick&&!cur)sel.value=pick}
+ const draw=()=>{const v=sel?sel.value:'';const tgt=v?{id:v.split(':')[0],i:+v.split(':')[1]}:cur;const it=tgt&&byId(tgt.id);
+  $('#cwhere').textContent=it?(openMode?it.label:`${it.label}, seat ${tgt.i+1}`)+(multi?` · ${floorOf(it.id).name}`:'')+(v&&cur?' (new)':v&&!cur?' (suggested)':''):'No seat assigned';
+  $('#cmini').innerHTML=it?tableMini(it,tgt.i):''};
+ draw();if(sel)sel.onchange=draw;
+ md.onclick=e=>{const id=e.target.id;
+  if(id==='cx')closeM();
+  if(id==='cpick'){closeM();pickSeat(gid)}
+  if(id==='cundo'){closeM();checkIn(gid,false)}
+  if(id==='cok'){const v=sel?sel.value:'';cp();let msg='';
+   if(v){const[tid,si]=v.split(':'),t=byId(tid);if(t&&!t.seats[+si].g&&!t.seats[+si].res){unseat(gid);t.seats[+si].g=gid;seatOf[gid]={id:t.id,i:+si,f:floorOf(t.id).name}}}
+   if(!g.in){g.in=Date.now();msg=`${full(g)} checked in`}else msg=`${full(g)} updated`;logAct(msg+(seatOf[gid]?' · '+where(g):''));
+   closeM();commit();toast(`${msg} · ${seatOf[gid]?where(g):'no seat yet'}`)}
+ };
+}
+
+/* ---------- top bar & keys ---------- */
+$('#ev').addEventListener('focus',cp);
+$('#ev').addEventListener('input',e=>{S.name=e.target.value;save()});
+$('#ev').addEventListener('blur',e=>{if(!S.name.trim()){S.name='Untitled project';e.target.value=S.name;save()}});
+$('#ev').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#bU').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(S));S=wire(JSON.parse(undo.pop()));if(selId&&selId!=='room'&&!byId(selId))selId=null;save();renderAll();btns()};
+$('#bR').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(S));S=wire(JSON.parse(redo.pop()));if(selId&&selId!=='room'&&!byId(selId))selId=null;save();renderAll();btns()};
+$('#bAuto').onclick=()=>{cp();const r=autoSeat();logAct(`Auto-seated ${r.placed} guests${r.left?`, ${r.left} still need seats`:''}`);commit();toast(r.placed?`${r.placed} guests seated${r.left?` · ${r.left} still need seats (add tables)`:''}`:'No attending guests are waiting for a seat')};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!allowed(b.dataset.v))return;view=b.dataset.v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderAll()});
+document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!e.target.closest('#pop'))closePop()},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!pop.hidden){closePop();return}
+ if(e.target.closest('input,textarea,select'))return;
+ if(!ov.hidden){if(e.key==='Escape')closeM();return}
+ const mod=e.ctrlKey||e.metaKey;
+ if(mod&&!DESK())return;
+ if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('#bR'):$('#bU')).click();return}
+ if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();$('#bR').click();return}
+ if(e.key==='Escape'){armed=null;selId=null;selSeat=null;inspOpen=false;flyOpen=false;closeCtx();renderAll();return}
+ if(!mod&&e.key==='?'){keysModal();return}
+ if(!mod&&e.key.toLowerCase()==='t'){const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem(KEY+'-theme',r.dataset.theme)}catch(x){}toast(r.dataset.theme==='dark'?'Dark mode':'Light mode');return}
+ if(!mod&&e.key==='/'){e.preventDefault();const q=view==='checkin'?$('#ciq'):view==='guide'?$('#gq'):$('#q');if(q){if(UI.side&&q.id==='q'){UI.side=false;applyUI()}q.focus()}return}
+ if(!mod&&!e.altKey&&/^[1-5]$/.test(e.key)&&!(selSeat&&EDIT()&&view==='plan')){const v=TABS()[+e.key-1];if(v){view=v;syncTabs();renderAll()}return}
+ if(view!=='plan')return;
+ if(!mod&&e.key.toLowerCase()==='f'){fit();return}
+ if(!mod&&e.key.toLowerCase()==='l'){UI.leg=!UI.leg;applyUI();renderRooms();return}
+ if(!mod&&e.key.toLowerCase()==='g'){UI.gp=!UI.gp;applyUI();renderRooms();return}
+ if(!EDIT())return;
+ if(mod&&e.key.toLowerCase()==='v'){e.preventDefault();paste();return}
+ if(selSeat&&!selId&&/^[0-9]$/.test(e.key)){const m=e.key==='0'?'':(S.marks[+e.key-1]||{}).id;if(m!==undefined){setMark(selSeat.id,selSeat.i,m)}return}
+ if(selSeat&&/^[0-9]$/.test(e.key)&&selId===selSeat.id){const m=e.key==='0'?'':(S.marks[+e.key-1]||{}).id;if(m!==undefined)setMark(selSeat.id,selSeat.i,m);return}
+ if(selId==='room')return;
+ const it=selId&&byId(selId);if(!it)return;
+ if(mod&&e.key.toLowerCase()==='c'){clip=JSON.parse(JSON.stringify(it));toast(`${it.label} copied`);return}
+ if(mod&&e.key.toLowerCase()==='l'){e.preventDefault();cp();it.locked=!it.locked;commit();toast(it.locked?'Locked':'Unlocked');return}
+ if(!mod&&e.key===']'){order(it,1);return}
+ if(!mod&&e.key==='['){order(it,-1);return}
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}
+ else if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dup()}
+ else if(!mod&&e.key.toLowerCase()==='r'&&!it.locked){cp();it.rot=((it.rot||0)+(e.shiftKey?345:15))%360;commit()}
+ else if(isT(it)&&(e.key==='+'||e.key==='=')){cp();addSeat(it);commit()}
+ else if(isT(it)&&e.key==='-'){cp();removeSeat(it);commit()}
+ else if(e.key.startsWith('Arrow')&&!it.locked){e.preventDefault();cp();const d=e.shiftKey?FT*5:FT/2;if(e.key==='ArrowLeft')it.x-=d;if(e.key==='ArrowRight')it.x+=d;if(e.key==='ArrowUp')it.y-=d;if(e.key==='ArrowDown')it.y+=d;commit()}
+});
+
+function renderAll(){
+ if(!allowed(view)){view=can('checkin')&&!can('layout')?'checkin':'plan'}syncTabs();document.body.dataset.view=view;
+ index();applyTheme();
+ const plan=view==='plan';
+ $('#pal').hidden=!plan;$('#wrap').hidden=!plan;$('#checkin').hidden=view!=='checkin';$('#guide').hidden=view!=='guide';applyPerms();$('#bRole').textContent=actor();renderRooms();$('#roster').hidden=view!=='roster';$('#sum').hidden=view!=='sum';
+ if(plan)renderCanvas();
+ renderSide();renderInsp();renderQT();renderStart();
+ if(view==='roster')renderRoster();
+ if(view==='sum')renderSum();
+ if(view==='checkin')renderCheckin();
+ if(view==='guide')renderGuide();
+ renderLegend();
+ if(document.activeElement!==$('#ev'))$('#ev').value=S.name;
+ $('#ev').readOnly=!can('admin');
+ btns();
+}
+function prep(d){d.perms=d.perms||defPerms();d.team=d.team||[];d.log=d.log||[];d.marks=d.marks||DEFMARKS.map(m=>({...m}));d.roles=d.roles||[...DEFROLES];d.guide=d.guide||blankGuide();d.unit=d.unit||(d.room&&d.room.unit)||'ft';d.seating=d.seating||'assigned';d.pin=d.pin||'';d.meals=d.meals||[];d.theme=d.theme||'linen';d.type=d.type||'custom';wire(d);d.floors.forEach(f=>{f.room=f.room||{w:80,l:64,x:0,y:0,show:true};f.items.forEach(norm)});return d}
+
+/* ---------- boot ---------- */
+let saved=false;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&(d.items||d.floors)&&d.guests&&d.groups){S=prep(d);saved=true}}catch(e){}
+if(!S)fresh();
+if(can('checkin')&&!can('layout'))view='checkin';syncTabs();
+renderPal();renderAll();
+requestAnimationFrame(fit);
+const ro=new ResizeObserver(()=>placeQT());ro.observe(wrap);
+const cloudLinked=()=>{try{return !!(window.SEATSMITH_CLOUD&&SEATSMITH_CLOUD.url&&(SEATSMITH_CLOUD.publishableKey||SEATSMITH_CLOUD.anonKey)&&localStorage.getItem('seatsmith-cloud-plan'))}catch(e){return false}};
+if(LOCAL&&!cloudLinked())fetch('/api/plan').then(r=>r.ok?r.json():null).then(d=>{if(d&&(d.items||d.floors)&&d.guests&&d.groups){S=prep(d);saved=true;selId=null;renderAll();fit();toast('Loaded plans/plan.json from your folder')}else save();handleHash()}).catch(()=>handleHash());
+else handleHash();
+window.addEventListener('hashchange',handleHash);
+window.SeatsmithApp={
+ get:()=>JSON.parse(JSON.stringify(S)),
+ load:(d,msg)=>{if(!d||!(d.items||d.floors)||!d.guests||!d.groups){toast('That plan could not be read');return}S=prep(JSON.parse(JSON.stringify(d)));selId=null;inspOpen=false;undo=[];redo=[];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LOCAL)fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});renderAll();fit();btns();if(msg)toast(msg)},
+ hasWork:()=>{try{return !!localStorage.getItem(KEY)}catch(e){return false}},
+ toast:m=>toast(m),
+ onSave:null
+};
+}
+</script>
+
+<style id="ui2">
+/* ===== Seatsmith interface 2: matches the homepage (navy ink, linen, gold; navy dark mode) ===== */
+:root{--bg:light-dark(#ebe5d9,#0d1830);--paper:light-dark(#faf7f0,#13213b);--hdr:light-dark(#fdfbf6,#101c33);--ink:light-dark(#1b2438,#f1e9d6);--mute:light-dark(#69645a,#a9b4c6);--line:light-dark(#ddd3c2,#2a3c5e);--soft:light-dark(#f2ece1,#1a2b4a);--g1:light-dark(#e5dfd3,#14233f);--g2:light-dark(#dbd3c4,#1b2d4d);--room:light-dark(#fdfbf6,#122039);--wall:light-dark(#1b2438,#c9a55c);--ok:light-dark(#4f6b47,#a7c79a);--gold:light-dark(#8a6a30,#c9a55c);--serif:'Bodoni Moda',Georgia,serif;--sans:'Libre Franklin',system-ui,'Segoe UI',sans-serif;--r:10px;--shadow:0 1px 2px #0000000f,0 6px 18px #1b24380d}
+body{font-size:14px}
+button{border-radius:8px}
+input,select,textarea{border-radius:8px;font-size:15px}
+::selection{background:color-mix(in srgb,var(--gold) 30%,transparent)}
+
+/* header */
+#top{box-shadow:0 1px 0 var(--line);gap:8px;padding:9px 16px}
+.brand{font:500 21px/1 var(--serif);letter-spacing:.02em;text-transform:none;display:inline-flex;align-items:center;gap:9px}
+.brand::before{content:"";width:22px;height:22px;flex:none;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.5' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cg%3E%3Ccircle cx='12' cy='2.6' r='1.9'/%3E%3Ccircle cx='12' cy='21.4' r='1.9'/%3E%3Ccircle cx='2.6' cy='12' r='1.9'/%3E%3Ccircle cx='21.4' cy='12' r='1.9'/%3E%3Ccircle cx='5.4' cy='5.4' r='1.9'/%3E%3Ccircle cx='18.6' cy='18.6' r='1.9'/%3E%3Ccircle cx='18.6' cy='5.4' r='1.9'/%3E%3Ccircle cx='5.4' cy='18.6' r='1.9'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.5' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cg%3E%3Ccircle cx='12' cy='2.6' r='1.9'/%3E%3Ccircle cx='12' cy='21.4' r='1.9'/%3E%3Ccircle cx='2.6' cy='12' r='1.9'/%3E%3Ccircle cx='21.4' cy='12' r='1.9'/%3E%3Ccircle cx='5.4' cy='5.4' r='1.9'/%3E%3Ccircle cx='18.6' cy='18.6' r='1.9'/%3E%3Ccircle cx='18.6' cy='5.4' r='1.9'/%3E%3Ccircle cx='5.4' cy='18.6' r='1.9'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#ev{font:italic 400 17px var(--serif);border-radius:8px;background:transparent;border-color:transparent;width:min(230px,24vw)}
+#ev:hover{border-color:var(--line)}#ev:focus{background:var(--paper);border-color:var(--gold)}
+#tabs{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;gap:0;margin-left:6px}
+#tabs button{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500;border:0;border-radius:999px;padding:5px 13px;min-height:30px;color:var(--mute)}
+#tabs button:hover{color:var(--ink)}
+#tabs button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px #00000022}
+#top .tb{border-radius:8px;background:transparent;border-color:var(--line)}
+#top .tb:hover{border-color:var(--gold)}
+#bRole::before{background:var(--gold)!important}
+.menu{border-radius:12px;box-shadow:0 18px 44px #0b14262e;padding:6px}
+.menu .mh{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}
+.menu kbd{float:right;font:12px var(--sans);color:var(--mute);margin-left:16px}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@media(max-width:1240px) and (min-width:761px){#tabs button{padding:5px 9px;font-size:12.5px;letter-spacing:0}#top .brand{font-size:19px}#ev{width:150px;font-size:16px}}
+@media(max-width:1200px) and (min-width:761px){#top .brand{font-size:0;gap:0}#ev{width:120px}#tabs button{padding:5px 8px}}
+
+@media(max-width:760px){#tabs{max-width:100%;overflow-x:auto;scrollbar-width:none;margin-left:0}#tabs::-webkit-scrollbar{display:none}#tabs button{padding:5px 9px;font-size:13px;flex:none}}
+/* tables bar: smaller tiles, one group at a time */
+#pal{padding:8px 12px;gap:6px;align-items:center;min-height:0}
+#pal .sec{display:none}
+.pseg{flex:none;display:flex;flex-direction:column;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;margin-right:6px}
+.pseg button{border:0;background:none;min-height:26px;padding:3px 10px;font-size:12.5px;color:var(--mute);border-radius:7px;text-align:left;white-space:nowrap}
+.pseg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px #00000022}
+.pi{min-width:76px;padding:6px 6px 5px;border-radius:10px;background:var(--paper);gap:2px;transition:border-color .15s,box-shadow .15s}
+.pi:hover{border-color:var(--gold);box-shadow:var(--shadow)}
+.pi .ic svg{width:46px;height:26px}
+.pi .ic span{font-size:11.5px;color:var(--ink)}
+.pi .stp button{border-radius:5px;background:var(--soft);border-color:transparent}
+.pi .stp button:hover{border-color:var(--gold)}
+
+/* room bar and the View menu */
+#rooms{overflow:visible;position:relative;z-index:5;padding:0 10px}
+#rooms button{font-size:13px}
+#rooms button.on{border-bottom-color:var(--gold)}
+#rooms .smode{gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 12px;margin-left:10px}
+#rooms .smode button{border:0;min-height:26px;padding:2px 11px;border-radius:999px;font-size:12.5px;color:var(--mute)}
+#rooms .smode button+button{margin-left:0}
+#rooms .smode button.on{background:var(--ink);color:var(--paper);border:0}
+#rooms .tgg{position:relative}
+#rooms .vbtn{color:var(--ink)}
+#rooms .vmenu{min-width:220px}
+#rooms .vmenu button{border:0;border-bottom:0;display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;font-size:14px;width:100%}
+#rooms .vmenu button::before{content:"";width:16px;height:16px;border:1.5px solid var(--mute);border-radius:4px;flex:none}
+#rooms .vmenu button[aria-checked=true]::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--ink)}
+#rooms .vmenu kbd{margin-left:auto;float:none}
+
+/* guest list */
+#side{background:var(--paper)}
+#side h2,#side .h{font-family:var(--serif)}
+.att{padding:16px 16px 12px}
+#side input,#side select{background:var(--bg)}
+
+/* the guest list isn't repeated beside screens that have their own */
+body[data-view=checkin] #side,body[data-view=guide] #side,body[data-view=sum] #side,body[data-view=checkin] #sideO,body[data-view=guide] #sideO,body[data-view=sum] #sideO{display:none!important}
+body[data-view=checkin] #app,body[data-view=guide] #app,body[data-view=sum] #app{grid-template-columns:minmax(0,1fr) auto}
+
+/* floor plan */
+#hint{display:flex;align-items:center;gap:6px;border-radius:14px;padding:3px 4px 3px 12px;box-shadow:var(--shadow)}
+#hint button{border:0;background:none;min-height:24px;width:24px;padding:0;border-radius:50%;color:var(--mute);font-size:16px;line-height:1}
+#hint button:hover{background:var(--soft);color:var(--ink)}
+body.hintoff #hint{display:none!important}
+@media(max-width:700px){#hint{display:none}}
+body.no-layout #hint{display:none}
+#zoom{border-radius:999px;padding:3px 6px;box-shadow:var(--shadow)}
+#zoom button{border-radius:999px}
+#toast{bottom:64px;border-radius:999px;padding:10px 18px;font-size:13.5px}
+#ovl>div{border-radius:12px}
+#ovl .ph{font-size:16px}
+#ctx{border-radius:12px}
+.card{border-radius:12px}
+.view h1{font-weight:400;letter-spacing:-.005em}
+.ag li b{font:500 17px/1.3 var(--serif);color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.doors div span{text-transform:none;letter-spacing:0;font-size:13px}
+.doors div b{color:var(--ink)}
+
+/* dark mode: tables sit softly on the navy floor instead of glowing white */
+:root[data-theme=dark] .it .body{fill-opacity:.28}
+:root[data-theme=dark] .lb,:root[data-theme=dark] .zn .lb{fill:var(--ink)}:root[data-theme=dark] .ct{fill:var(--mute)}
+:root[data-theme=dark] .it.zn .body{fill-opacity:.4}
+:root[data-theme=dark] .pi .ic svg [fill]:not([fill=none]){fill-opacity:.45}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lb,:root:not([data-theme=light]) .zn .lb{fill:var(--ink)}:root:not([data-theme=light]) .ct{fill:var(--mute)}:root:not([data-theme=light]) .it .body{fill-opacity:.28}:root:not([data-theme=light]) .it.zn .body{fill-opacity:.4}:root:not([data-theme=light]) .pi .ic svg [fill]:not([fill=none]){fill-opacity:.45}}
+</style>
+<script>
+(()=>{const b=document.body;try{if(localStorage.getItem('seatsmith-v2-hintoff'))b.classList.add('hintoff')}catch(e){}
+const x=document.getElementById('hintX');if(x)x.addEventListener('click',()=>{b.classList.add('hintoff');try{localStorage.setItem('seatsmith-v2-hintoff','1')}catch(e){}});})();
+</script>
+<script>if(window.SEATSMITH_CLOUD&&SEATSMITH_CLOUD.url&&(SEATSMITH_CLOUD.publishableKey||SEATSMITH_CLOUD.anonKey)){const a=document.createElement('script');a.src='vendor/supabase-js-2.120.0.js';a.onload=()=>{const b=document.createElement('script');b.src='cloud.js';document.body.append(b)};document.body.append(a)}</script>
+</body>
+</html>
