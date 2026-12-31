@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://seatsmith-lemon.vercel.app/"><b>Live site</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/WALKTHROUGH.md">Walkthrough</a> ·
   <a href="#what-it-does">What it does</a> ·
@@ -20,9 +21,7 @@ Seatsmith is a free seating planner for formal events. Draw the room to its real
 
 It's plain HTML and JavaScript. There's nothing to install or build, and guest lists stay in your own browser.
 
-<!-- After you deploy on Vercel, add your live link on the next line, for example:
-**Live site:** https://your-project.vercel.app
--->
+<p align="center"><b>Live site:</b> <a href="https://seatsmith-lemon.vercel.app/">seatsmith-lemon.vercel.app</a> · <a href="https://seatsmith-lemon.vercel.app/app/">Open the planner</a></p>
 
 <p align="center">
   <img src="docs/readme/demo.gif" alt="The homepage demo, role by role: a planner draws the room, imports 89 guests and auto-seats them by group; door staff check Riley Abbott in and play the evening; a guest finds Lila Abbott's seat and follows the order of the evening" width="720">
