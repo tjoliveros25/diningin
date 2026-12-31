@@ -1,4 +1,4 @@
-# Seatsmith walkthrough
+# DiningIn walkthrough
 
 This guide plans a whole event from start to finish. It uses the built-in Dining Out example, but every step is the same for a wedding, gala, school formal or conference. Each step has a screenshot from the planner.
 
@@ -26,7 +26,7 @@ This guide plans a whole event from start to finish. It uses the built-in Dining
 
 ## 1. Open the planner
 
-Double-click `Start Seatsmith.bat` (Windows) or run `python3 seatsmith_server.py` (macOS and Linux), then choose **Open the planner**. You can also open `app/index.html` straight in a browser, or use the Seatsmith website.
+Double-click `Start DiningIn.bat` (Windows) or run `python3 diningin_server.py` (macOS and Linux), then choose **Open the planner**. You can also open `app/index.html` straight in a browser, or use the DiningIn website.
 
 ![The planner with the Dining Out example open](walkthrough/00-planner.jpg)
 
@@ -156,11 +156,11 @@ The planner saves in the browser it's open in, with no account needed. To keep a
 
 ![Organize menu: Save to a file and Open a saved file at the top](walkthrough/18-plan-file.jpg)
 
-1. On the planner's computer, choose **Organize → Save to a file** (`Ctrl+S`). A `.seatsmith.json` file goes to your downloads. Send it to the tablet, for example by email or a shared drive.
-2. On the tablet, open the planner and choose **Organize → Open a saved file** (`Ctrl+O`), then pick the file. You can also drag it onto the planner window, or use **Open a saved plan** on the homepage. Seatsmith asks before it replaces the plan that's open.
+1. On the planner's computer, choose **Organize → Save to a file** (`Ctrl+S`). A `.diningin.json` file goes to your downloads. Send it to the tablet, for example by email or a shared drive.
+2. On the tablet, open the planner and choose **Organize → Open a saved file** (`Ctrl+O`), then pick the file. You can also drag it onto the planner window, or use **Open a saved plan** on the homepage. DiningIn asks before it replaces the plan that's open.
 3. Tap the role button on the tablet and pick **Door staff**.
 
-Under the menu item, Seatsmith shows whether the plan has changed since your last file, so you know when to save again.
+Under the menu item, DiningIn shows whether the plan has changed since your last file, so you know when to save again.
 
 **Organize → Share and export** has the same **Save to a file** button, plus **Copy roster** for Excel or Sheets and **Copy plan file**, which copies the plan as text you can paste on the other device.
 

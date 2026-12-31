@@ -1,11 +1,11 @@
 @echo off
-title Seatsmith
+title DiningIn
 cd /d "%~dp0"
 where py >nul 2>nul
 if %errorlevel%==0 (
-  py -3 seatsmith_server.py
+  py -3 diningin_server.py
 ) else (
-  python seatsmith_server.py
+  python diningin_server.py
 )
 if errorlevel 1 (
   echo.

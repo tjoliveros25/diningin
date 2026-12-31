@@ -1,4 +1,4 @@
-/* Seatsmith cloud, stage 1: sign in by email link, keep plans online, open them on any device.
+/* DiningIn cloud, stage 1: sign in by email link, keep plans online, open them on any device.
    Copyright (c) 2026 Tristan James Oliveros. All rights reserved. See LICENSE.
    Runs only when app/cloud-config.js has a Supabase URL and anon key; otherwise it does nothing. */
 (() => {
@@ -6,7 +6,7 @@
   const App = window.SeatsmithApp;
   const key = cfg.publishableKey || cfg.anonKey;
   if (!cfg.url || !key || !window.supabase || !App) return;
-  if (/^sb_secret_|service_role/.test(key)) { console.error('Seatsmith cloud: app/cloud-config.js holds a secret key. Use the publishable key.'); return }
+  if (/^sb_secret_|service_role/.test(key)) { console.error('DiningIn cloud: app/cloud-config.js holds a secret key. Use the publishable key.'); return }
 
   const sb = window.supabase.createClient(cfg.url, key, {
     auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -107,7 +107,7 @@
         <form id="cfm"><label for="cem">Your email</label><input id="cem" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="cmsg">
         <div class="row"><button class="pri" type="submit">Email me a sign-in link</button><span class="sp"></span><button type="button" data-x>Not now</button></div></form>
         <div class="msg" id="cmsg" aria-live="polite"></div>
-        <p style="margin-top:12px;font-size:13px">No password. The link signs you in on this device. Without signing in, Seatsmith keeps working on this device as before.</p>
+        <p style="margin-top:12px;font-size:13px">No password. The link signs you in on this device. Without signing in, DiningIn keeps working on this device as before.</p>
         <p style="font-size:13px">By signing in you agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. In short: only the people on a plan can open it, nothing is sold or shared for ads, and you can delete your plans or account at any time.</p>`;
       $('#cem').focus();
       $('#cfm').onsubmit = async e => {
@@ -117,7 +117,7 @@
         m.className = 'msg'; m.textContent = 'Sending…';
         const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
         if (error) { m.className = 'msg bad'; m.textContent = 'Could not send the link: ' + error.message; return }
-        m.textContent = `Check ${email} for a link from Seatsmith. Open it on this device to finish signing in.`;
+        m.textContent = `Check ${email} for a link from DiningIn. Open it on this device to finish signing in.`;
       };
       return;
     }
@@ -129,7 +129,7 @@
       <section class="sec" aria-labelledby="csNow"><h3 id="csNow">This plan</h3><div class="box now" id="cnow"></div></section>
       <section class="sec" aria-labelledby="csList"><h3 id="csList">Your plans</h3><ul id="clist"><li><small>Loading…</small></li></ul></section>
       <section class="sec" aria-labelledby="csAcct"><h3 id="csAcct">Account and privacy</h3>
-        <p style="font-size:14px;margin:0 0 10px">Online plans are stored in Seatsmith's database, and only the people on a plan can open it. Read the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="../terms.html" target="_blank" rel="noopener">Terms of Use</a>.</p>
+        <p style="font-size:14px;margin:0 0 10px">Online plans are stored in DiningIn's database, and only the people on a plan can open it. Read the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="../terms.html" target="_blank" rel="noopener">Terms of Use</a>.</p>
         <div id="cdel"><button type="button" class="dan" id="cdelbtn">Delete my account…</button></div>
       </section>
       <div class="row foot"><span class="sp"></span><button type="button" class="pri" data-x>Done</button></div>`;

@@ -1,4 +1,4 @@
--- Seatsmith cloud, stage 1: sign-in and shared plans.
+-- DiningIn cloud, stage 1: sign-in and shared plans.
 -- Copyright (c) 2026 Tristan James Oliveros. All rights reserved. See LICENSE.
 --
 -- Run this once in your Supabase project: Dashboard -> SQL Editor -> New query,
@@ -16,7 +16,7 @@ create table if not exists public.plans (
   updated_by  uuid default auth.uid()
 );
 
--- 2. Members: who may open each plan, and with which Seatsmith role.
+-- 2. Members: who may open each plan, and with which DiningIn role.
 create table if not exists public.plan_members (
   plan_id   uuid not null references public.plans (id) on delete cascade,
   user_id   uuid not null references auth.users (id) on delete cascade,

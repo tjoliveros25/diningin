@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Seatsmith local server.
+"""DiningIn local server.
 
-Runs the Seatsmith seating planner on your own computer and saves your plan
+Runs the DiningIn seating planner on your own computer and saves your plan
 as a file in this folder (plans/plan.json), so nothing depends on one browser.
 
 Usage:
-    python seatsmith_server.py            # starts on http://127.0.0.1:8765 and opens your browser
-    python seatsmith_server.py --port 9000
-    python seatsmith_server.py --no-browser
+    python diningin_server.py            # starts on http://127.0.0.1:8765 and opens your browser
+    python diningin_server.py --port 9000
+    python diningin_server.py --no-browser
 
 Needs only Python 3.8+ (no extra packages).
 """
@@ -93,7 +93,7 @@ class Handler(SimpleHTTPRequestHandler):
                 plan = json.loads(body.decode("utf-8"))
                 assert isinstance(plan, dict) and ("items" in plan or "floors" in plan) and "guests" in plan
             except Exception:
-                return self.send_json(400, {"error": "not a Seatsmith plan"})
+                return self.send_json(400, {"error": "not a DiningIn plan"})
             with _lock:
                 if not _backed_up and os.path.exists(PLAN_FILE):
                     os.makedirs(BACKUPS, exist_ok=True)
@@ -120,7 +120,7 @@ def free_port(start):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Run Seatsmith locally")
+    ap = argparse.ArgumentParser(description="Run DiningIn locally")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
     args = ap.parse_args()
@@ -132,7 +132,7 @@ def main():
     url = "http://127.0.0.1:%d/" % port
     app_url = url + "app/index.html"
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print("Seatsmith is running at %s  (planner: %s)" % (url, app_url))
+    print("DiningIn is running at %s  (planner: %s)" % (url, app_url))
     print("Your plan is saved to: %s" % PLAN_FILE)
     print("Press Ctrl+C to stop.")
     if not args.no_browser:

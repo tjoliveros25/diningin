@@ -1,4 +1,4 @@
-/* Seatsmith policy pages. Copyright (c) 2026 Tristan James Oliveros. All rights reserved. */
+/* DiningIn policy pages. Copyright (c) 2026 Tristan James Oliveros. All rights reserved. */
 :root,[data-theme=dark]{color-scheme:dark;--bg:#101c33;--card:#172a4a;--card2:#13223d;--ink:#f1e9d6;--soft:#d3d9e4;--mute:#a9b4c6;--rule:#2c3f63;--gold:#c9a55c;--goldbg:rgba(201,165,92,.14);--hdr:rgba(16,28,51,.94)}
 [data-theme=light]{color-scheme:light;--bg:#f3eee4;--card:#fbf8f1;--card2:#efe8da;--ink:#1b2438;--soft:#3a4153;--mute:#5b5850;--rule:#d5cab7;--gold:#7a5c26;--goldbg:rgba(161,125,63,.14);--hdr:rgba(243,238,228,.94)}
 *{box-sizing:border-box}

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.svg" alt="Seatsmith: seating plans drawn to scale, from the first RSVP to the last walk-in" width="100%">
+  <img src="docs/readme/banner.svg" alt="DiningIn: seating plans drawn to scale, from the first RSVP to the last walk-in" width="100%">
 </p>
 
 <p align="center">
@@ -10,18 +10,18 @@
 </p>
 
 <p align="center">
-  <a href="https://seatsmith-lemon.vercel.app/"><b>Live site</b></a> ·
+  <a href="https://diningin.vercel.app/"><b>Live site</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/WALKTHROUGH.md">Walkthrough</a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="#privacy-terms-and-security">Privacy</a>
 </p>
 
-Seatsmith is a free seating planner for formal events. Draw the room to its real size, set your tables, seat every guest, then run the door on the night. It's built around a military Dining Out, and it works just as well for weddings, galas, school formals, conferences and community dinners.
+DiningIn is a free seating planner for formal events. Draw the room to its real size, set your tables, seat every guest, then run the door on the night. It's built around a military Dining Out, and it works just as well for weddings, galas, school formals, conferences and community dinners.
 
 It's plain HTML and JavaScript. There's nothing to install or build, and guest lists stay in your own browser.
 
-<p align="center"><b>Live site:</b> <a href="https://seatsmith-lemon.vercel.app/">seatsmith-lemon.vercel.app</a> · <a href="https://seatsmith-lemon.vercel.app/app/">Open the planner</a></p>
+<p align="center"><b>Live site:</b> <a href="https://diningin.vercel.app/">diningin.vercel.app</a> · <a href="https://diningin.vercel.app/app/">Open the planner</a></p>
 
 <p align="center">
   <img src="docs/readme/demo.gif" alt="The homepage demo, role by role: a planner draws the room, imports 89 guests and auto-seats them by group; door staff check Riley Abbott in and play the evening; a guest finds Lila Abbott's seat and follows the order of the evening" width="720">
@@ -33,12 +33,12 @@ It's plain HTML and JavaScript. There's nothing to install or build, and guest l
 
 | On | Do this |
 | --- | --- |
-| Windows | Double-click `Start Seatsmith.bat` |
-| macOS or Linux | Run `python3 seatsmith_server.py` in this folder |
+| Windows | Double-click `Start DiningIn.bat` |
+| macOS or Linux | Run `python3 diningin_server.py` in this folder |
 
 Your browser opens the homepage at `http://127.0.0.1:8765`. Choose **Open the planner**. Keep the console window open while you work, and press Ctrl+C in it to stop. It needs Python 3.8 or newer and nothing else. The server only listens on your own computer.
 
-**Just try it:** open `app/index.html` in your browser. Everything works, and the plan saves in that browser instead of a file. Or use the Seatsmith website.
+**Just try it:** open `app/index.html` in your browser. Everything works, and the plan saves in that browser instead of a file. Or use the DiningIn website.
 
 **Download:** on GitHub, choose **Code → Download ZIP**, or clone it:
 
@@ -92,9 +92,9 @@ cp home-linen.html index.html            # macOS or Linux
 
 You don't need an account. The planner saves your plan in your browser as you work.
 
-- **Keep a copy:** choose **Organize → Save to a file** (`Ctrl+S`). It downloads a `.seatsmith.json` file you can back up, send to another planner or reuse next year.
+- **Keep a copy:** choose **Organize → Save to a file** (`Ctrl+S`). It downloads a `.diningin.json` file you can back up, send to another planner or reuse next year.
 - **Open it again:** choose **Organize → Open a saved file** (`Ctrl+O`), drag the file onto the planner, or use **Open a saved plan** on the homepage. It works on any computer.
-- **Know when to save:** the menu shows whether the plan has changed since your last file. Before a file replaces the plan you have open, Seatsmith asks first and offers to save the current one. Undo brings it back.
+- **Know when to save:** the menu shows whether the plan has changed since your last file. Before a file replaces the plan you have open, DiningIn asks first and offers to save the current one. Undo brings it back.
 
 The file goes straight from your browser to your device and is never uploaded.
 
@@ -102,13 +102,13 @@ The file goes straight from your browser to your device and is never uploaded.
 
 ## Work together online (optional)
 
-Planners can sign in with an email link and keep plans online, then open the same plan on any computer or tablet. Every change saves automatically, and if someone else saved a newer version, Seatsmith asks which one to keep. Inviting co-planners and door staff is coming next.
+Planners can sign in with an email link and keep plans online, then open the same plan on any computer or tablet. Every change saves automatically, and if someone else saved a newer version, DiningIn asks which one to keep. Inviting co-planners and door staff is coming next.
 
-It needs a free Supabase project. [supabase/SETUP.md](supabase/SETUP.md) walks through it in about 15 minutes. Without it, Seatsmith works on each device exactly as described above.
+It needs a free Supabase project. [supabase/SETUP.md](supabase/SETUP.md) walks through it in about 15 minutes. Without it, DiningIn works on each device exactly as described above.
 
 ## Privacy, terms and security
 
-Seatsmith has a plain-language [Privacy Policy](privacy.html) and [Terms of Use](terms.html), linked from every page footer, the planner's Help menu and the sign-in dialog. People can delete any online plan they own, or their whole account, from the cloud button.
+DiningIn has a plain-language [Privacy Policy](privacy.html) and [Terms of Use](terms.html), linked from every page footer, the planner's Help menu and the sign-in dialog. People can delete any online plan they own, or their whole account, from the cloud button.
 
 - Unless you turn on online plans, nothing is sent to a server. The planner runs entirely in the browser. With online plans on, a plan is stored in your own Supabase project and only its members can read it.
 - The local launcher saves to `plans/` and `exports/` in this folder. Both are in `.gitignore`, so real guest names never end up on GitHub. Keep it that way.
@@ -135,8 +135,8 @@ seatsmith/
 ├── demos/                50-second screen recording of moving seats
 ├── docs/                 Walkthrough and README images
 ├── supabase/             Database setup for online plans
-├── seatsmith_server.py   Local launcher that saves plans to files
-├── Start Seatsmith.bat   Double-click launcher for Windows
+├── diningin_server.py   Local launcher that saves plans to files
+├── Start DiningIn.bat   Double-click launcher for Windows
 ├── vercel.json           Vercel settings
 └── .vercelignore         Files Vercel leaves out
 ```
@@ -149,6 +149,6 @@ Questions, privacy requests or a security problem: email [tristan.oliveros.dev@g
 
 Copyright © 2026 Tristan James Oliveros. All rights reserved.
 
-Seatsmith is free to use for planning your own events, on the website or on your own computer. Copying it, changing it, hosting it for others or using its code or design elsewhere needs written permission. See [LICENSE](LICENSE) for the full terms, and email [tristan.oliveros.dev@gmail.com](mailto:tristan.oliveros.dev@gmail.com) if you'd like to use it another way.
+DiningIn is free to use for planning your own events, on the website or on your own computer. Copying it, changing it, hosting it for others or using its code or design elsewhere needs written permission. See [LICENSE](LICENSE) for the full terms, and email [tristan.oliveros.dev@gmail.com](mailto:tristan.oliveros.dev@gmail.com) if you'd like to use it another way.
 
-Seatsmith is an independent project. It isn't made, approved or endorsed by the U.S. Air Force, AFROTC or the Department of Defense. The Dining Out example only shows how one kind of event can be set up.
+DiningIn is an independent project. It isn't made, approved or endorsed by the U.S. Air Force, AFROTC or the Department of Defense. The Dining Out example only shows how one kind of event can be set up.
