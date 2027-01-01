@@ -123,3 +123,10 @@ end
 $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- 8. Let signed-in people reach these tables through the Data API.
+--    Row-level security still decides which rows they can see.
+--    New Supabase projects do not grant this automatically.
+grant select, insert, update, delete on table public.plans to authenticated;
+grant select on table public.plan_members to authenticated;
+grant execute on function public.plan_role(uuid) to authenticated;
