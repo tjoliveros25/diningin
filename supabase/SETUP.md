@@ -16,7 +16,7 @@ Inviting co-planners and door staff by email is the next stage.
 ## 1. Create the project
 
 1. Sign in at [supabase.com](https://supabase.com) and choose **New project**.
-2. Name it `seatsmith`, pick a strong database password (keep it somewhere safe; DiningIn never needs it), and pick a **United States** region, such as East US. The Privacy Policy tells people their data is stored in the United States, so keep the two in step.
+2. Name it `DiningIn`, pick a strong database password (keep it somewhere safe; DiningIn never needs it), and pick a **United States** region, such as East US. The Privacy Policy tells people their data is stored in the United States, so keep the two in step.
 3. Wait a minute while it starts.
 
 ## 2. Create the tables and rules
@@ -30,9 +30,9 @@ This creates a `plans` table and a `plan_members` table, with row-level security
 
 Open **Authentication → URL Configuration**.
 
-- **Site URL:** your DiningIn web address, for example `https://your-project.vercel.app/app/`.
+- **Site URL:** your DiningIn web address, `https://diningin.vercel.app/app/`.
 - **Redirect URLs:** add each address where you open the planner:
-  - `https://your-project.vercel.app/app/**`
+  - `https://diningin.vercel.app/app/**`
   - `http://127.0.0.1:8765/app/**` (the local launcher)
 
 Only addresses on this list can receive a sign-in link.
@@ -47,7 +47,7 @@ Open **Project Settings → API Keys** (or the **Connect** button at the top) an
 Paste them into [`app/cloud-config.js`](../app/cloud-config.js):
 
 ```js
-window.SEATSMITH_CLOUD = {
+window.DININGIN_CLOUD = {
   url: "https://abcdefghijklmnop.supabase.co",
   publishableKey: "sb_publishable_..."
 };
@@ -80,7 +80,7 @@ If any of this changes, update the policy pages and their "Effective" date.
 
 ## Good to know
 
-- **Email limits.** Supabase's built-in email is meant for getting started and sends only a small number of emails an hour. Before a real event, check **Authentication → Rate Limits**, and consider connecting your own email service in the Authentication email (SMTP) settings.
+- **Email limits.** Supabase's built-in email only delivers to addresses that are members of your Supabase project's team, and only 2 emails an hour on every plan. That's fine while you are the only planner (your own address is on the team). Before a co-planner signs in, connect your own email service under **Authentication → Emails → SMTP Settings** (Resend, Brevo or Amazon SES all work), then raise the limit under **Authentication → Rate Limits**.
 - **Each sign-in link** can be requested once a minute and expires after an hour.
 - **Turning it off:** empty the two values in `app/cloud-config.js`. DiningIn goes back to saving on each device only. Online plans stay in Supabase until you delete them there.
 - **Privacy.** Guest names, meals and dietary notes in online plans are stored in your Supabase project. Only people with access to a plan can read it, and you can delete plans or the whole project at any time.

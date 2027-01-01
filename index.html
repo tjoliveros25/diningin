@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="DiningIn: a seating chart with a head table and six round tables, seats filled in gold">
 <meta name="twitter:card" content="summary_large_image">
-<script>(function(){var m;try{m=localStorage.getItem('seatsmith-home-theme')||localStorage.getItem('seatsmith-v2-theme')}catch(e){}document.documentElement.dataset.theme=(m==='light'||m==='dark')?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
+<script>(function(){var m;try{function t(n,o){var v=localStorage.getItem(n);if(v==null){v=localStorage.getItem(o);if(v!=null)localStorage.setItem(n,v)}return v}m=t('diningin-home-theme','seatsmith-home-theme')||t('diningin-v2-theme','seatsmith-v2-theme')}catch(e){}document.documentElement.dataset.theme=(m==='light'||m==='dark')?m:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')})()</script>
 <link href="assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root,[data-theme=dark]{
@@ -567,10 +567,10 @@ function setMode(m,save){R.dataset.theme=m;const light=m==='light';
  $('#modeTxt').textContent=light?'Dark':'Light';$('#modeIco').innerHTML=light?MOON:SUN;
  $('#mode').setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');$('#mode').setAttribute('aria-pressed',String(light));
  document.querySelector('meta[name=theme-color]').content=light?'#f3eee4':'#101c33';
- if(save)try{localStorage.setItem('seatsmith-home-theme',m);localStorage.setItem('seatsmith-v2-theme',m)}catch(e){}}
+ if(save)try{localStorage.setItem('diningin-home-theme',m);localStorage.setItem('diningin-v2-theme',m)}catch(e){}}
 setMode(R.dataset.theme==='light'?'light':'dark',false);
 $('#mode').addEventListener('click',()=>setMode(R.dataset.theme==='light'?'dark':'light',true));
-const chosen=()=>{try{return localStorage.getItem('seatsmith-home-theme')||localStorage.getItem('seatsmith-v2-theme')}catch(e){return null}};
+const chosen=()=>{try{return localStorage.getItem('diningin-home-theme')||localStorage.getItem('diningin-v2-theme')}catch(e){return null}};
 const sys=matchMedia('(prefers-color-scheme: light)');sys.addEventListener&&sys.addEventListener('change',e=>{if(!chosen())setMode(e.matches?'light':'dark',false)});
 
 /* ---------- sample evening (made-up guests) ---------- */

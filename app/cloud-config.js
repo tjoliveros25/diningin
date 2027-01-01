@@ -7,7 +7,7 @@
 // project's two values here. Both are meant to be public: the publishable key
 // only allows what the row-level security rules in supabase/schema.sql allow.
 // Never paste a secret key (sb_secret_...) or the service_role key here.
-window.SEATSMITH_CLOUD = {
-  url: "",            // Project URL, e.g. "https://abcdefghijklmnop.supabase.co"
-  publishableKey: ""  // Publishable key, starts with "sb_publishable_" (an older "anon" key also works)
+window.DININGIN_CLOUD = {
+  url: "https://wlswberfzwbaxjbdnafv.supabase.co",
+  publishableKey: "sb_publishable_PDBrnaF0GNWy-gEXUiy98Q_EMJfsn4v"
 };

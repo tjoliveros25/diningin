@@ -498,7 +498,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const KEY='seatsmith-v2',FT=12,SP=30,SR=11;
+const KEY='diningin-v2',OLD='seatsmith-v2',FT=12,SP=30,SR=11;
+try{for(const s of ['','-palgrp','-ui','-theme','-role','-who','-file','-hintoff']){const n=KEY+s,o=OLD+s;if(localStorage.getItem(n)==null){const v=localStorage.getItem(o);if(v!=null)localStorage.setItem(n,v)}}if(localStorage.getItem('diningin-cloud-plan')==null){const v=localStorage.getItem('seatsmith-cloud-plan');if(v!=null)localStorage.setItem('diningin-cloud-plan',v)}}catch(e){}
 const ICON={rl:'<path d="M4 8a6 6 0 1 1 1.8 4.3M4 3v5h5"/>',rr:'<path d="M14 8a6 6 0 1 0-1.8 4.3M14 3v5H9"/>',cp:'<rect x="6" y="6" width="9" height="9" rx="1.5"/><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12"/>',del:'<path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10"/>',seat:'<circle cx="9" cy="9" r="3.5"/><circle cx="9" cy="2.5" r="1.4"/><circle cx="9" cy="15.5" r="1.4"/><circle cx="2.5" cy="9" r="1.4"/><circle cx="15.5" cy="9" r="1.4"/>',more:'<path d="M3 5h12M3 9h12M3 13h8"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 18 18">${ICON[k]}</svg>`;
 
@@ -537,7 +538,7 @@ const TYPES={
 const GCOL=['#b07d62','#6f8796','#8c7aa0','#7f8f73','#b9878e','#c49a5a','#9a8c7a','#5f6e64'];
 let lastTheme=null;
 function applyTheme(){const th=THEMES[S.theme]||THEMES.linen;if(lastTheme===S.theme)return;lastTheme=S.theme;document.documentElement.style.setProperty('--acc',th.acc);TFILL[0]=th.table;renderPal()}
-let palGrp='Tables';try{palGrp=localStorage.getItem('seatsmith-v2-palgrp')||'Tables'}catch(e){}
+let palGrp='Tables';try{palGrp=localStorage.getItem(KEY+'-palgrp')||'Tables'}catch(e){}
 const PAL={Tables:['round','rect','square','head','sweet','cocktail','pow','chair'],Venue:['dance','stage','podium','bar','buffet','grog','entry','exit','restroom','zone','label']};
 const palN={};for(const k in KINDS)if(KINDS[k].table)palN[k]=KINDS[k].n;
 
@@ -619,7 +620,7 @@ function tName(gid){const s=seatOf[gid];return s?byId(s.id).label+(S.floors.leng
 
 function cp(){undo.push(JSON.stringify(S));if(undo.length>120)undo.shift();redo=[];btns()}
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);let saveT=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.SeatsmithApp&&SeatsmithApp.onSave)try{SeatsmithApp.onSave()}catch(e){}if(LOCAL){clearTimeout(saveT);saveT=setTimeout(()=>{fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).then(r=>{$('#chip').title=r.ok?'Saved to plans/plan.json':'Could not save to the folder'}).catch(()=>toast('Could not reach the local DiningIn server'))},500)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.DiningInApp&&DiningInApp.onSave)try{DiningInApp.onSave()}catch(e){}if(LOCAL){clearTimeout(saveT);saveT=setTimeout(()=>{fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).then(r=>{$('#chip').title=r.ok?'Saved to plans/plan.json':'Could not save to the folder'}).catch(()=>toast('Could not reach the local DiningIn server'))},500)}}
 function commit(){save();renderAll()}
 function btns(){$('#bU').disabled=!undo.length;$('#bR').disabled=!redo.length}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2800)}
@@ -1445,7 +1446,7 @@ function openAsk(d,name){
  md.onclick=e=>{const id=e.target.id;
   if(id==='oc')closeM();
   if(id==='oSave'){saveFile();e.target.remove();md.querySelector('.muted')&&md.querySelector('.muted').remove()}
-  if(id==='ogo'){if(online&&window.SeatsmithApp&&SeatsmithApp.detach)SeatsmithApp.detach();cp();S=prep(JSON.parse(JSON.stringify(d)));selId=null;inspOpen=false;closeM();commit();fit();markFile(name);if(S.guestCopy){view='guide';gQ='';renderAll();toast(`Opened the guest copy of ${S.name||'the event'}. Type your full name in the Guide to find your seat.`)}else toast(`Opened ${S.name||'the plan'}. Changes save in this browser as you work.`)}
+  if(id==='ogo'){if(online&&window.DiningInApp&&DiningInApp.detach)DiningInApp.detach();cp();S=prep(JSON.parse(JSON.stringify(d)));selId=null;inspOpen=false;closeM();commit();fit();markFile(name);if(S.guestCopy){view='guide';gQ='';renderAll();toast(`Opened the guest copy of ${S.name||'the event'}. Type your full name in the Guide to find your seat.`)}else toast(`Opened ${S.name||'the plan'}. Changes save in this browser as you work.`)}
  };
 }
 function openPrompt(){
@@ -1903,11 +1904,11 @@ if(can('checkin')&&!can('layout'))view='checkin';syncTabs();
 renderPal();renderAll();
 requestAnimationFrame(fit);
 const ro=new ResizeObserver(()=>placeQT());ro.observe(wrap);
-const cloudLinked=()=>{try{return !!(window.SEATSMITH_CLOUD&&SEATSMITH_CLOUD.url&&(SEATSMITH_CLOUD.publishableKey||SEATSMITH_CLOUD.anonKey)&&localStorage.getItem('seatsmith-cloud-plan'))}catch(e){return false}};
+const cloudLinked=()=>{try{return !!(window.DININGIN_CLOUD&&DININGIN_CLOUD.url&&(DININGIN_CLOUD.publishableKey||DININGIN_CLOUD.anonKey)&&localStorage.getItem('diningin-cloud-plan'))}catch(e){return false}};
 if(LOCAL&&!cloudLinked())fetch('/api/plan').then(r=>r.ok?r.json():null).then(d=>{if(d&&(d.items||d.floors)&&d.guests&&d.groups){S=prep(d);saved=true;selId=null;renderAll();fit();toast('Loaded plans/plan.json from your folder')}else save();handleHash()}).catch(()=>handleHash());
 else handleHash();
 window.addEventListener('hashchange',handleHash);
-window.SeatsmithApp={
+window.DiningInApp={
  get:()=>JSON.parse(JSON.stringify(S)),
  load:(d,msg)=>{if(!d||!(d.items||d.floors)||!d.guests||!d.groups){toast('That plan could not be read');return}S=prep(JSON.parse(JSON.stringify(d)));selId=null;inspOpen=false;undo=[];redo=[];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LOCAL)fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)}).catch(()=>{});renderAll();fit();btns();if(msg)toast(msg)},
  hasWork:()=>{try{return !!localStorage.getItem(KEY)}catch(e){return false}},
@@ -2012,9 +2013,9 @@ body.no-layout #hint{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lb,:root:not([data-theme=light]) .zn .lb{fill:var(--ink)}:root:not([data-theme=light]) .ct{fill:var(--mute)}:root:not([data-theme=light]) .it .body{fill-opacity:.28}:root:not([data-theme=light]) .it.zn .body{fill-opacity:.4}:root:not([data-theme=light]) .pi .ic svg [fill]:not([fill=none]){fill-opacity:.45}}
 </style>
 <script>
-(()=>{const b=document.body;try{if(localStorage.getItem('seatsmith-v2-hintoff'))b.classList.add('hintoff')}catch(e){}
-const x=document.getElementById('hintX');if(x)x.addEventListener('click',()=>{b.classList.add('hintoff');try{localStorage.setItem('seatsmith-v2-hintoff','1')}catch(e){}});})();
+(()=>{const b=document.body;try{if(localStorage.getItem('diningin-v2-hintoff'))b.classList.add('hintoff')}catch(e){}
+const x=document.getElementById('hintX');if(x)x.addEventListener('click',()=>{b.classList.add('hintoff');try{localStorage.setItem('diningin-v2-hintoff','1')}catch(e){}});})();
 </script>
-<script>if(window.SEATSMITH_CLOUD&&SEATSMITH_CLOUD.url&&(SEATSMITH_CLOUD.publishableKey||SEATSMITH_CLOUD.anonKey)){const a=document.createElement('script');a.src='vendor/supabase-js-2.120.0.js';a.onload=()=>{const b=document.createElement('script');b.src='cloud.js';document.body.append(b)};document.body.append(a)}</script>
+<script>if(window.DININGIN_CLOUD&&DININGIN_CLOUD.url&&(DININGIN_CLOUD.publishableKey||DININGIN_CLOUD.anonKey)){const a=document.createElement('script');a.src='vendor/supabase-js-2.120.0.js';a.onload=()=>{const b=document.createElement('script');b.src='cloud.js';document.body.append(b)};document.body.append(a)}</script>
 </body>
 </html>

@@ -43,8 +43,8 @@ Your browser opens the homepage at `http://127.0.0.1:8765`. Choose **Open the pl
 **Download:** on GitHub, choose **Code → Download ZIP**, or clone it:
 
 ```bash
-git clone https://github.com/tjoliveros25/seatsmith.git
-cd seatsmith
+git clone https://github.com/tjoliveros25/diningin.git
+cd diningin
 ```
 
 New to it? The [walkthrough](docs/WALKTHROUGH.md) takes you from an empty room to the last guest checked in, with a screenshot for each step.
@@ -119,7 +119,7 @@ DiningIn has a plain-language [Privacy Policy](privacy.html) and [Terms of Use](
 ## Project layout
 
 ```text
-seatsmith/
+DiningIn/
 ├── index.html            Homepage (the Evening design)
 ├── home-evening.html     Homepage designs: Evening, Linen and Modern
 ├── home-linen.html

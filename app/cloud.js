@@ -2,8 +2,8 @@
    Copyright (c) 2026 Tristan James Oliveros. All rights reserved. See LICENSE.
    Runs only when app/cloud-config.js has a Supabase URL and anon key; otherwise it does nothing. */
 (() => {
-  const cfg = window.SEATSMITH_CLOUD || {};
-  const App = window.SeatsmithApp;
+  const cfg = window.DININGIN_CLOUD || {};
+  const App = window.DiningInApp;
   const key = cfg.publishableKey || cfg.anonKey;
   if (!cfg.url || !key || !window.supabase || !App) return;
   if (/^sb_secret_|service_role/.test(key)) { console.error('DiningIn cloud: app/cloud-config.js holds a secret key. Use the publishable key.'); return }
@@ -11,11 +11,11 @@
   const sb = window.supabase.createClient(cfg.url, key, {
     auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-  const AK = 'seatsmith-cloud-plan';          // the online plan this device is linked to: {id, version, name, dirty}
+  const AK = 'diningin-cloud-plan';           // the online plan this device is linked to: {id, version, name, dirty}
   const ROLE = { planner: 'Planner', door: 'Door staff', viewer: 'Viewer' };
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const read = () => { try { return JSON.parse(localStorage.getItem(AK) || 'null') } catch (e) { return null } };
+  const read = () => { try { let raw = localStorage.getItem(AK); if (!raw) { raw = localStorage.getItem('seatsmith-cloud-plan'); if (raw) localStorage.setItem(AK, raw) } return JSON.parse(raw || 'null') } catch (e) { return null } };
   const write = v => { try { v ? localStorage.setItem(AK, JSON.stringify(v)) : localStorage.removeItem(AK) } catch (e) {} };
   const when = t => { try { return new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) } catch (e) { return '' } };
 
